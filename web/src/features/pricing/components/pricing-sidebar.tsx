@@ -38,6 +38,7 @@ import {
   getQuotaTypeLabels,
 } from '../constants'
 import { getModelQuotaType, parseTags } from '../lib/filters'
+import { groupDisplayName } from '../lib/model-helpers'
 import type { PricingModel, PricingVendor } from '../types'
 
 type FilterOption = {
@@ -69,6 +70,8 @@ export interface PricingSidebarProps {
   vendors: PricingVendor[]
   groups: string[]
   groupRatios?: Record<string, number>
+  /** UserUsableGroups names shown instead of group keys */
+  usableGroup?: Record<string, { desc: string; ratio: number }>
   tags: string[]
   models: PricingModel[]
   hasActiveFilters: boolean
@@ -202,7 +205,7 @@ export const PricingSidebar = memo(function PricingSidebar(
     },
     ...props.groups.map((group) => ({
       value: group,
-      label: group,
+      label: groupDisplayName(group, props.usableGroup),
       suffix: formatGroupRatio(props.groupRatios?.[group]),
     })),
   ]

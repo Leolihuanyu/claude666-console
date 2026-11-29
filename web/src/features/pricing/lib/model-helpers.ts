@@ -24,6 +24,17 @@ import type { PricingModel } from '../types'
 // ----------------------------------------------------------------------------
 
 /**
+ * A group as customers know it: its UserUsableGroups description (e.g.
+ * "Claude满血" for "default"), falling back to the key.
+ */
+export function groupDisplayName(
+  group: string,
+  usableGroup: Record<string, { desc: string; ratio: number }> | undefined
+): string {
+  return usableGroup?.[group]?.desc?.trim() || group
+}
+
+/**
  * Get available groups for a model
  */
 export function getAvailableGroups(

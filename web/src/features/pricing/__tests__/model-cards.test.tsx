@@ -255,6 +255,30 @@ describe('model cards', () => {
     expect(within(idle).getByText('—t/s')).toBeVisible()
   })
 
+  it('names groups by their display name instead of the group key', () => {
+    render(
+      <ModelCard
+        model={pricingModel({
+          enable_groups: ['default', 'gpt'],
+          usable_group: {
+            default: { desc: 'Claude满血', ratio: 2 },
+            gpt: { desc: 'GPT满血', ratio: 0.6 },
+          },
+        })}
+        onClick={vi.fn()}
+      />
+    )
+
+    const groupField = screen.getByText('Groups').parentElement
+    if (!groupField) throw new Error('Expected a labeled group field')
+    expect(within(groupField).getByText('Claude满血')).toBeVisible()
+    expect(within(groupField).getByText('+1')).toHaveAttribute(
+      'title',
+      'GPT满血'
+    )
+    expect(within(groupField).queryByText('default')).not.toBeInTheDocument()
+  })
+
   it('keeps group, endpoint and tag overflow counts with their own metadata', () => {
     const groups = ['default-with-a-long-group-name', 'premium', 'internal']
     const endpoints = ['openai-response', 'openai', 'claude', 'gemini', 'jina']

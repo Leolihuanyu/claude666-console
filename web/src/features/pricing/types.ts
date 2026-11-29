@@ -79,6 +79,8 @@ export type PricingModel = {
   supported_endpoint_types?: string[]
   key?: string
   group_ratio?: Record<string, number>
+  /** Claude服务站: the pricing response's usable_group, copied per model like group_ratio */
+  usable_group?: Record<string, { desc: string; ratio: number }>
   /** Billing mode (e.g. "tiered_expr") used to flag dynamic pricing */
   billing_mode?: string
   /** Raw expression describing dynamic / tiered billing */
