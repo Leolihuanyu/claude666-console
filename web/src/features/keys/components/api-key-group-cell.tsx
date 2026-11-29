@@ -34,6 +34,8 @@ import { GroupRatioBadge, type GroupRatio } from './auto-group-visuals'
 type ApiKeyGroupCellProps = {
   crossGroupRetry: boolean
   group: string
+  /** The group's display name from UserUsableGroups, e.g. "Claude满血" */
+  displayName?: string
   ratio?: GroupRatio
   shouldReduceMotion: boolean
 }
@@ -50,11 +52,12 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
       <TruncatedCell
         className={isMobile ? 'w-full' : 'max-w-50'}
         tabIndex={0}
-        tooltipContent={group || t('Follow user group')}
+        tooltipContent={props.displayName || group || t('Follow user group')}
         tooltipClassName='break-all'
       >
         <GroupBadge
           group={group}
+          label={group ? props.displayName : undefined}
           ratio={ratio}
           ratioLabel={group ? undefined : t('Inherited')}
           type='text'

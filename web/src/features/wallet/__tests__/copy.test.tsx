@@ -25,12 +25,30 @@ import { BillingHistoryDialog } from '@/features/wallet/components/dialogs/billi
 import en from '@/i18n/locales/en.json'
 import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
+import {
+  DEFAULT_CURRENCY_CONFIG,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
+import { AffiliateRewardsCard } from '../components/affiliate-rewards-card'
 import { RechargeFormCard } from '../components/recharge-form-card'
+
+// Claude服务站 shows balances as 积分 at 1 per quota unit.
+function useCreditsDisplay() {
+  useSystemConfigStore.getState().setConfig({
+    currency: {
+      ...DEFAULT_CURRENCY_CONFIG,
+      quotaDisplayType: 'CUSTOM',
+      customCurrencySymbol: '积分',
+      customCurrencyExchangeRate: 1,
+    },
+  })
+}
 
 const i18n = createInstance()
 
 beforeEach(async () => {
+  useSystemConfigStore.setState(useSystemConfigStore.getInitialState(), true)
   await i18n.use(initReactI18next).init({
     lng: 'zh',
     fallbackLng: false,
@@ -79,6 +97,7 @@ it.each([
 ])(
   'translates recharge presets and minimum amount without changing precision at price ratio $priceRatio',
   async ({ priceRatio, paid, saved, full }) => {
+    useCreditsDisplay()
     render(
       <I18nextProvider i18n={i18n}>
         <RechargeFormCard
@@ -108,20 +127,78 @@ it.each([
         />
       </I18nextProvider>
     )
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^100 积分/ })).toHaveTextContent(
       `优惠 20%支付 ${paid} • 节省 ${saved}`
     )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^20 积分/ })).toHaveTextContent(
       `支付 ${full}`
     )
     expect(screen.getByPlaceholderText('最低 1')).toBeVisible()
     await act(() => i18n.changeLanguage('en'))
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^100 积分/ })).toHaveTextContent(
       `20% OFFPay ${paid} • Save ${saved}`
     )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^20 积分/ })).toHaveTextContent(
       `Pay ${full}`
     )
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
   }
 )
+
+it('states volume tiers in 积分 instead of dollars', () => {
+  useCreditsDisplay()
+  render(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard
+        topupInfo={{
+          enable_online_topup: true,
+          enable_stripe_topup: false,
+          pay_methods: [],
+          min_topup: 100,
+          stripe_min_topup: 1,
+          amount_options: [],
+          discount: {},
+          price_tiers: [{ min_amount: 1000, price: 0.9, discount: 0.9 }],
+        }}
+        presetAmounts={[]}
+        selectedPreset={null}
+        topupAmount={100}
+        paymentAmount={100}
+        priceRatio={1}
+        calculating={false}
+        paymentLoading={null}
+        redemptionCode=''
+        redeeming={false}
+        onSelectPreset={vi.fn()}
+        onTopupAmountChange={vi.fn()}
+        onPaymentMethodSelect={vi.fn()}
+        onRedemptionCodeChange={vi.fn()}
+        onRedeem={vi.fn()}
+      />
+    </I18nextProvider>
+  )
+  expect(
+    screen.getByText('单次充值满 1,000 积分，每 1 积分 按 ¥0.9 计价')
+  ).toBeVisible()
+})
+
+it('states the referral rule in 积分 instead of dollars', () => {
+  useCreditsDisplay()
+  render(
+    <I18nextProvider i18n={i18n}>
+      <AffiliateRewardsCard
+        user={null}
+        affiliateLink='https://example.com/register?aff=abc'
+        inviterBonus={20}
+        inviteeBonus={10}
+        minTopup={100}
+        onTransfer={vi.fn()}
+      />
+    </I18nextProvider>
+  )
+  const rule = screen.getByText(/好友用你的链接注册/)
+  expect(rule).toHaveTextContent(
+    '好友用你的链接注册，首次充值满 100 积分 后，你得 20 积分（可转入余额），好友额外得 10 积分。'
+  )
+  expect(rule.textContent).not.toContain('$')
+})

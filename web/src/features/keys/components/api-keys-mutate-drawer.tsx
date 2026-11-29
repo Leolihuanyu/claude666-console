@@ -164,10 +164,11 @@ export function ApiKeysMutateDrawer({
   const models = modelsData?.data || []
   const groups = useMemo<ApiKeyGroupOption[]>(
     () =>
+      // Claude服务站: customers pick by the display name (UserUsableGroups,
+      // e.g. "Claude满血"); the internal key ("default") is not shown.
       Object.entries(groupsData?.data || {}).map(([key, info]) => ({
         value: key,
-        label: key,
-        desc: info.desc ? translateServerText(t, info.desc) : key,
+        label: info.desc ? translateServerText(t, info.desc) : key,
         ratio: info.ratio,
       })),
     [groupsData, t]

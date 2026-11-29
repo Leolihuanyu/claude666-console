@@ -15,6 +15,7 @@ import (
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/gin-gonic/gin"
 	"github.com/smartwalle/alipay/v3"
@@ -75,7 +76,9 @@ func requestAlipayPay(c *gin.Context, userId int, amount int64, payMoney float64
 	var trade alipay.TradePagePay
 	trade.NotifyURL = callback + "/api/alipay/notify"
 	trade.ReturnURL = callback + "/api/alipay/return"
-	trade.Subject = fmt.Sprintf("Claude服务站余额充值 $%d", amount)
+	// amount is in quota units (RechargeAlipay credits amount × QuotaPerUnit),
+	// so the subject names it the way the wallet does, e.g. "100 积分".
+	trade.Subject = "Claude服务站余额充值 " + operation_setting.FormatQuotaUnits(float64(amount), 0)
 	trade.OutTradeNo = tradeNo
 	trade.TotalAmount = totalAmount
 	trade.ProductCode = "FAST_INSTANT_TRADE_PAY"

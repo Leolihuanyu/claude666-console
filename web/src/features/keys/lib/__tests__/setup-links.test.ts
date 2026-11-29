@@ -2,7 +2,12 @@
 Claude服务站 changes to new-api, distributed under the same
 GNU Affero General Public License v3.0 (see LICENSE and NOTICE).
 */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+
+import {
+  DEFAULT_CURRENCY_CONFIG,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import {
   base64Utf8,
@@ -155,6 +160,38 @@ describe('buildCcSwitchUrl', () => {
     expect(script).toContain('Bearer {{apiKey}}')
     expect(script).toContain('var unit = 500000;')
     expect(url.searchParams.get('usageEnabled')).toBe('true')
+  })
+
+  describe('with balances shown as 积分', () => {
+    afterEach(() => {
+      useSystemConfigStore
+        .getState()
+        .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    })
+
+    it('reports the balance in 积分 instead of USD', () => {
+      useSystemConfigStore.getState().setConfig({
+        currency: {
+          ...DEFAULT_CURRENCY_CONFIG,
+          quotaDisplayType: 'CUSTOM',
+          customCurrencySymbol: '积分',
+          customCurrencyExchangeRate: 1,
+        },
+      })
+      const url = new URL(
+        buildCcSwitchUrl({
+          app: 'claude',
+          name: 'LeoAPI',
+          baseUrl: BASE,
+          apiKey: KEY,
+          quotaPerUnit: 500000,
+        })
+      )
+      const script = decodeBase64Utf8(url.searchParams.get('usageScript') ?? '')
+      expect(script).toContain('var unit = 500000;')
+      expect(script).toContain('unit: "积分"')
+      expect(script).not.toContain('"USD"')
+    })
   })
 })
 

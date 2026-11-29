@@ -45,26 +45,34 @@ import {
 } from './api-keys-cells'
 import { DataTableRowActions } from './data-table-row-actions'
 
-const EMPTY_GROUP_RATIOS: Record<string, number | string> = {}
+type GroupInfo = {
+  ratios: Record<string, number | string>
+  names: Record<string, string>
+}
 
-function useGroupRatios(): Record<string, number | string> {
+const EMPTY_GROUP_INFO: GroupInfo = { ratios: {}, names: {} }
+
+/** Ratios and display names (UserUsableGroups) of the user's groups. */
+function useGroupInfo(): GroupInfo {
   const { data } = useQuery({
     queryKey: ['user-groups'],
     queryFn: async () => requireServerSuccess(await getUserGroups()),
     staleTime: 0,
-    select: (res) => {
-      if (!res.success || !res.data) return {}
+    select: (res): GroupInfo => {
+      if (!res.success || !res.data) return EMPTY_GROUP_INFO
       const ratios: Record<string, number | string> = {}
+      const names: Record<string, string> = {}
       for (const [group, info] of Object.entries(res.data)) {
         if (typeof info.ratio === 'number' || typeof info.ratio === 'string') {
           ratios[group] = info.ratio
         }
+        if (info.desc) names[group] = info.desc
       }
-      return ratios
+      return { ratios, names }
     },
   })
 
-  return data ?? EMPTY_GROUP_RATIOS
+  return data ?? EMPTY_GROUP_INFO
 }
 
 export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
@@ -72,7 +80,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
   useSystemConfigStore((state) => state.config.currency)
   const { meta: currency } = getCurrencyDisplay()
   const quotaUnit = currency.kind === 'tokens' ? t('Tokens') : currency.symbol
-  const groupRatios = useGroupRatios()
+  const groupInfo = useGroupInfo()
   const shouldReduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const justNowLabel = t('Just now')
@@ -157,7 +165,8 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
           return (
             <ApiKeyGroupCell
               group={group}
-              ratio={groupRatios[group]}
+              ratio={groupInfo.ratios[group]}
+              displayName={groupInfo.names[group]}
               crossGroupRetry={apiKey.cross_group_retry}
               shouldReduceMotion={shouldReduceMotion}
             />
@@ -233,6 +242,6 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         meta: { pinned: 'right' as const },
       },
     ],
-    [t, quotaUnit, now, groupRatios, shouldReduceMotion, locale, justNowLabel]
+    [t, quotaUnit, now, groupInfo, shouldReduceMotion, locale, justNowLabel]
   )
 }

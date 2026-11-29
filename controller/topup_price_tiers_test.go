@@ -85,3 +85,22 @@ func TestTopUpPriceTiersForGroupListsOnlyCheaperTiers(t *testing.T) {
 
 	assert.Empty(t, topUpPriceTiersForGroup("enterprise"))
 }
+
+// Claude服务站 after the 积分 switch: ¥1 per unit, CUSTOM display and
+// TopUpPriceTiers set to "[]". The wallet must get an empty list, not null.
+func TestTopUpWithEmptyTiersUnderCreditsDisplay(t *testing.T) {
+	setupTopUpPriceTierTest(t, `[]`)
+	operation_setting.Price = 1
+	operation_setting.GetGeneralSetting().QuotaDisplayType = operation_setting.QuotaDisplayTypeCustom
+	operation_setting.GetPaymentSetting().AmountOptions = []int{20, 100, 1000}
+
+	assert.Equal(t, "100.00", fmt.Sprintf("%.2f", getPayMoney(100, "default")))
+	assert.Equal(t, "73.91", fmt.Sprintf("%.2f", getPayMoney(100, "enterprise")))
+
+	tiers := topUpPriceTiersForGroup("default")
+	require.NotNil(t, tiers)
+	encoded, err := common.Marshal(tiers)
+	require.NoError(t, err)
+	assert.JSONEq(t, `[]`, string(encoded))
+	assert.Empty(t, topUpDiscountsWithTiers(tiers))
+}

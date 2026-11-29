@@ -1,6 +1,13 @@
 package operation_setting
 
-import "github.com/QuantumNous/new-api/setting/config"
+import (
+	"strconv"
+	"strings"
+	"unicode"
+
+	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/setting/config"
+)
 
 // 额度展示类型
 const (
@@ -88,4 +95,34 @@ func GetUsdToCurrencyRate(usdToCny float64) float64 {
 	default:
 		return 1
 	}
+}
+
+// symbolIsWord reports whether a custom currency symbol is a word such as
+// "积分" or "USDT" rather than a sign such as "€". Words read after the number
+// ("10 积分"), signs before it ("€10").
+func symbolIsWord(symbol string) bool {
+	return strings.ContainsFunc(symbol, unicode.IsLetter)
+}
+
+// FormatQuotaUnits formats an amount in quota units (1 unit = QuotaPerUnit
+// quota, the unit top-up amounts and bonuses are entered in) the way the
+// console shows balances: "$10", "¥73", "10 积分", or the raw quota for TOKENS.
+// decimals is the precision; word symbols drop trailing zeros.
+func FormatQuotaUnits(units float64, decimals int) string {
+	switch generalSetting.QuotaDisplayType {
+	case QuotaDisplayTypeTokens:
+		return strconv.FormatFloat(units*common.QuotaPerUnit, 'f', 0, 64)
+	case QuotaDisplayTypeUSD:
+		// Full-width sign, as logger.FormatQuota has always printed it.
+		return "＄" + strconv.FormatFloat(units, 'f', decimals, 64)
+	}
+	symbol := GetCurrencySymbol()
+	value := strconv.FormatFloat(units*GetUsdToCurrencyRate(USDExchangeRate), 'f', decimals, 64)
+	if symbolIsWord(symbol) {
+		if strings.Contains(value, ".") {
+			value = strings.TrimRight(strings.TrimRight(value, "0"), ".")
+		}
+		return value + " " + symbol
+	}
+	return symbol + value
 }

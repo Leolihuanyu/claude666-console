@@ -12,8 +12,10 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// TopUpPriceTier is a volume price: a single top-up of at least MinAmount USD
-// is charged Price (CNY) per USD instead of the shared Price.
+// TopUpPriceTier is a volume price: a single top-up of at least MinAmount
+// quota units (the unit a top-up amount is entered in: 1 unit = QuotaPerUnit
+// quota, shown as 积分 on Claude服务站) is charged Price (CNY) per unit instead
+// of the shared Price.
 type TopUpPriceTier struct {
 	MinAmount int64   `json:"min_amount"`
 	Price     float64 `json:"price"`
@@ -93,14 +95,14 @@ func GetTopUpPriceTiers() []TopUpPriceTier {
 }
 
 // FindTopUpPriceTier returns the tier with the largest MinAmount not above
-// amountUSD.
-func FindTopUpPriceTier(amountUSD decimal.Decimal) (TopUpPriceTier, bool) {
+// amount (in quota units). With no tiers configured it reports false.
+func FindTopUpPriceTier(amount decimal.Decimal) (TopUpPriceTier, bool) {
 	topUpPriceTiersMu.RLock()
 	defer topUpPriceTiersMu.RUnlock()
 	var found TopUpPriceTier
 	ok := false
 	for _, tier := range topUpPriceTiers {
-		if amountUSD.LessThan(decimal.NewFromInt(tier.MinAmount)) {
+		if amount.LessThan(decimal.NewFromInt(tier.MinAmount)) {
 			break
 		}
 		found, ok = tier, true

@@ -24,7 +24,7 @@ import type {
   ProcessedChartData,
   ProcessedUserChartData,
 } from '@/features/dashboard/types'
-import { getCurrencyDisplay } from '@/lib/currency'
+import { getCurrencyDisplay, withCurrencySymbol } from '@/lib/currency'
 import { formatChartTime, type TimeGranularity } from '@/lib/time'
 
 type TFunction = (key: string) => string
@@ -59,9 +59,9 @@ function renderQuotaCompat(rawQuota: number, digits = 4): string {
   const value = usd * rate
   const fixed = value.toFixed(digits)
   if (Number.parseFloat(fixed) === 0 && rawQuota > 0 && value > 0) {
-    return symbol + Math.pow(10, -digits).toFixed(digits)
+    return withCurrencySymbol(Math.pow(10, -digits).toFixed(digits), symbol)
   }
-  return symbol + fixed
+  return withCurrencySymbol(fixed, symbol)
 }
 
 /**

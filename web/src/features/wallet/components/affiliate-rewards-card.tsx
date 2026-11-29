@@ -26,6 +26,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { formatCurrencyFromUSD } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
 
 import type { UserWalletData } from '../types'
@@ -33,10 +34,10 @@ import type { UserWalletData } from '../types'
 interface AffiliateRewardsCardProps {
   user: UserWalletData | null
   affiliateLink: string
-  /** Referral rewards in USD, paid on the referred user's first top-up */
+  /** Referral rewards in quota units, paid on the referred user's first top-up */
   inviterBonus: number
   inviteeBonus: number
-  /** Smallest qualifying first top-up in USD; 0 means any */
+  /** Smallest qualifying first top-up in quota units; 0 means any */
   minTopup: number
   onTransfer: () => void
   complianceConfirmed?: boolean
@@ -51,25 +52,31 @@ function getReferralRule(
   invitee: number,
   min: number
 ): string {
-  const values = { inviter, invitee, min }
+  const format = (units: number) =>
+    formatCurrencyFromUSD(units, { abbreviate: false })
+  const values = {
+    inviter: format(inviter),
+    invitee: format(invitee),
+    min: format(min),
+  }
   if (min > 0) {
     return invitee > 0
       ? t(
-          'When a friend signs up with your link and first tops up ${{min}} or more, you get ${{inviter}} (transferable to your balance) and your friend gets ${{invitee}} extra.',
+          'When a friend signs up with your link and first tops up {{min}} or more, you get {{inviter}} (transferable to your balance) and your friend gets {{invitee}} extra.',
           values
         )
       : t(
-          'When a friend signs up with your link and first tops up ${{min}} or more, you get ${{inviter}} (transferable to your balance).',
+          'When a friend signs up with your link and first tops up {{min}} or more, you get {{inviter}} (transferable to your balance).',
           values
         )
   }
   return invitee > 0
     ? t(
-        'When a friend signs up with your link and makes their first top-up, you get ${{inviter}} (transferable to your balance) and your friend gets ${{invitee}} extra.',
+        'When a friend signs up with your link and makes their first top-up, you get {{inviter}} (transferable to your balance) and your friend gets {{invitee}} extra.',
         values
       )
     : t(
-        'When a friend signs up with your link and makes their first top-up, you get ${{inviter}} (transferable to your balance).',
+        'When a friend signs up with your link and makes their first top-up, you get {{inviter}} (transferable to your balance).',
         values
       )
 }

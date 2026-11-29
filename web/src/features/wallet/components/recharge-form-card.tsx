@@ -34,7 +34,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { formatNumber } from '@/lib/format'
+import { formatCurrencyFromUSD } from '@/lib/currency'
 import { cn } from '@/lib/utils'
 
 import {
@@ -233,17 +233,13 @@ export function RechargeFormCard({
                         preset.discount ||
                         topupInfo?.discount?.[preset.value] ||
                         1.0
-                      const {
-                        displayValue,
-                        actualPrice,
-                        savedAmount,
-                        hasDiscount,
-                      } = calculatePresetPricing(
-                        preset.value,
-                        priceRatio,
-                        discount,
-                        usdExchangeRate
-                      )
+                      const { actualPrice, savedAmount, hasDiscount } =
+                        calculatePresetPricing(
+                          preset.value,
+                          priceRatio,
+                          discount,
+                          usdExchangeRate
+                        )
                       return (
                         <Button
                           key={preset.value}
@@ -258,7 +254,9 @@ export function RechargeFormCard({
                         >
                           <div className='flex w-full items-center justify-between'>
                             <div className='text-base font-semibold sm:text-lg'>
-                              {formatNumber(displayValue)}
+                              {formatCurrencyFromUSD(preset.value, {
+                                abbreviate: false,
+                              })}
                             </div>
                             {hasDiscount && (
                               <div className='text-xs font-medium text-green-600'>
@@ -327,8 +325,14 @@ export function RechargeFormCard({
                     {priceTiers.map((tier) => (
                       <li key={tier.min_amount}>
                         {t(
-                          'Top up ${{amount}} or more at once and pay ¥{{price}} per $1',
-                          { amount: tier.min_amount, price: tier.price }
+                          'Top up {{amount}} or more at once and pay ¥{{price}} per {{unit}}',
+                          {
+                            amount: formatCurrencyFromUSD(tier.min_amount, {
+                              abbreviate: false,
+                            }),
+                            price: tier.price,
+                            unit: formatCurrencyFromUSD(1),
+                          }
                         )}
                       </li>
                     ))}

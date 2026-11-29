@@ -159,6 +159,24 @@ export function parseCurrencyDisplayType(
   return isCurrencyDisplayType(value) ? value : fallback
 }
 
+/**
+ * Whether a custom currency symbol is a word such as "积分" or "USDT" rather
+ * than a sign such as "€". Words read after the number ("10 积分").
+ */
+export function isWordCurrencySymbol(symbol: string): boolean {
+  return /\p{L}/u.test(symbol)
+}
+
+/**
+ * Attach a currency symbol to an already formatted number: signs go in front
+ * ("€9"), words after it ("10 积分").
+ */
+export function withCurrencySymbol(formatted: string, symbol: string): string {
+  return isWordCurrencySymbol(symbol)
+    ? `${formatted} ${symbol}`
+    : `${symbol}${formatted}`
+}
+
 function getConfig(): CurrencyConfig {
   const { config } = useSystemConfigStore.getState()
   const currency = config?.currency ?? DEFAULT_CURRENCY_CONFIG
@@ -350,7 +368,7 @@ function formatCurrencyValue(
     maximumFractionDigits: options.compact ? 1 : digits,
   }).format(adjustedValue)
 
-  return options.showSymbol ? `${meta.symbol} ${decimal}` : decimal
+  return options.showSymbol ? withCurrencySymbol(decimal, meta.symbol) : decimal
 }
 
 /**
@@ -559,6 +577,23 @@ export function getCurrencyLabel(): string {
     default:
       return 'USD'
   }
+}
+
+/**
+ * The unit balances are shown in, for places that print a number and a unit
+ * label separately (e.g. a client's balance script): `rate` turns one quota
+ * unit (`quotaPerUnit` quota) into that unit. Token displays fall back to USD,
+ * since a balance in raw tokens means nothing to a client.
+ */
+export function getBalanceUnit(): { label: string; rate: number } {
+  const { config, meta } = getCurrencyDisplay()
+  if (meta.kind === 'custom') {
+    return { label: meta.symbol, rate: meta.exchangeRate }
+  }
+  if (config.quotaDisplayType === 'CNY' && meta.kind === 'currency') {
+    return { label: 'CNY', rate: meta.exchangeRate }
+  }
+  return { label: 'USD', rate: 1 }
 }
 
 /**

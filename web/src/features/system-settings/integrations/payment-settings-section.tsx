@@ -1275,7 +1275,7 @@ export function PaymentSettingsSection({
                         </FormControl>
                         <FormDescription>
                           {t(
-                            'JSON array of {"min_amount": USD, "price": price per USD}. A single top-up of min_amount or more is charged price per USD; the tier with the largest min_amount reached applies. It does not stack with group top-up ratios or amount discounts: the user pays whichever is cheaper.'
+                            'JSON array of {"min_amount": quota units, "price": price per quota unit}. A single top-up of min_amount or more is charged price per unit; the tier with the largest min_amount reached applies. It does not stack with group top-up ratios or amount discounts: the user pays whichever is cheaper. [] turns tiers off.'
                           )}
                         </FormDescription>
                         <FormMessage />
@@ -1466,7 +1466,7 @@ export function PaymentSettingsSection({
                     name='AlipayFirstTopUpBonus'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('First top-up bonus (USD)')}</FormLabel>
+                        <FormLabel>{t('First top-up bonus (quota units)')}</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
@@ -1559,7 +1559,7 @@ export function PaymentSettingsSection({
                     name='ReferralInviterBonus'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('Inviter reward (USD)')}</FormLabel>
+                        <FormLabel>{t('Inviter reward (quota units)')}</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
@@ -1583,7 +1583,7 @@ export function PaymentSettingsSection({
                     name='ReferralInviteeBonus'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('Invitee reward (USD)')}</FormLabel>
+                        <FormLabel>{t('Invitee reward (quota units)')}</FormLabel>
                         <FormControl>
                           <Input
                             type='number'
@@ -1607,7 +1607,7 @@ export function PaymentSettingsSection({
                     name='ReferralMinTopUp'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('Minimum first top-up (USD)')}</FormLabel>
+                        <FormLabel>{t('Minimum first top-up (quota units)')}</FormLabel>
                         <FormControl>
                           <Input
                             type='number'

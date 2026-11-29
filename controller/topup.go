@@ -224,7 +224,7 @@ func getPayMoney(amount int64, group string) float64 {
 }
 
 // topUpPriceTierInfo is a tier as shown to one user. Discount is the tier
-// price against that user's regular price per USD.
+// price against that user's regular price per quota unit.
 type topUpPriceTierInfo struct {
 	MinAmount int64   `json:"min_amount"`
 	Price     float64 `json:"price"`

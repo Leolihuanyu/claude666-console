@@ -135,3 +135,27 @@ Changes made in this fork (branch `claude666`):
   balance script (`ccSwitchUsageScript`) that asks `/api/usage/token/` with
   the key itself instead of the guide's `/api/user/self`, which would need the
   account's system access token in the link.
+- 积分 billing (1 元 = 1 积分): balances, prices and bonuses are in quota
+  units shown through the CUSTOM display type with symbol `积分` at rate 1;
+  word symbols such as `积分` follow the number ("10 积分", `withCurrencySymbol`
+  in `web/src/lib/currency.ts`, `operation_setting.FormatQuotaUnits` on the
+  server, also used by `logger.FormatQuota`), signs such as `€` precede it.
+  The wallet presets, referral rule, tier line, Alipay order subject and the
+  CC Switch balance script follow the display type instead of a hard-coded
+  `$`/USD; under CUSTOM the wallet converts with the custom rate, not
+  `USDExchangeRate`. Tier, bonus and referral amounts (`TopUpPriceTiers`,
+  `AlipayFirstTopUpBonus`, `Referral*`) are quota units; `[]` turns tiers off.
+- Groups by display name: the key drawer, its Auto order and the key list show
+  a group's `UserUsableGroups` name (e.g. `Claude满血`) with its ratio instead
+  of the internal key (`default`).
+- Top banner: option `TopBanner` (JSON `{"title","content"}`, content in
+  Markdown, `setting/top_banner.go`; empty or both fields blank = off, title at
+  most 200 and content 5000 characters) is served as `top_banner` in
+  `/api/status` and shown above every page by `SiteBanners`
+  (`web/src/components/site-banners.tsx`, which also holds the legacy-host
+  notice and pushes headers down by the strip's height). Closing it stores a
+  fingerprint of the text in localStorage (`top-banner-dismissed`), so changed
+  text shows again. Edited under System settings → Site → Top banner.
+- `claude666-image.yml` run by hand on another branch tags the image
+  `preview-<sha>` only; `claude666-<sha>` and `claude666-latest` come from the
+  `claude666` branch alone.

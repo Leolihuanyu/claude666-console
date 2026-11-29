@@ -20,8 +20,10 @@ const (
 // the order. The order stays pending so an admin can look at it.
 var ErrTopUpAmountMismatch = errors.New("topup paid amount mismatch")
 
-// AlipayBonus is the extra credit RechargeAlipay may add, in USD. Every part
-// is paid only on the user's first successful money top-up; 0 turns a part off.
+// AlipayBonus is the extra credit RechargeAlipay may add, in quota units
+// (1 unit = common.QuotaPerUnit quota, the same unit as a top-up amount).
+// Every part is paid only on the user's first successful money top-up; 0 turns
+// a part off.
 type AlipayBonus struct {
 	FirstTopUp float64
 	// ReferralInviter goes to the inviter's referral rewards (aff_quota) and
@@ -36,12 +38,13 @@ func (b AlipayBonus) enabled() bool {
 	return b.FirstTopUp > 0 || b.ReferralInviter > 0 || b.ReferralInvitee > 0
 }
 
-func quotaFromUSD(usd float64) (int, error) {
-	if usd <= 0 {
+// quotaFromUnits converts a bonus in quota units to stored quota.
+func quotaFromUnits(units float64) (int, error) {
+	if units <= 0 {
 		return 0, nil
 	}
 	quota, err := common.WalletQuotaFromDecimalStrict(
-		decimal.NewFromFloat(usd).Mul(decimal.NewFromFloat(common.QuotaPerUnit)),
+		decimal.NewFromFloat(units).Mul(decimal.NewFromFloat(common.QuotaPerUnit)),
 	)
 	if err != nil {
 		return 0, ErrInvalidTopUpQuota
@@ -109,7 +112,7 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 			}
 			if previous == 0 {
 				var err error
-				if bonusQuota, err = quotaFromUSD(bonus.FirstTopUp); err != nil {
+				if bonusQuota, err = quotaFromUnits(bonus.FirstTopUp); err != nil {
 					return err
 				}
 				if referral, err = applyReferralBonus(tx, &user, topUp.Amount, bonus); err != nil {
@@ -189,11 +192,11 @@ func applyReferralBonus(tx *gorm.DB, user *User, amount int64, bonus AlipayBonus
 		}
 		return referralReward{}, err
 	}
-	inviteeQuota, err := quotaFromUSD(bonus.ReferralInvitee)
+	inviteeQuota, err := quotaFromUnits(bonus.ReferralInvitee)
 	if err != nil {
 		return referralReward{}, err
 	}
-	inviterQuota, err := quotaFromUSD(bonus.ReferralInviter)
+	inviterQuota, err := quotaFromUnits(bonus.ReferralInviter)
 	if err != nil {
 		return referralReward{}, err
 	}

@@ -86,12 +86,19 @@ export function Wallet(props: WalletProps) {
   const { currency } = useSystemConfig()
   const { topupInfo, presetAmounts, loading: topupLoading } = useTopupInfo()
 
-  // Calculate effective exchange rate - when display type is USD, use rate of 1
+  // Rate from a top-up amount (quota units) to the displayed balance unit:
+  // 1 for USD, the CNY rate for CNY, the custom rate (1 for 积分) for CUSTOM.
   const effectiveUsdExchangeRate = useMemo(() => {
-    return currency?.quotaDisplayType === 'USD'
-      ? 1
-      : currency?.usdExchangeRate || 1
-  }, [currency?.quotaDisplayType, currency?.usdExchangeRate])
+    if (currency?.quotaDisplayType === 'USD') return 1
+    if (currency?.quotaDisplayType === 'CUSTOM') {
+      return currency.customCurrencyExchangeRate || 1
+    }
+    return currency?.usdExchangeRate || 1
+  }, [
+    currency?.quotaDisplayType,
+    currency?.usdExchangeRate,
+    currency?.customCurrencyExchangeRate,
+  ])
   const {
     amount: paymentAmount,
     calculating,

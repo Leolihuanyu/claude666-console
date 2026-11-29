@@ -2,6 +2,7 @@
 Claude服务站 changes to new-api, distributed under the same
 GNU Affero General Public License v3.0 (see LICENSE and NOTICE).
 */
+import { getBalanceUnit } from '@/lib/currency'
 
 /**
  * Addresses and one-click import links for the setup wizard. Everything is
@@ -96,9 +97,13 @@ export type CcSwitchModels = Partial<
  * the whole account and fetching it rotates it, so this one asks
  * `/api/usage/token/` with the key itself instead. It shows the account
  * balance when the key allows quota queries, otherwise the key's own quota.
- * The trailing slash avoids the 301 on `/api/usage/token`.
+ * The trailing slash avoids the 301 on `/api/usage/token`. Amounts are in
+ * the console's balance unit (积分 on Claude服务站), not hard-coded USD.
  */
 export function ccSwitchUsageScript(quotaPerUnit: number): string {
+  const balanceUnit = getBalanceUnit()
+  const quotaPerBalanceUnit = quotaPerUnit / balanceUnit.rate
+  const unitLabel = JSON.stringify(balanceUnit.label)
   return `({
   request: {
     url: "{{baseUrl}}".replace(/\\/+$/, "").replace(/\\/v1$/, "") + "/api/usage/token/",
@@ -110,14 +115,14 @@ export function ccSwitchUsageScript(quotaPerUnit: number): string {
     if (!response || response.code !== true || !d) {
       return { isValid: false, invalidMessage: (response && response.message) || "query failed" };
     }
-    var unit = ${quotaPerUnit};
+    var unit = ${quotaPerBalanceUnit};
     if (d.user_quota) {
-      return { planName: d.name, remaining: d.user_quota.total_available / unit, used: d.user_quota.total_used / unit, unit: "USD" };
+      return { planName: d.name, remaining: d.user_quota.total_available / unit, used: d.user_quota.total_used / unit, unit: ${unitLabel} };
     }
     if (d.unlimited_quota) {
-      return { planName: d.name, used: d.total_used / unit, unit: "USD" };
+      return { planName: d.name, used: d.total_used / unit, unit: ${unitLabel} };
     }
-    return { planName: d.name, remaining: d.total_available / unit, used: d.total_used / unit, total: d.total_granted / unit, unit: "USD" };
+    return { planName: d.name, remaining: d.total_available / unit, used: d.total_used / unit, total: d.total_granted / unit, unit: ${unitLabel} };
   }
 })`
 }
