@@ -260,10 +260,11 @@ describe('model cards', () => {
       <ModelCard
         model={pricingModel({
           enable_groups: ['default', 'gpt'],
+          // The shape /api/pricing actually sends.
           usable_group: {
-            default: { desc: 'Claude满血', ratio: 2 },
-            gpt: { desc: 'GPT满血', ratio: 0.6 },
-          },
+            default: 'Claude满血',
+            gpt: 'GPT满血',
+          } as unknown as PricingModel['usable_group'],
         })}
         onClick={vi.fn()}
       />

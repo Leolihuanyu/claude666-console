@@ -25,13 +25,20 @@ import type { PricingModel } from '../types'
 
 /**
  * A group as customers know it: its UserUsableGroups description (e.g.
- * "Claude满血" for "default"), falling back to the key.
+ * "Claude满血" for "default"), falling back to the key. `/api/pricing` sends
+ * usable_group as plain strings despite the typed `{ desc, ratio }` shape,
+ * so both are accepted.
  */
 export function groupDisplayName(
   group: string,
-  usableGroup: Record<string, { desc: string; ratio: number }> | undefined
+  usableGroup: Record<string, unknown> | undefined
 ): string {
-  return usableGroup?.[group]?.desc?.trim() || group
+  const entry = usableGroup?.[group]
+  const name =
+    typeof entry === 'string'
+      ? entry
+      : (entry as { desc?: unknown } | undefined)?.desc
+  return typeof name === 'string' && name.trim() ? name.trim() : group
 }
 
 /**
