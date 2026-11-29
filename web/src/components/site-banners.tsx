@@ -47,7 +47,7 @@ export function SiteBanners() {
       <div
         ref={ref}
         data-slot='site-banners'
-        className='fixed inset-x-0 top-0 z-[100]'
+        className='fixed inset-x-0 top-0 z-40'
       >
         <LegacyHostBanner />
         <TopBanner />
