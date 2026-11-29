@@ -35,14 +35,17 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # The relay server is linux/amd64; deploy by the immutable sha tag.
+      # A manual run on any other branch is a preview build: it is tagged
+      # preview-<sha> only, so it can never be mistaken for, or overwrite,
+      # a claude666 production tag.
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/leolihuanyu/claude666-console:claude666-${{ steps.sha.outputs.short }}
-            ghcr.io/leolihuanyu/claude666-console:claude666-latest
+            ghcr.io/leolihuanyu/claude666-console:${{ github.ref_name == 'claude666' && 'claude666' || 'preview' }}-${{ steps.sha.outputs.short }}
+            ${{ github.ref_name == 'claude666' && 'ghcr.io/leolihuanyu/claude666-console:claude666-latest' || '' }}
           labels: |
             org.opencontainers.image.source=https://github.com/Leolihuanyu/claude666-console
             org.opencontainers.image.licenses=AGPL-3.0
