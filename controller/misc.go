@@ -127,6 +127,8 @@ func GetStatus(c *gin.Context) {
 		"log_max_range_days":          operation_setting.GetLogSetting().MaxRangeDays,
 		"quota_remind_enabled":        common.QuotaRemindEnabled,
 		"quota_remind_threshold":      common.QuotaRemindThreshold,
+		// Claude服务站: null when the banner is off.
+		"top_banner": setting.GetTopBanner(),
 	}
 
 	// 根据启用状态注入可选内容
