@@ -7770,6 +7770,7 @@
     "Top banner must be a JSON object with title and content": "Biểu ngữ đầu trang phải là đối tượng JSON có title và content",
     "Failed to parse top banner: {{error}}": "Không thể phân tích biểu ngữ đầu trang: {{error}}",
     "Top banner title must be at most {{max}} characters": "Tiêu đề biểu ngữ tối đa {{max}} ký tự",
-    "Top banner content must be at most {{max}} characters": "Nội dung biểu ngữ tối đa {{max}} ký tự"
+    "Top banner content must be at most {{max}} characters": "Nội dung biểu ngữ tối đa {{max}} ký tự",
+    "The console has been updated. Reload the page to use the new version.": "Bảng điều khiển đã được cập nhật. Hãy tải lại trang để dùng phiên bản mới."
   }
 }

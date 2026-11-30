@@ -7770,6 +7770,7 @@
     "Top banner must be a JSON object with title and content": "La bannière supérieure doit être un objet JSON avec title et content",
     "Failed to parse top banner: {{error}}": "Impossible d'analyser la bannière supérieure : {{error}}",
     "Top banner title must be at most {{max}} characters": "Le titre de la bannière doit comporter au plus {{max}} caractères",
-    "Top banner content must be at most {{max}} characters": "Le contenu de la bannière doit comporter au plus {{max}} caractères"
+    "Top banner content must be at most {{max}} characters": "Le contenu de la bannière doit comporter au plus {{max}} caractères",
+    "The console has been updated. Reload the page to use the new version.": "La console a été mise à jour. Rechargez la page pour utiliser la nouvelle version."
   }
 }

@@ -7770,6 +7770,7 @@
     "Top banner must be a JSON object with title and content": "頂部橫幅必須是包含 title 和 content 的 JSON 物件",
     "Failed to parse top banner: {{error}}": "頂部橫幅解析失敗：{{error}}",
     "Top banner title must be at most {{max}} characters": "橫幅標題最多 {{max}} 個字元",
-    "Top banner content must be at most {{max}} characters": "橫幅內容最多 {{max}} 個字元"
+    "Top banner content must be at most {{max}} characters": "橫幅內容最多 {{max}} 個字元",
+    "The console has been updated. Reload the page to use the new version.": "控制台已更新，請重新整理頁面使用新版本。"
   }
 }

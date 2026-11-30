@@ -7770,6 +7770,7 @@
     "Top banner must be a JSON object with title and content": "Верхний баннер должен быть JSON-объектом с полями title и content",
     "Failed to parse top banner: {{error}}": "Не удалось разобрать верхний баннер: {{error}}",
     "Top banner title must be at most {{max}} characters": "Заголовок баннера должен быть не длиннее {{max}} символов",
-    "Top banner content must be at most {{max}} characters": "Текст баннера должен быть не длиннее {{max}} символов"
+    "Top banner content must be at most {{max}} characters": "Текст баннера должен быть не длиннее {{max}} символов",
+    "The console has been updated. Reload the page to use the new version.": "Консоль обновлена. Перезагрузите страницу, чтобы использовать новую версию."
   }
 }

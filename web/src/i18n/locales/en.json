@@ -7770,6 +7770,7 @@
     "Top banner must be a JSON object with title and content": "Top banner must be a JSON object with title and content",
     "Failed to parse top banner: {{error}}": "Failed to parse top banner: {{error}}",
     "Top banner title must be at most {{max}} characters": "Top banner title must be at most {{max}} characters",
-    "Top banner content must be at most {{max}} characters": "Top banner content must be at most {{max}} characters"
+    "Top banner content must be at most {{max}} characters": "Top banner content must be at most {{max}} characters",
+    "The console has been updated. Reload the page to use the new version.": "The console has been updated. Reload the page to use the new version."
   }
 }

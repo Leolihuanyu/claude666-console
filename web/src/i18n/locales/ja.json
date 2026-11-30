@@ -7770,6 +7770,7 @@
     "Top banner must be a JSON object with title and content": "トップバナーは title と content を持つ JSON オブジェクトである必要があります",
     "Failed to parse top banner: {{error}}": "トップバナーを解析できません: {{error}}",
     "Top banner title must be at most {{max}} characters": "バナーのタイトルは {{max}} 文字以内にしてください",
-    "Top banner content must be at most {{max}} characters": "バナーの内容は {{max}} 文字以内にしてください"
+    "Top banner content must be at most {{max}} characters": "バナーの内容は {{max}} 文字以内にしてください",
+    "The console has been updated. Reload the page to use the new version.": "コンソールが更新されました。ページを再読み込みして新しいバージョンをご利用ください。"
   }
 }
