@@ -9,7 +9,10 @@ import { TopBanner } from '@/components/top-banner'
 
 // The banners sit in one fixed strip above everything, so the fixed public
 // header, the sticky app header and the sidebar are pushed down by its
-// measured height. With no banner the strip is empty and the height is 0.
+// measured height. The console layout is sized to the viewport and scrolls
+// inside the inset, so it also shrinks by that height; otherwise the document
+// scrolls and the page slides under the transparent sticky header. With no
+// banner the strip is empty and the height is 0.
 const OFFSET_CSS = `
 html[data-site-banner] body { padding-top: var(--site-banner-h, 0px); }
 html[data-site-banner] header.fixed.top-0,
@@ -17,6 +20,15 @@ html[data-site-banner] header.sticky.top-0 { top: var(--site-banner-h, 0px) !imp
 html[data-site-banner] [data-slot='sidebar-container'] {
   top: calc(var(--app-header-height, 0px) + var(--site-banner-h, 0px)) !important;
   height: calc(100svh - var(--app-header-height, 0px) - var(--site-banner-h, 0px)) !important;
+}
+html[data-site-banner] [data-slot='sidebar-wrapper'] {
+  min-height: calc(100svh - var(--site-banner-h, 0px)) !important;
+}
+html[data-site-banner] [data-slot='sidebar-inset'] {
+  height: calc(100svh - var(--app-header-height, 0px) - var(--site-banner-h, 0px)) !important;
+}
+html[data-site-banner] .peer[data-variant='inset'] ~ [data-slot='sidebar-inset'] {
+  height: calc(100svh - var(--app-header-height, 0px) - var(--site-banner-h, 0px) - 1rem) !important;
 }
 `
 

@@ -239,6 +239,10 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
         id: 'actions',
         header: () => t('Actions'),
         cell: ({ row }) => <DataTableRowActions row={row} />,
+        // Claude服务站: wide enough for the setup-wizard button next to the
+        // icon actions; the default width let them spill over the group cell.
+        size: 240,
+        minSize: 240,
         meta: { pinned: 'right' as const },
       },
     ],
