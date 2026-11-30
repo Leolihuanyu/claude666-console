@@ -21,6 +21,7 @@ import { useMemo } from 'react'
 
 import { useStatus } from '@/hooks/use-status'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { getPricing } from '../api'
 
@@ -39,10 +40,21 @@ export function usePricingData(enabled = true) {
     () => Math.max((status?.price as number) ?? 1, 0.001),
     [status?.price]
   )
-  const usdExchangeRate = useMemo(
-    () => Math.max((status?.usd_exchange_rate as number) ?? priceRate, 0.001),
-    [status?.usd_exchange_rate, priceRate]
-  )
+  // Recharge prices are divided by this rate and then multiplied by the
+  // display rate when formatted, so under CUSTOM it must be the custom rate:
+  // dividing by usd_exchange_rate (7.3) showed 积分 prices at 1/7.3.
+  const currency = useSystemConfigStore((state) => state.config.currency)
+  const usdExchangeRate = useMemo(() => {
+    if (currency.quotaDisplayType === 'CUSTOM') {
+      return Math.max(currency.customCurrencyExchangeRate || 1, 0.001)
+    }
+    return Math.max((status?.usd_exchange_rate as number) ?? priceRate, 0.001)
+  }, [
+    currency.quotaDisplayType,
+    currency.customCurrencyExchangeRate,
+    status?.usd_exchange_rate,
+    priceRate,
+  ])
 
   const models = useMemo(() => {
     if (!data?.data || !data?.vendors) return []
