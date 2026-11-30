@@ -120,6 +120,10 @@ func Distribute() func(c *gin.Context) {
 				if selectErr.FilterKind == taskdto.FilterTaskPluginIdentity {
 					logTaskPluginChannelDecision(c, selectErr.Channel, modelRequest.Model, "channel_rejected", "identity_mismatch")
 				}
+				if selectErr.NoAvailableChannel && !hasPinnedTaskPlugin(c) {
+					abortWithGroupModelUnavailable(c, usingGroup, modelRequest.Model)
+					return
+				}
 				message := selectErr.Message
 				if selectErr.NoAvailableChannel {
 					message = noAvailableChannelMessage(c, usingGroup, modelRequest.Model)
