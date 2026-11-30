@@ -140,9 +140,11 @@ func TestGeminiRelayHandsLongRunningPredictionToPluginRoute(t *testing.T) {
 				assert.Equal(t, fmt.Sprintf("plugin google for user %d", user.Id), recorder.Body.String())
 				return
 			}
-			// The relay looks for a Gemini channel serving the model; there is none.
-			assert.Equal(t, http.StatusServiceUnavailable, recorder.Code)
-			assert.Contains(t, recorder.Body.String(), `"code":"model_not_found"`)
+			// The relay looks for a Gemini channel serving the model; there is
+			// none, and the distributor says so in Gemini format.
+			assert.Equal(t, http.StatusNotFound, recorder.Code)
+			assert.Contains(t, recorder.Body.String(), `"status":"NOT_FOUND"`)
+			assert.Contains(t, recorder.Body.String(), "本站没有可用的模型 gemini-2.5-flash")
 		})
 	}
 }
@@ -215,10 +217,11 @@ func TestGeminiRelayRejectsActionsItDoesNotServe(t *testing.T) {
 		{path: "/v1beta/models/claude-haiku-5-5:countTokens", status: http.StatusNotImplemented, grpcStatus: "UNIMPLEMENTED"},
 		{path: "/v1/models/claude-haiku-5-5:computeTokens", status: http.StatusNotFound, grpcStatus: "NOT_FOUND"},
 		{path: "/v1beta/models/claude-haiku-5-5", status: http.StatusNotFound, grpcStatus: "NOT_FOUND"},
-		// Served actions still reach channel selection (no channel in this DB).
-		{path: "/v1/models/claude-haiku-5-5:generateContent", status: http.StatusServiceUnavailable},
-		{path: "/v1beta/models/claude-haiku-5-5:streamGenerateContent", status: http.StatusServiceUnavailable},
-		{path: "/v1/models/gemini-embedding-001:embedContent", status: http.StatusServiceUnavailable},
+		// Served actions still reach channel selection (no channel in this DB),
+		// whose answer names the model instead of the action.
+		{path: "/v1/models/claude-haiku-5-5:generateContent", status: http.StatusNotFound},
+		{path: "/v1beta/models/claude-haiku-5-5:streamGenerateContent", status: http.StatusNotFound},
+		{path: "/v1/models/gemini-embedding-001:embedContent", status: http.StatusNotFound},
 	} {
 		t.Run(testCase.path, func(t *testing.T) {
 			request := httptest.NewRequest(http.MethodPost, testCase.path, strings.NewReader(`{"contents":[{"parts":[{"text":"hi"}]}]}`))
@@ -228,7 +231,7 @@ func TestGeminiRelayRejectsActionsItDoesNotServe(t *testing.T) {
 
 			require.Equal(t, testCase.status, recorder.Code, recorder.Body.String())
 			if testCase.grpcStatus == "" {
-				assert.Contains(t, recorder.Body.String(), `"code":"model_not_found"`)
+				assert.Contains(t, recorder.Body.String(), "本站没有可用的模型")
 				return
 			}
 			var payload struct {
