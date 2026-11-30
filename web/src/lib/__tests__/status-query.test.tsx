@@ -280,3 +280,44 @@ describe('group display names from status', () => {
     expect(mapStatusDataToConfig({ group_names: null }).groupNames).toEqual({})
   })
 })
+
+describe('currency left in storage from before the 积分 switch', () => {
+  test('the first status read replaces a persisted USD / 7.3 config', async () => {
+    // What a browser that last loaded the console before the switch holds.
+    useSystemConfigStore.setState({
+      config: {
+        ...useSystemConfigStore.getState().config,
+        currency: {
+          displayInCurrency: true,
+          quotaDisplayType: 'USD',
+          quotaPerUnit: 500000,
+          usdExchangeRate: 7.3,
+          customCurrencySymbol: '¤',
+          customCurrencyExchangeRate: 1,
+        },
+      },
+    })
+    apiClient.get = async () => ({
+      data: {
+        success: true,
+        data: {
+          quota_display_type: 'CUSTOM',
+          custom_currency_symbol: '积分',
+          custom_currency_exchange_rate: 1,
+          usd_exchange_rate: 7.3,
+          quota_per_unit: 500000,
+        },
+      },
+    })
+
+    await ensureStatus(createQueryClient())
+
+    const { formatCurrencyFromUSD } = await import('@/lib/currency')
+    expect(useSystemConfigStore.getState().config.currency).toMatchObject({
+      quotaDisplayType: 'CUSTOM',
+      customCurrencySymbol: '积分',
+      customCurrencyExchangeRate: 1,
+    })
+    expect(formatCurrencyFromUSD(20, { locale: 'en-US' })).toBe('20 积分')
+  })
+})

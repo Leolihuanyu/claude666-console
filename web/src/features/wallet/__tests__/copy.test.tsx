@@ -202,3 +202,52 @@ it('states the referral rule in 积分 instead of dollars', () => {
   )
   expect(rule.textContent).not.toContain('$')
 })
+
+it('labels presets 20 积分 even when usd_exchange_rate is 7.3', () => {
+  // Production after the switch: CUSTOM at 1 per unit, usd_exchange_rate 7.3.
+  // The console before the switch showed 20 × 7.3 = "146" here.
+  useSystemConfigStore.getState().setConfig({
+    currency: {
+      ...DEFAULT_CURRENCY_CONFIG,
+      quotaDisplayType: 'CUSTOM',
+      customCurrencySymbol: '积分',
+      customCurrencyExchangeRate: 1,
+      usdExchangeRate: 7.3,
+    },
+  })
+  render(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard
+        topupInfo={{
+          enable_online_topup: true,
+          enable_stripe_topup: false,
+          pay_methods: [],
+          min_topup: 20,
+          stripe_min_topup: 1,
+          amount_options: [20, 1000],
+          discount: {},
+        }}
+        presetAmounts={[{ value: 20 }, { value: 1000 }]}
+        selectedPreset={null}
+        topupAmount={20}
+        paymentAmount={20}
+        priceRatio={1}
+        usdExchangeRate={7.3}
+        calculating={false}
+        paymentLoading={null}
+        redemptionCode=''
+        redeeming={false}
+        onSelectPreset={vi.fn()}
+        onTopupAmountChange={vi.fn()}
+        onPaymentMethodSelect={vi.fn()}
+        onRedemptionCodeChange={vi.fn()}
+        onRedeem={vi.fn()}
+      />
+    </I18nextProvider>
+  )
+  expect(screen.getByRole('button', { name: /^20 积分/ })).toHaveTextContent(
+    '20 积分支付 20'
+  )
+  expect(screen.getByRole('button', { name: /^1,000 积分/ })).toBeVisible()
+  expect(screen.queryByText('146')).not.toBeInTheDocument()
+})
