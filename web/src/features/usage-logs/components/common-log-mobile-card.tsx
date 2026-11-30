@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/button'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import dayjs from '@/lib/dayjs'
 import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import type { UsageLog } from '../data/schema'
 import { formatModelName, logTokenName, parseLogOther } from '../lib/format'
@@ -64,6 +65,7 @@ export function CommonLogMobileCard<TData>(props: {
 }) {
   const { t } = useTranslation()
   const context = useUsageLogsContext()
+  const groupNames = useSystemConfigStore((state) => state.config.groupNames)
   const [selectedField, setSelectedField] = useState<FieldName | null>(null)
   const log = props.log
   const other = parseLogOther(log.other)
@@ -226,6 +228,7 @@ export function CommonLogMobileCard<TData>(props: {
               fieldContent = (
                 <GroupBadge
                   group={field.value}
+                  label={groupNames?.[field.value]}
                   type='text'
                   className='max-w-full text-sm'
                 />

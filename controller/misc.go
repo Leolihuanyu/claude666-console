@@ -129,6 +129,9 @@ func GetStatus(c *gin.Context) {
 		"quota_remind_threshold":      common.QuotaRemindThreshold,
 		// Claude服务站: null when the banner is off.
 		"top_banner": setting.GetTopBanner(),
+		// Claude服务站: UserUsableGroups display names ("default" → "Claude满血"),
+		// already public through /api/pricing; the console names groups with them.
+		"group_names": setting.GetUserUsableGroupsCopy(),
 	}
 
 	// 根据启用状态注入可选内容

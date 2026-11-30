@@ -100,7 +100,18 @@ export function mapStatusDataToConfig(
       | boolean
       | undefined,
     currency,
+    groupNames: toGroupNames(data.group_names),
   }
+}
+
+/** Keep only string names; anything else in group_names is ignored. */
+function toGroupNames(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object') return {}
+  const names: Record<string, string> = {}
+  for (const [group, name] of Object.entries(value)) {
+    if (typeof name === 'string' && name.trim()) names[group] = name.trim()
+  }
+  return names
 }
 
 /** Read the last known status from localStorage (survives reload, may be stale). */

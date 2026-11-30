@@ -355,6 +355,7 @@ export function useCommonLogsColumns(
 ): ColumnDef<UsageLog>[] {
   const { t } = useTranslation()
   const currency = useSystemConfigStore((state) => state.config.currency)
+  const groupNames = useSystemConfigStore((state) => state.config.groupNames)
   return useMemo(() => {
     const columns: ColumnDef<UsageLog>[] = [
       {
@@ -657,7 +658,7 @@ export function useCommonLogsColumns(
                 {group ? (
                   <GroupBadge
                     group={group}
-                    label={sensitiveVisible ? undefined : '••••'}
+                    label={sensitiveVisible ? groupNames?.[group] : '••••'}
                     type='text'
                     size='sm'
                     className='inline align-baseline text-xs leading-none [&>span]:leading-none'
@@ -902,5 +903,5 @@ export function useCommonLogsColumns(
     return columns
     // Log formatters read currency settings from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, isAdmin, isRoot, showBillingSource, currency])
+  }, [t, isAdmin, isRoot, showBillingSource, currency, groupNames])
 }

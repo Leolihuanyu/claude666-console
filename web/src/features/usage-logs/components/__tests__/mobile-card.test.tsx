@@ -24,7 +24,9 @@ import {
 } from '@tanstack/react-table'
 import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { usageLogSchema, type UsageLog } from '../../data/schema'
 import { useCommonLogsColumns } from '../columns/common-logs-columns'
@@ -336,4 +338,18 @@ it('shows loading placeholders without displaying stale log fields', () => {
   expect(
     screen.queryByRole('button', { name: /^Model:/ })
   ).not.toBeInTheDocument()
+})
+
+afterEach(() => {
+  useSystemConfigStore.setState(useSystemConfigStore.getInitialState(), true)
+})
+
+it('names the log group by its display name instead of the group key', () => {
+  useSystemConfigStore
+    .getState()
+    .setConfig({ groupNames: { default: 'Claude满血' } })
+  renderLogs({ logs: [{ ...log, group: 'default' }] })
+
+  expect(screen.getAllByText('Claude满血').length).toBeGreaterThan(0)
+  expect(screen.queryByText('default')).not.toBeInTheDocument()
 })

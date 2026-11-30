@@ -45,6 +45,8 @@ export interface SystemConfig {
   demoSiteEnabled?: boolean
   displayTokenStatEnabled?: boolean
   currency: CurrencyConfig
+  /** Group display names from UserUsableGroups, keyed by group */
+  groupNames?: Record<string, string>
 }
 
 export const DEFAULT_CURRENCY_CONFIG: CurrencyConfig = {

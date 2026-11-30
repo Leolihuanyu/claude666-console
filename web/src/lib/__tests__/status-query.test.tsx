@@ -263,3 +263,20 @@ describe('module guard status freshness', () => {
     }
   )
 })
+
+describe('group display names from status', () => {
+  test('keeps string names and drops anything else', async () => {
+    const { mapStatusDataToConfig } = await import('@/lib/status-query')
+    expect(
+      mapStatusDataToConfig({
+        group_names: {
+          default: ' Claude满血 ',
+          gpt: 'GPT满血',
+          bad: 1,
+          empty: '',
+        },
+      }).groupNames
+    ).toEqual({ default: 'Claude满血', gpt: 'GPT满血' })
+    expect(mapStatusDataToConfig({ group_names: null }).groupNames).toEqual({})
+  })
+})
