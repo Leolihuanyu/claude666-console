@@ -64,112 +64,116 @@ export function PartnersAdmin() {
     if (!open) setDialog({ kind: 'none' })
   }
 
+  // SectionPageLayout renders only its slots, so the dialogs sit beside it.
   return (
-    <SectionPageLayout>
-      <SectionPageLayout.Title>{t('Partners')}</SectionPageLayout.Title>
-      <SectionPageLayout.Actions>
-        <Button onClick={() => setDialog({ kind: 'form', partner: null })}>
-          {t('Add partner')}
-        </Button>
-      </SectionPageLayout.Actions>
-      <SectionPageLayout.Content>
-        <div className='space-y-6'>
-          {listQuery.isPending ? <LoadingState /> : null}
-          {listQuery.isError ? (
-            <ErrorState onRetry={() => void listQuery.refetch()} />
-          ) : null}
-          {listQuery.data ? (
-            <StaticDataTable
-              data={listQuery.data}
-              getRowKey={(row) => row.user_id}
-              empty={listQuery.data.length === 0}
-              emptyContent={t('No partners yet')}
-              columns={[
-                {
-                  id: 'user',
-                  header: t('User'),
-                  cell: (row) => (
-                    <div>
-                      <div className='font-medium'>{row.username}</div>
-                      <div className='text-muted-foreground text-xs'>
-                        ID {row.user_id}
+    <>
+      <SectionPageLayout>
+        <SectionPageLayout.Title>{t('Partners')}</SectionPageLayout.Title>
+        <SectionPageLayout.Actions>
+          <Button onClick={() => setDialog({ kind: 'form', partner: null })}>
+            {t('Add partner')}
+          </Button>
+        </SectionPageLayout.Actions>
+        <SectionPageLayout.Content>
+          <div className='space-y-6'>
+            {listQuery.isPending ? <LoadingState /> : null}
+            {listQuery.isError ? (
+              <ErrorState onRetry={() => void listQuery.refetch()} />
+            ) : null}
+            {listQuery.data ? (
+              <StaticDataTable
+                data={listQuery.data}
+                getRowKey={(row) => row.user_id}
+                empty={listQuery.data.length === 0}
+                emptyContent={t('No partners yet')}
+                columns={[
+                  {
+                    id: 'user',
+                    header: t('User'),
+                    cell: (row) => (
+                      <div>
+                        <div className='font-medium'>{row.username}</div>
+                        <div className='text-muted-foreground text-xs'>
+                          ID {row.user_id}
+                        </div>
                       </div>
-                    </div>
-                  ),
-                },
-                {
-                  id: 'code',
-                  header: t('Invite code'),
-                  cell: (row) => (
-                    <span className='font-mono'>{row.aff_code}</span>
-                  ),
-                },
-                {
-                  id: 'terms',
-                  header: t('Terms'),
-                  cell: (row) =>
-                    t('{{rate}}% for {{months}} months', {
-                      rate: row.commission_rate,
-                      months: row.commission_months,
-                    }),
-                },
-                {
-                  id: 'tier',
-                  header: t('First top-up tier bonus'),
-                  cell: (row) => (row.tier_bonus_enabled ? t('On') : t('Off')),
-                },
-                {
-                  id: 'status',
-                  header: t('Status'),
-                  cell: (row) =>
-                    row.enabled ? (
-                      <Badge variant='secondary'>{t('Enabled')}</Badge>
-                    ) : (
-                      <Badge variant='outline'>{t('Disabled')}</Badge>
                     ),
-                },
-                {
-                  id: 'invitees',
-                  header: t('Invited sign-ups'),
-                  cell: (row) => row.invitee_count,
-                },
-                {
-                  id: 'unpaid',
-                  header: t('Unpaid'),
-                  cell: (row) => formatCNY(row.unpaid_amount, locale),
-                },
-                {
-                  id: 'actions',
-                  header: t('Actions'),
-                  cell: (row) => (
-                    <div className='flex gap-1'>
-                      <Button
-                        variant='ghost'
-                        size='sm'
-                        onClick={() =>
-                          setDialog({ kind: 'form', partner: row })
-                        }
-                      >
-                        {t('Edit')}
-                      </Button>
-                      <Button
-                        variant='ghost'
-                        size='sm'
-                        onClick={() =>
-                          setDialog({ kind: 'settlement', partner: row })
-                        }
-                      >
-                        {t('Settlements')}
-                      </Button>
-                    </div>
-                  ),
-                },
-              ]}
-            />
-          ) : null}
-          {isRoot ? <PartnerProgramCard /> : null}
-        </div>
-      </SectionPageLayout.Content>
+                  },
+                  {
+                    id: 'code',
+                    header: t('Invite code'),
+                    cell: (row) => (
+                      <span className='font-mono'>{row.aff_code}</span>
+                    ),
+                  },
+                  {
+                    id: 'terms',
+                    header: t('Terms'),
+                    cell: (row) =>
+                      t('{{rate}}% for {{months}} months', {
+                        rate: row.commission_rate,
+                        months: row.commission_months,
+                      }),
+                  },
+                  {
+                    id: 'tier',
+                    header: t('First top-up tier bonus'),
+                    cell: (row) =>
+                      row.tier_bonus_enabled ? t('On') : t('Off'),
+                  },
+                  {
+                    id: 'status',
+                    header: t('Status'),
+                    cell: (row) =>
+                      row.enabled ? (
+                        <Badge variant='secondary'>{t('Enabled')}</Badge>
+                      ) : (
+                        <Badge variant='outline'>{t('Disabled')}</Badge>
+                      ),
+                  },
+                  {
+                    id: 'invitees',
+                    header: t('Invited sign-ups'),
+                    cell: (row) => row.invitee_count,
+                  },
+                  {
+                    id: 'unpaid',
+                    header: t('Unpaid'),
+                    cell: (row) => formatCNY(row.unpaid_amount, locale),
+                  },
+                  {
+                    id: 'actions',
+                    header: t('Actions'),
+                    cell: (row) => (
+                      <div className='flex gap-1'>
+                        <Button
+                          variant='ghost'
+                          size='sm'
+                          onClick={() =>
+                            setDialog({ kind: 'form', partner: row })
+                          }
+                        >
+                          {t('Edit')}
+                        </Button>
+                        <Button
+                          variant='ghost'
+                          size='sm'
+                          onClick={() =>
+                            setDialog({ kind: 'settlement', partner: row })
+                          }
+                        >
+                          {t('Settlements')}
+                        </Button>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            ) : null}
+            {isRoot ? <PartnerProgramCard /> : null}
+          </div>
+        </SectionPageLayout.Content>
+      </SectionPageLayout>
 
       <PartnerFormDialog
         open={dialog.kind === 'form'}
@@ -181,6 +185,6 @@ export function PartnersAdmin() {
         onOpenChange={close}
         partner={dialog.kind === 'settlement' ? dialog.partner : null}
       />
-    </SectionPageLayout>
+    </>
   )
 }
