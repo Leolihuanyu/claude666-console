@@ -546,6 +546,12 @@ func GetUserIdByAffCode(affCode string) (int, error) {
 	}
 	var user User
 	err := DB.Select("id").First(&user, "aff_code = ?", affCode).Error
+	// Partner codes are stored in lower case (NormalizeAffCode), so a link
+	// typed as ?aff=XiaoMing still finds xiaoming. Random codes are mixed
+	// case and are matched exactly first.
+	if errors.Is(err, gorm.ErrRecordNotFound) && strings.ToLower(affCode) != affCode {
+		err = DB.Select("id").First(&user, "aff_code = ?", strings.ToLower(affCode)).Error
+	}
 	return user.Id, err
 }
 

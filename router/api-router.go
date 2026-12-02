@@ -121,6 +121,7 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.POST("/passkey/verify/finish", middleware.UserCriticalRateLimit("security-verification"), middleware.DisableCache(), controller.PasskeyVerifyFinish)
 				selfRoute.DELETE("/passkey", middleware.DisableCache(), controller.PasskeyDelete)
 				selfRoute.GET("/aff", controller.GetAffCode)
+				selfRoute.GET("/partner/self", controller.GetSelfPartnerReport)
 				selfRoute.GET("/topup/info", controller.GetTopUpInfo)
 				selfRoute.GET("/topup/self", controller.GetUserTopUps)
 				selfRoute.POST("/topup", middleware.CriticalRateLimit(), controller.TopUp)
@@ -173,6 +174,19 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.GET("/2fa/stats", controller.Admin2FAStats)
 				adminRoute.DELETE("/:id/2fa", controller.AdminDisable2FA)
 			}
+		}
+
+		// Claude服务站 partner program: admin management of partners and payouts
+		partnerRoute := apiRouter.Group("/partner")
+		partnerRoute.Use(middleware.DisableCache(), middleware.AdminAuth())
+		{
+			partnerRoute.GET("", controller.AdminListPartners)
+			partnerRoute.POST("", controller.AdminSavePartner)
+			partnerRoute.GET("/:user_id", controller.AdminGetPartnerReport)
+			partnerRoute.PUT("/:user_id/aff_code", controller.AdminSetPartnerAffCode)
+			partnerRoute.PUT("/:user_id/settlements/:month", controller.AdminSetPartnerAdjustment)
+			partnerRoute.POST("/:user_id/settlements/:month/paid", controller.AdminMarkPartnerMonthPaid)
+			partnerRoute.DELETE("/:user_id/settlements/:month/paid", controller.AdminMarkPartnerMonthUnpaid)
 		}
 
 		// Subscription billing (plans, purchase, admin management)

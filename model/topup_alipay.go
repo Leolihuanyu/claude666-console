@@ -6,6 +6,7 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
+	"github.com/QuantumNous/new-api/setting"
 
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
@@ -32,10 +33,33 @@ type AlipayBonus struct {
 	ReferralInviter  float64
 	ReferralInvitee  float64
 	ReferralMinTopUp int64
+	// When the inviter is an active partner, the invitee gets the highest
+	// reached PartnerTiers bonus (if the partner has tiers on) instead of
+	// the referral rewards and FirstTopUp, unless PartnerReferral or
+	// PartnerFirstTopUp keeps that reward as well.
+	PartnerTiers      []setting.PartnerFirstTopUpTier
+	PartnerReferral   bool
+	PartnerFirstTopUp bool
 }
 
 func (b AlipayBonus) enabled() bool {
-	return b.FirstTopUp > 0 || b.ReferralInviter > 0 || b.ReferralInvitee > 0
+	return b.FirstTopUp > 0 || b.ReferralInviter > 0 || b.ReferralInvitee > 0 || len(b.PartnerTiers) > 0
+}
+
+// forPartnerInvitee is the bonus a partner's invitee gets on the first
+// top-up of amount.
+func (b AlipayBonus) forPartnerInvitee(partner *Partner, amount int64) (rest AlipayBonus, partnerUnits float64) {
+	rest = b
+	if !b.PartnerFirstTopUp {
+		rest.FirstTopUp = 0
+	}
+	if !b.PartnerReferral {
+		rest.ReferralInviter, rest.ReferralInvitee = 0, 0
+	}
+	if partner.TierBonusEnabled {
+		partnerUnits = PartnerTierBonus(b.PartnerTiers, amount)
+	}
+	return rest, partnerUnits
 }
 
 // quotaFromUnits converts a bonus in quota units to stored quota.
@@ -72,7 +96,7 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 		refCol = `"trade_no"`
 	}
 
-	var quotaToAdd, bonusQuota int
+	var quotaToAdd, bonusQuota, partnerQuota int
 	var referral referralReward
 	topUp := &TopUp{}
 	err = DB.Transaction(func(tx *gorm.DB) error {
@@ -111,11 +135,22 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 				return err
 			}
 			if previous == 0 {
-				var err error
-				if bonusQuota, err = quotaFromUnits(bonus.FirstTopUp); err != nil {
+				firstBonus := bonus
+				partner, err := inviterPartner(tx, &user)
+				if err != nil {
 					return err
 				}
-				if referral, err = applyReferralBonus(tx, &user, topUp.Amount, bonus); err != nil {
+				if partner != nil {
+					var partnerUnits float64
+					firstBonus, partnerUnits = bonus.forPartnerInvitee(partner, topUp.Amount)
+					if partnerQuota, err = quotaFromUnits(partnerUnits); err != nil {
+						return err
+					}
+				}
+				if bonusQuota, err = quotaFromUnits(firstBonus.FirstTopUp); err != nil {
+					return err
+				}
+				if referral, err = applyReferralBonus(tx, &user, topUp.Amount, firstBonus); err != nil {
 					return err
 				}
 			}
@@ -128,7 +163,7 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 		if quotaErr != nil || quotaToAdd <= 0 {
 			return ErrInvalidTopUpQuota
 		}
-		quotaToAdd += bonusQuota + referral.InviteeQuota
+		quotaToAdd += bonusQuota + referral.InviteeQuota + partnerQuota
 		topUp.CompleteTime = common.GetTimestamp()
 		topUp.Status = common.TopUpStatusSuccess
 		if err := tx.Save(topUp).Error; err != nil {
@@ -148,10 +183,14 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 	}
 	syncCreditUserQuotaCache(topUp.UserId, quotaToAdd, common.LogText("alipay topup"))
 
-	common.SysLog(common.LogText("Alipay top-up succeeded trade_no=%s user_id=%d quota_to_add=%d bonus_quota=%d referral_invitee_quota=%d inviter_id=%d referral_inviter_quota=%d money=%.2f", topUp.TradeNo, topUp.UserId, quotaToAdd, bonusQuota, referral.InviteeQuota, referral.InviterId, referral.InviterQuota, topUp.Money))
-	params := map[string]any{"provider": "支付宝", "quota": logger.FormatQuota(quotaToAdd), "bonus": logger.FormatQuota(bonusQuota), "referral": logger.FormatQuota(referral.InviteeQuota), "amount": fmt.Sprintf("¥%.2f", topUp.Money)}
+	common.SysLog(common.LogText("Alipay top-up succeeded trade_no=%s user_id=%d quota_to_add=%d bonus_quota=%d referral_invitee_quota=%d inviter_id=%d referral_inviter_quota=%d partner_bonus_quota=%d money=%.2f", topUp.TradeNo, topUp.UserId, quotaToAdd, bonusQuota, referral.InviteeQuota, referral.InviterId, referral.InviterQuota, partnerQuota, topUp.Money))
+	params := map[string]any{"provider": "支付宝", "quota": logger.FormatQuota(quotaToAdd), "bonus": logger.FormatQuota(bonusQuota), "referral": logger.FormatQuota(referral.InviteeQuota), "partner": logger.FormatQuota(partnerQuota), "extra": logger.FormatQuota(bonusQuota + referral.InviteeQuota), "amount": fmt.Sprintf("¥%.2f", topUp.Money)}
 	var message *common.Message
 	switch {
+	case partnerQuota > 0 && bonusQuota+referral.InviteeQuota > 0:
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}", params)
+	case partnerQuota > 0:
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}", params)
 	case bonusQuota > 0 && referral.InviteeQuota > 0:
 		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including first top-up bonus {{bonus}} and referral bonus {{referral}}, payment amount: {{amount}}", params)
 	case bonusQuota > 0:
@@ -209,4 +248,17 @@ func applyReferralBonus(tx *gorm.DB, user *User, amount int64, bonus AlipayBonus
 		}
 	}
 	return referralReward{InviterId: inviter.Id, InviteeQuota: inviteeQuota, InviterQuota: inviterQuota}, nil
+}
+
+// inviterPartner returns the user's inviter when that inviter is an active
+// partner, read inside the top-up transaction.
+func inviterPartner(tx *gorm.DB, user *User) (*Partner, error) {
+	if user.InviterId == 0 || user.InviterId == user.Id {
+		return nil, nil
+	}
+	partner, err := activePartner(tx, user.InviterId)
+	if errors.Is(err, ErrPartnerNotFound) {
+		return nil, nil
+	}
+	return partner, err
 }

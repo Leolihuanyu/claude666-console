@@ -81,6 +81,7 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"POST /api/user/passkey/verify/finish":         accessTokenAnyRule,
 	"DELETE /api/user/passkey":                     accessTokenScopeRule("account_security:write"),
 	"GET /api/user/aff":                            accessTokenScopeRule("wallet:read"),
+	"GET /api/user/partner/self":                   accessTokenScopeRule("wallet:read"),
 	"GET /api/user/topup/info":                     accessTokenScopeRule("wallet:read"),
 	"GET /api/user/topup/self":                     accessTokenScopeRule("wallet:read"),
 	"POST /api/user/topup":                         accessTokenScopeRule("wallet:write"),
@@ -121,6 +122,15 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"DELETE /api/user/:id/reset_passkey":               accessTokenScopeRule("user:write"),
 	"GET /api/user/2fa/stats":                          accessTokenScopeRule("user:read"),
 	"DELETE /api/user/:id/2fa":                         accessTokenScopeRule("user:write"),
+
+	// router/api-router.go: /api/partner
+	"GET /api/partner":                                     accessTokenScopeRule("billing:read"),
+	"POST /api/partner":                                    accessTokenScopeRule("billing:write"),
+	"GET /api/partner/:user_id":                            accessTokenScopeRule("billing:read"),
+	"PUT /api/partner/:user_id/aff_code":                   accessTokenScopeRule("billing:write"),
+	"PUT /api/partner/:user_id/settlements/:month":         accessTokenScopeRule("billing:write"),
+	"POST /api/partner/:user_id/settlements/:month/paid":   accessTokenScopeRule("billing:write"),
+	"DELETE /api/partner/:user_id/settlements/:month/paid": accessTokenScopeRule("billing:write"),
 
 	// router/api-router.go: /api/subscription
 	"GET /api/subscription/plans":                                    accessTokenScopeRule("wallet:read"),

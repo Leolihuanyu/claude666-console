@@ -143,6 +143,10 @@ func alipayBonusFromSettings() model.AlipayBonus {
 		ReferralInviter:  setting.ReferralInviterBonus,
 		ReferralInvitee:  setting.ReferralInviteeBonus,
 		ReferralMinTopUp: int64(setting.ReferralMinTopUp),
+
+		PartnerTiers:      setting.GetPartnerFirstTopUpTiers(),
+		PartnerReferral:   setting.PartnerReferralBonusEnabled,
+		PartnerFirstTopUp: setting.PartnerAlipayFirstTopUpBonusEnabled,
 	}
 }
 

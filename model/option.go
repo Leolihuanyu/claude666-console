@@ -110,6 +110,9 @@ func InitOptionMap() {
 	common.OptionMap["ReferralInviteeBonus"] = strconv.FormatFloat(setting.ReferralInviteeBonus, 'f', -1, 64)
 	common.OptionMap["ReferralMinTopUp"] = strconv.Itoa(setting.ReferralMinTopUp)
 	common.OptionMap["TopUpPriceTiers"] = setting.TopUpPriceTiers
+	common.OptionMap["PartnerFirstTopUpTiers"] = setting.PartnerFirstTopUpTiers
+	common.OptionMap["PartnerReferralBonusEnabled"] = strconv.FormatBool(setting.PartnerReferralBonusEnabled)
+	common.OptionMap["PartnerAlipayFirstTopUpBonusEnabled"] = strconv.FormatBool(setting.PartnerAlipayFirstTopUpBonusEnabled)
 	common.OptionMap["TopBanner"] = setting.TopBanner
 	common.OptionMap["CreemApiKey"] = setting.CreemApiKey
 	common.OptionMap["CreemProducts"] = setting.CreemProducts
@@ -283,6 +286,9 @@ func validateOptionValue(key string, value string) error {
 	}
 	if key == "TopUpPriceTiers" {
 		return setting.ValidateTopUpPriceTiers(value)
+	}
+	if key == "PartnerFirstTopUpTiers" {
+		return setting.ValidatePartnerFirstTopUpTiers(value)
 	}
 	if key == "TopBanner" {
 		return setting.ValidateTopBanner(value)
@@ -585,6 +591,12 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.ReferralMinTopUp, _ = strconv.Atoi(value)
 	case "TopUpPriceTiers":
 		err = setting.UpdateTopUpPriceTiersByJsonString(value)
+	case "PartnerFirstTopUpTiers":
+		err = setting.UpdatePartnerFirstTopUpTiersByJsonString(value)
+	case "PartnerReferralBonusEnabled":
+		setting.PartnerReferralBonusEnabled = value == "true"
+	case "PartnerAlipayFirstTopUpBonusEnabled":
+		setting.PartnerAlipayFirstTopUpBonusEnabled = value == "true"
 	case "TopBanner":
 		err = setting.UpdateTopBanner(value)
 	case "CreemApiKey":
