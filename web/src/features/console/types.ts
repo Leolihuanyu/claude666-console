@@ -47,6 +47,8 @@ export interface ConsoleOverview {
   daily: DailySpend[]
   /** Today in China time, YYYY-MM-DD; the day boundary of `daily`. */
   today_date: string
+  /** Money of all successful top-ups, all time (CNY). */
+  total_paid: number
 }
 
 export type ServiceState = 'ok' | 'degraded' | 'unknown'

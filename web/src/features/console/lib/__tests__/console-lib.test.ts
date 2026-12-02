@@ -20,6 +20,14 @@ import { describe, expect, test } from 'vitest'
 
 import type { UsageLog } from '@/features/usage-logs/data/schema'
 
+import {
+  type ChatTurn,
+  MAX_THREADS,
+  groupThreads,
+  parseThreads,
+  serializeThreads,
+  threadQuota,
+} from '../../chat/threads'
 import type { DailySpend, TodayStats } from '../../types'
 import { buildBillingBreakdown } from '../billing'
 import {
@@ -308,5 +316,83 @@ describe('usage CSV', () => {
       '0',
       'Failed · not charged',
     ])
+  })
+})
+
+describe('conversation history', () => {
+  const turn = (id: string, extra: Partial<ChatTurn> = {}): ChatTurn => ({
+    id,
+    role: 'assistant',
+    content: 'x',
+    createdAt: 0,
+    ...extra,
+  })
+  const thread = (id: string, updatedAt: number, turns = [turn(id)]) => ({
+    id,
+    title: id,
+    model: 'claude-sonnet-4-5',
+    createdAt: updatedAt,
+    updatedAt,
+    turns,
+  })
+
+  test('groups by local day: today, yesterday, previous 7 days, earlier', () => {
+    const now = new Date(2026, 11, 2, 15, 0)
+    const at = (d: number, h = 9, month = 11) =>
+      new Date(2026, month, d, h).getTime()
+    const groups = groupThreads(
+      [
+        thread('old', at(20, 9, 10)),
+        thread('week', at(28, 9, 10)),
+        thread('yesterday', at(1, 23)),
+        thread('today-early', at(2, 0)),
+        thread('today-late', at(2, 14)),
+      ],
+      now
+    )
+    expect(groups.map((g) => [g.key, g.threads.map((t) => t.id)])).toEqual([
+      ['today', ['today-late', 'today-early']],
+      ['yesterday', ['yesterday']],
+      ['week', ['week']],
+      ['older', ['old']],
+    ])
+  })
+
+  test('saved history drops malformed entries and empty or excess conversations', () => {
+    const many = Array.from({ length: MAX_THREADS + 5 }, (_, i) =>
+      thread(`t${i}`, i)
+    )
+    const saved = JSON.parse(
+      serializeThreads([...many, thread('empty', 9999, [])])
+    ) as { id: string }[]
+    expect(saved).toHaveLength(MAX_THREADS)
+    expect(saved[0].id).toBe(`t${MAX_THREADS + 4}`)
+    expect(saved.some((t) => t.id === 'empty')).toBe(false)
+
+    const parsed = parseThreads(
+      JSON.stringify([
+        thread('a', 1, [
+          turn('ok', { status: 'streaming' }),
+          { id: 'bad', role: 'tool' } as unknown as ChatTurn,
+        ]),
+        { id: 5 },
+      ])
+    )
+    expect(parsed).toHaveLength(1)
+    expect(parsed[0].turns).toEqual([turn('ok', { status: 'done' })])
+    expect(parseThreads('not json')).toEqual([])
+  })
+
+  test('the conversation total adds up charged replies', () => {
+    expect(
+      threadQuota(
+        thread('a', 1, [
+          turn('1', { usage: { input: 1, output: 1, quota: 300 } }),
+          turn('2'),
+          turn('3', { usage: { input: 1, output: 1, quota: 200 } }),
+        ])
+      )
+    ).toBe(500)
+    expect(threadQuota(undefined)).toBe(0)
   })
 })

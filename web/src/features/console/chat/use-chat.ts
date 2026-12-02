@@ -198,8 +198,9 @@ export function useChat(group: string) {
           }))
           if (!requestId) return
           void fetchUsage(requestId).then((usage) => {
-            if (usage)
+            if (usage) {
               updateTurn(thread.id, reply.id, (turn) => ({ ...turn, usage }))
+            }
           })
         },
         onError: (error) => {

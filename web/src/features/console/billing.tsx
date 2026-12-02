@@ -21,6 +21,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import dayjs from 'dayjs'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -57,12 +58,12 @@ import { CONTACT_URL } from '@/lib/claude666'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
-import { consoleQueryKeys } from './api'
+import { consoleQueryKeys, getConsoleOverview } from './api'
 import { Panel } from './components/panel'
 import { useConsoleFormat } from './lib/use-console-format'
 
-/** The top-up tiers customers choose from, in 积分 (see the site's FAQ). */
-const TIERS = [20, 50, 100, 200, 500, 1000]
+/** Tiers shown until the server's amount options load (the site's FAQ list). */
+const DEFAULT_TIERS = [20, 50, 100, 200, 500, 1000]
 const RECORDS_PAGE_SIZE = 10
 
 /**
@@ -76,7 +77,12 @@ export function ConsoleBillingPage() {
   const queryClient = useQueryClient()
   const { status } = useStatus()
   const { currency } = useSystemConfig()
-  const { topupInfo, loading: topupLoading } = useTopupInfo()
+  const { topupInfo, presetAmounts, loading: topupLoading } = useTopupInfo()
+  // The amount options configured in the payment settings, as in the wallet.
+  const tiers =
+    presetAmounts.length > 0
+      ? presetAmounts.map((preset) => preset.value)
+      : DEFAULT_TIERS
   const payment = usePayment()
   const { redeeming, redeemCode } = useRedemption()
   const [amount, setAmount] = useState(100)
@@ -96,7 +102,20 @@ export function ConsoleBillingPage() {
   const priceRatio = (status?.price as number) || 1
   const minTopup = getMinTopupAmount(topupInfo)
   const methods = useMemo(() => topupInfo?.pay_methods ?? [], [topupInfo])
-  const canTopUp = Boolean(topupInfo?.enable_online_topup) && methods.length > 0
+  // Same test as the wallet's top-up card: any configured way to pay. Methods
+  // this page cannot run itself (Creem, Waffo) are offered through the wallet.
+  const canTopUp = Boolean(
+    topupInfo?.enable_online_topup ||
+    topupInfo?.enable_stripe_topup ||
+    topupInfo?.enable_waffo_topup ||
+    topupInfo?.enable_waffo_pancake_topup ||
+    topupInfo?.enable_creem_topup
+  )
+  const walletOnly = Boolean(
+    topupInfo?.enable_waffo_topup ||
+    topupInfo?.enable_waffo_pancake_topup ||
+    topupInfo?.enable_creem_topup
+  )
 
   const selfQuery = useQuery({
     queryKey: ['console', 'self'],
@@ -113,21 +132,10 @@ export function ConsoleBillingPage() {
         .data,
     placeholderData: keepPreviousData,
   })
-  const totalPaidQuery = useQuery({
-    queryKey: ['console', 'topups', 'total'],
-    queryFn: async () => {
-      let paid = 0
-      for (let p = 1; p <= 20; p++) {
-        const data = requireServerSuccess(
-          await getUserBillingHistory(p, 100)
-        ).data
-        for (const record of data?.items ?? []) {
-          if (record.status === 'success') paid += record.money
-        }
-        if ((data?.items.length ?? 0) < 100) break
-      }
-      return paid
-    },
+  // Totals for all time; the top-up list only reaches back a limited window.
+  const overviewQuery = useQuery({
+    queryKey: consoleQueryKeys.overview,
+    queryFn: getConsoleOverview,
   })
 
   const { calculatePaymentAmount } = payment
@@ -290,7 +298,7 @@ export function ConsoleBillingPage() {
               {!topupLoading && canTopUp ? (
                 <>
                   <div className='grid grid-cols-2 gap-2.5 sm:grid-cols-3'>
-                    {TIERS.map((value) => {
+                    {tiers.map((value) => {
                       const tier = calculatePresetPricing(
                         value,
                         priceRatio,
@@ -380,6 +388,14 @@ export function ConsoleBillingPage() {
                           })}
                         </Button>
                       ))}
+                      {walletOnly ? (
+                        <Button
+                          variant='outline'
+                          render={<Link to='/wallet' />}
+                        >
+                          {t('Other payment methods')}
+                        </Button>
+                      ) : null}
                     </span>
                   </div>
                 </>
@@ -400,7 +416,9 @@ export function ConsoleBillingPage() {
               <p className='text-muted-foreground mt-3 text-xs'>
                 {t('Total paid')}{' '}
                 <span className='num'>
-                  {totalPaidQuery.data == null ? '—' : cny(totalPaidQuery.data)}
+                  {overviewQuery.data == null
+                    ? '—'
+                    : cny(overviewQuery.data.total_paid)}
                 </span>
                 {' · '}
                 {t('Total spent')}{' '}

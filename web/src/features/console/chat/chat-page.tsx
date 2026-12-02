@@ -162,12 +162,14 @@ export function ConsoleChatPage() {
   })
   const models = useMemo(() => modelsQuery.data ?? [], [modelsQuery.data])
   useEffect(() => {
-    if (models.length > 0 && !models.includes(model))
+    if (models.length > 0 && !models.includes(model)) {
       setModel(preferredModel(models))
+    }
   }, [models, model])
   useEffect(() => {
-    if (chat.active?.model && models.includes(chat.active.model))
+    if (chat.active?.model && models.includes(chat.active.model)) {
       setModel(chat.active.model)
+    }
     // Switching conversations brings back the model it used.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chat.activeId])

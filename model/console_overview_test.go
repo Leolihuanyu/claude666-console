@@ -197,6 +197,11 @@ func TestConsoleQueriesDatabaseMatrix(t *testing.T) {
 			assert.Equal(t, 15_000_000, fresh.BonusQuota)
 			err = db.Create(&TopUp{UserId: 7, TradeNo: "OLD1"}).Error
 			assert.Error(t, err, "trade_no stays unique")
+			require.NoError(t, db.Create(&TopUp{UserId: 7, Money: 50, TradeNo: "PENDING1", Status: "pending"}).Error)
+			require.NoError(t, db.Create(&TopUp{UserId: 7, Money: 30, TradeNo: "SUB1", Status: "success", PaymentProvider: PaymentProviderBalance}).Error)
+			paid, err := GetUserTotalPaid(7)
+			require.NoError(t, err)
+			assert.InDelta(t, 200.0, paid, 1e-9, "successful money top-ups only")
 
 			const start = int64(1_800_000_000)
 			insertConsoleLog(t, 7, LogTypeConsume, "claude-sonnet-4-5", start+10, 100, 50, 300, `{"claude":true,"cache_tokens":900,"frt":1500}`)

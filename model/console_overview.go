@@ -256,6 +256,18 @@ func SumUserUsage(userId int, filter LogFilter) (ConsoleUsageSummary, error) {
 	return summary, nil
 }
 
+// GetUserTotalPaid sums the money of a user's successful top-ups over all
+// time (CNY for Alipay/Epay orders). Balance-paid subscriptions move no money
+// and are left out, as in the first top-up check of RechargeAlipay.
+func GetUserTotalPaid(userId int) (float64, error) {
+	var total float64
+	err := DB.Model(&TopUp{}).
+		Select("COALESCE(sum(money), 0)").
+		Where("user_id = ? AND status = ? AND payment_provider <> ?", userId, common.TopUpStatusSuccess, PaymentProviderBalance).
+		Scan(&total).Error
+	return total, err
+}
+
 // ConsoleServiceFamily is the recent health of one model family.
 type ConsoleServiceFamily struct {
 	Family string `json:"family"`

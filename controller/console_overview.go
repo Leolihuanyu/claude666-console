@@ -30,6 +30,9 @@ type consoleOverviewResponse struct {
 	Today     model.ConsoleTodayStats `json:"today"`
 	Daily     []consoleDailySpend     `json:"daily"`
 	TodayDate string                  `json:"today_date"`
+	// TotalPaid is every successful money top-up, all time (the top-up list
+	// only reaches back a limited window).
+	TotalPaid float64 `json:"total_paid"`
 }
 
 // consoleHistoryDays reaches back past the start of the previous month, which
@@ -49,6 +52,11 @@ func GetConsoleOverview(c *gin.Context) {
 	now := time.Now().In(model.PartnerZone)
 	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, model.PartnerZone)
 	today, err := model.GetUserTodayStats(userId, dayStart.Unix())
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	totalPaid, err := model.GetUserTotalPaid(userId)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -98,6 +106,7 @@ func GetConsoleOverview(c *gin.Context) {
 		Today:     today,
 		Daily:     daily,
 		TodayDate: dayStart.Format("2006-01-02"),
+		TotalPaid: totalPaid,
 	})
 }
 

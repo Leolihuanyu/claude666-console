@@ -8025,6 +8025,7 @@
     "Month to date": "今月",
     "Payment method": "支払い方法",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "ツールや端末ごとにキーを分けると、利用量を区別しやすく、漏えい時も個別に停止できます",
-    "If this keeps happening, contact support and we will look into it.": "繰り返し発生する場合はサポートにご連絡ください。原因を調べます"
+    "If this keeps happening, contact support and we will look into it.": "繰り返し発生する場合はサポートにご連絡ください。原因を調べます",
+    "Other payment methods": "その他の支払い方法"
   }
 }

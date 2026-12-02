@@ -222,9 +222,9 @@ export function ConsoleOverviewPage() {
     : false
 
   let balanceNote: string = t('Lasts as long as you have balance; no expiry')
-  if (data && data.quota <= 0)
+  if (data && data.quota <= 0) {
     balanceNote = t('Balance used up. Top up to keep calling.')
-  else if (days != null) {
+  } else if (days != null) {
     balanceNote = t('About {{days}} days left at the last 7 days of use', {
       days,
     })

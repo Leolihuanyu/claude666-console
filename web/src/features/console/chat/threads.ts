@@ -151,12 +151,15 @@ export function groupThreads(
     older: [],
   }
   for (const thread of [...threads].sort((a, b) => b.updatedAt - a.updatedAt)) {
-    if (thread.updatedAt >= startOfToday) groups.today.push(thread)
-    else if (thread.updatedAt >= startOfToday - day)
+    if (thread.updatedAt >= startOfToday) {
+      groups.today.push(thread)
+    } else if (thread.updatedAt >= startOfToday - day) {
       groups.yesterday.push(thread)
-    else if (thread.updatedAt >= startOfToday - 7 * day)
+    } else if (thread.updatedAt >= startOfToday - 7 * day) {
       groups.week.push(thread)
-    else groups.older.push(thread)
+    } else {
+      groups.older.push(thread)
+    }
   }
   return (['today', 'yesterday', 'week', 'older'] as const)
     .map((key) => ({ key, threads: groups[key] }))

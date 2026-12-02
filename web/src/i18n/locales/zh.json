@@ -8025,6 +8025,7 @@
     "Month to date": "本月",
     "Payment method": "支付方式",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "每个工具或每台电脑用一个单独的 Key，用量好区分，泄露了也方便单独停用",
-    "If this keeps happening, contact support and we will look into it.": "如果一直出现这个问题，请联系客服，我们会帮你排查"
+    "If this keeps happening, contact support and we will look into it.": "如果一直出现这个问题，请联系客服，我们会帮你排查",
+    "Other payment methods": "其他支付方式"
   }
 }
