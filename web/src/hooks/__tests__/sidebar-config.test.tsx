@@ -128,11 +128,13 @@ describe('security sidebar visibility', () => {
       { personal: { enabled: true, personal: true, topup: true } },
       { personal: { enabled: true, personal: true } }
     )
+    // Partner Center stays at this layer; useSidebarView hides it from users
+    // who are not partners.
     expect(
       result.current
         .find((group) => group.id === 'personal')
         ?.items.map((item) => item.title)
-    ).toEqual(['Wallet', 'Account settings'])
+    ).toEqual(['Wallet', 'Partner Center', 'Account settings'])
     expect(
       result.current
         .flatMap((group) => group.items)

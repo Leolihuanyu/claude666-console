@@ -44,6 +44,8 @@ export interface AuthUser {
   aff_quota?: number
   aff_history_quota?: number
   inviter_id?: number
+  /** Claude服务站: the user is an active partner and sees the partner center */
+  is_partner?: boolean
   github_id?: string
   discord_id?: string
   oidc_id?: string

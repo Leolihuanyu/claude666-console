@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { resolveSidebarView } from '@/components/layout/lib/sidebar-view-registry'
 import type {
   NavGroup,
+  NavItem,
   ResolvedSidebarView,
   SidebarBadges,
 } from '@/components/layout/types'
@@ -32,6 +33,19 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import { useSidebarConfig } from './use-sidebar-config'
 import { useSidebarData } from './use-sidebar-data'
+
+/**
+ * Whether a root navigation item is shown to a user with this role and
+ * partner status. Route guards still enforce access on their own.
+ */
+export function isNavItemVisible(
+  item: Pick<NavItem, 'requiredRole' | 'partnersOnly'>,
+  role: number,
+  isPartner: boolean
+): boolean {
+  if (item.requiredRole !== undefined && role < item.requiredRole) return false
+  return !item.partnersOnly || isPartner
+}
 
 /** Sentinel key used for the root navigation in animation `key=` props */
 const ROOT_VIEW_KEY = '__root'
@@ -53,6 +67,7 @@ export function useSidebarView(): ResolvedSidebarView {
   const { t } = useTranslation()
   const pathname = useLocation({ select: (l) => l.pathname })
   const userRole = useAuthStore((s) => s.auth.user?.role)
+  const isPartner = useAuthStore((s) => s.auth.user?.is_partner === true)
   const modelPricingBadge = useModelPricingIssueBadge()
   const badges: SidebarBadges = { modelPricing: modelPricingBadge }
   const rootSidebarData = useSidebarData(badges)
@@ -64,12 +79,12 @@ export function useSidebarView(): ResolvedSidebarView {
     return configFilteredRoot
       .filter((group) => (group.id === 'admin' ? isAdmin : true))
       .map((group) => {
-        const items = group.items.filter(
-          (item) => item.requiredRole === undefined || role >= item.requiredRole
+        const items = group.items.filter((item) =>
+          isNavItemVisible(item, role, isPartner)
         )
         return items.length === group.items.length ? group : { ...group, items }
       })
-  }, [configFilteredRoot, userRole])
+  }, [configFilteredRoot, userRole, isPartner])
 
   const view = resolveSidebarView(pathname)
 

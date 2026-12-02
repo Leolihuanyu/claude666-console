@@ -21,10 +21,12 @@ import {
   ClipboardList,
   CreditCard,
   FileText,
+  Handshake,
   House,
   Key,
   LayoutDashboard,
   ListTodo,
+  Megaphone,
   MessageSquare,
   MessagesSquare,
   PlugZap,
@@ -110,6 +112,12 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             icon: Wallet,
           },
           {
+            title: t('Partner Center'),
+            url: '/partner',
+            icon: Handshake,
+            partnersOnly: true,
+          },
+          {
             title: t('Account settings'),
             url: '/profile',
             activeUrls: ['/security'],
@@ -146,6 +154,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Subscriptions'),
             url: '/subscriptions',
             icon: CreditCard,
+          },
+          {
+            title: t('Partners'),
+            url: '/partners',
+            icon: Megaphone,
           },
           {
             title: t('System Info'),

@@ -34,6 +34,8 @@ type BaseNavItem = {
    * `useSidebarView`). Route-level guards still enforce access independently.
    */
   requiredRole?: number
+  /** Claude服务站: shown only to active partners (`is_partner`). */
+  partnersOnly?: boolean
 }
 
 /**
