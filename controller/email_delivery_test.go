@@ -63,7 +63,8 @@ func TestResendDeliversThroughSelectedProvider(t *testing.T) {
 		assert.Equal(t, `"New API" <sender@example.com>`, body.From)
 		assert.Equal(t, []string{"one@example.com", "two@example.com"}, body.To)
 		assert.Equal(t, "验证码", body.Subject)
-		assert.Equal(t, "<p>123456</p>", body.HTML)
+		assert.Equal(t, common.BrandedEmailHTML(common.SystemName, "<p>123456</p>"), body.HTML,
+			"the body is sent once, inside the branded layout")
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"id":"email-test-id"}`)), Header: make(http.Header)}, nil
 	})
 	require.NoError(t, common.SendEmail("验证码", "one@example.com; two@example.com", "<p>123456</p>"))

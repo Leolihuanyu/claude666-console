@@ -170,7 +170,7 @@ Changes made in this fork (branch `claude666`):
   `commission_months` of the invitee's `created_at`; each payment's share is
   rounded to the fen, a month adds the rounded share of its adjustment; months
   and windows are in China time (UTC+8). Only a finished month can be marked
-  paid; the ¥200 payout threshold is shown, not enforced. Partners see
+  paid; there is no payout threshold (whatever is owed is paid). Partners see
   `/partner` (sidebar item only when `/api/user/self` says `is_partner`;
   `GET /api/user/partner/self` answers only active partners) with masked
   invitee names (first two characters + `***`) and no ids, emails or costs.
@@ -187,3 +187,65 @@ Changes made in this fork (branch `claude666`):
   `AlipayFirstTopUpBonus`, and the partner gets no `ReferralInviterBonus`).
   Like the other bonuses, the tier bonus is paid by the direct Alipay path
   only.
+- Customer console redesign (狮子API, branch `feature/console-redesign`, design
+  `狮子API-控制台设计稿.html`): tokens in `web/src/styles/theme.css` follow
+  leoapi.ai `site.css` (porcelain / ink / gold, night blue in dark mode), cards
+  get a hairline ring (`claude666.css`), the layout defaults to the flat
+  `sidebar` variant, the logo and favicons are the site's L mark
+  (`public/favicon.svg`, `logo.png`, `favicon.ico`, `components/leo-mark.tsx`).
+  Sidebar (`use-sidebar-data.ts`): 概览 `/dashboard/overview`, 对话
+  `/conversation`, API Key, 用量明细 `/usage`, 充值与账单 `/billing`, 模型与价格
+  `/prices` (the model square inside the console, `Pricing embedded`); 合作 →
+  推广中心 for partners; 帮助 → docs and support links (`DOCS_URL`,
+  `CONTACT_URL`), account settings. Playground, chat presets, the admin
+  dashboard, usage/audit/task logs and the wallet moved to a 工具 group shown to
+  admins only (routes still guard themselves); customers also lose the top-nav
+  links and search in the header, and get a theme switch there. The sidebar
+  foot shows the account and balance plus the legal links.
+  `SectionPageLayout` gained `Description` and `contained` (1180px column).
+- Customer pages live in `web/src/features/console/`: overview (balance with
+  days left at the last 7 days' average, this month against the same days of
+  last month, today's requests / success rate and tokens / cache hit rate,
+  14-day stacked spend by Claude / GPT / Gemini / other, service status,
+  connection info reusing `ToolSetup`, this month by model), usage (filters,
+  totals, table, CSV export of up to 10,000 rows, a dialog with official price
+  × tokens × group ratio per request, failed requests marked not charged),
+  billing (tiers 20–1000 priced through the existing top-up info, payment
+  methods, balance and totals, redemption code, records with bonuses) and the
+  conversation page (`chat/`): ChatGPT-style history grouped by date, model
+  picker, Markdown replies, per-reply tokens and charge read back from the
+  usage log by `X-Oneapi-Request-Id`, conversation total; it sends through
+  `/pg/chat/completions` with the user's own group, so it bills like an API
+  call. History stays in the browser (`localStorage`
+  `leoapi:chat-threads:v1`, 50 conversations), as upstream's playground keeps
+  none on the server. Pure logic is in `features/console/lib` with tests.
+- Backend for those pages: `GET /api/user/console/overview` (balance, today
+  from the logs, daily spend per model for 62 China-time days from
+  `quota_data` plus this node's unflushed cache), `GET
+  /api/user/console/service-status` (all users' consume/error logs of the last
+  15 minutes per family: ok / degraded when at least 3 and a fifth failed /
+  unknown without traffic, median `frt`; cached a minute) and `GET
+  /api/log/self/summary` (same filters as `/api/log/self`; cache reads summed
+  from the newest 20,000 rows). `/api/log/self` also takes `types=2,5`.
+  `model/console_overview.go`, `controller/console_overview.go`; access-token
+  scopes `usage:read`. Failure counts rely on error logs being enabled.
+- `top_ups.bonus_quota` (new column, default 0): the bonus credited with an
+  Alipay top-up (first top-up, referral invitee and partner tier bonuses), set
+  in `RechargeAlipay`; older orders read 0. Shown as "+N 赠送" in the records.
+- Sign-in, sign-up and password pages (`features/auth/auth-layout.tsx`): ink
+  brand panel with the site's grid lion (`features/auth/lion/`, ported from
+  `public/lion.js`, gold lines and porcelain nodes), promises and operator
+  note; the form on the right; the aff invite code logic is unchanged.
+  Every auth page and the console sidebar link 服务条款 / 隐私政策 (site pages)
+  and 开源许可 `/open-source` (`features/legal/open-source.tsx`): the AGPL
+  notice, the NOTICE attribution "Frontend design and development by New API
+  contributors." with the upstream link, and this repository as the source.
+- Fingerprints: `/api/status` no longer returns `version` and responses no
+  longer carry `X-New-Api-Version`; the error page links support instead of
+  upstream's issues. System mails are wrapped in a branded layout
+  (`common.BrandedEmailHTML` in `SendEmail`) and their zh-CN texts rewritten.
+  The system name, logo, docs link, about content and passkey display name
+  are options (`SystemName`, `Logo`, `general_setting.docs_link`, `About`,
+  passkey display name) and
+  must be set on the server; license headers, LICENSE / NOTICE, module paths
+  and storage keys are unchanged.

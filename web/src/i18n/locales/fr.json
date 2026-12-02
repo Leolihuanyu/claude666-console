@@ -8023,6 +8023,8 @@
     "Good afternoon": "Good afternoon",
     "Good evening": "Good evening",
     "Month to date": "Month to date",
-    "Payment method": "Payment method"
+    "Payment method": "Payment method",
+    "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke",
+    "If this keeps happening, contact support and we will look into it.": "If this keeps happening, contact support and we will look into it."
   }
 }

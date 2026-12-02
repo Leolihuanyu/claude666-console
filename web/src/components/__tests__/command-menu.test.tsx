@@ -104,12 +104,17 @@ test('regular users only find their own console pages in search', async () => {
 
   expect(entries).toEqual(
     expect.arrayContaining([
-      'API Keys',
-      'Usage Logs',
-      'Wallet',
+      'Overview',
+      'API Key',
+      'Usage details',
+      'Top-up & billing',
       'Account settings',
     ])
   )
+  // Upstream's consoles stay for administrators only.
+  for (const entry of ['Playground', 'Usage Logs', 'Wallet']) {
+    expect(entries).not.toContain(entry)
+  }
   for (const entry of [...adminEntries, ...superAdminEntries]) {
     expect(entries).not.toContain(entry)
   }
@@ -130,6 +135,6 @@ test('pages hidden in the sidebar settings stay out of search', async () => {
     JSON.stringify({ personal: { enabled: true, topup: false } })
   )
 
-  expect(entries).not.toContain('Wallet')
+  expect(entries).not.toContain('Top-up & billing')
   expect(entries).toContain('Account settings')
 })

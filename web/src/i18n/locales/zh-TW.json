@@ -8023,6 +8023,8 @@
     "Good afternoon": "午安",
     "Good evening": "晚安",
     "Month to date": "本月",
-    "Payment method": "付款方式"
+    "Payment method": "付款方式",
+    "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "每個工具或每台電腦用一個單獨的 Key，用量好區分，外洩了也方便單獨停用",
+    "If this keeps happening, contact support and we will look into it.": "如果一直出現這個問題，請聯絡客服，我們會幫你排查"
   }
 }

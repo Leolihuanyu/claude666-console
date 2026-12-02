@@ -1,11 +1,17 @@
 package model
 
 import (
+	"os"
 	"strconv"
 	"testing"
 
+	"github.com/QuantumNous/new-api/common"
+	"github.com/glebarez/sqlite"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 func insertConsoleLog(t *testing.T, userID int, logType int, modelName string, createdAt int64, prompt, completion, quota int, other string) {
@@ -104,4 +110,122 @@ func TestBuildConsoleServiceStatus(t *testing.T) {
 	assert.Equal(t, ConsoleServiceFamily{Family: "claude", Status: "ok", Requests: 4, MedianTTF: 1800}, status.Families[0])
 	assert.Equal(t, ConsoleServiceFamily{Family: "gpt", Status: "unknown"}, status.Families[1])
 	assert.Equal(t, ConsoleServiceFamily{Family: "gemini", Status: "degraded", Requests: 3, Failed: 3}, status.Families[2])
+}
+
+// legacyTopUp is the top_ups table as released before bonus_quota existed.
+type legacyTopUp struct {
+	Id              int     `json:"id"`
+	UserId          int     `json:"user_id" gorm:"index"`
+	Amount          int64   `json:"amount"`
+	Money           float64 `json:"money"`
+	TradeNo         string  `json:"trade_no" gorm:"unique;type:varchar(255);index"`
+	PaymentMethod   string  `json:"payment_method" gorm:"type:varchar(50)"`
+	PaymentProvider string  `json:"payment_provider" gorm:"type:varchar(50);default:''"`
+	CreateTime      int64   `json:"create_time"`
+	CompleteTime    int64   `json:"complete_time"`
+	Status          string  `json:"status"`
+}
+
+func (legacyTopUp) TableName() string { return "top_ups" }
+
+// TestConsoleQueriesDatabaseMatrix runs the console aggregates and the
+// top_ups.bonus_quota migration on SQLite, MySQL and PostgreSQL. MySQL and
+// PostgreSQL need TEST_MYSQL_DSN / TEST_POSTGRES_DSN pointing at an empty
+// database; their tables are dropped afterwards.
+func TestConsoleQueriesDatabaseMatrix(t *testing.T) {
+	for _, dialect := range []string{"sqlite", "mysql", "postgres"} {
+		t.Run(dialect, func(t *testing.T) {
+			var driver gorm.Dialector
+			switch dialect {
+			case "sqlite":
+				driver = sqlite.Open(":memory:")
+			case "mysql":
+				dsn := os.Getenv("TEST_MYSQL_DSN")
+				if dsn == "" {
+					t.Skip("TEST_MYSQL_DSN is not configured")
+				}
+				driver = mysql.Open(dsn)
+			case "postgres":
+				dsn := os.Getenv("TEST_POSTGRES_DSN")
+				if dsn == "" {
+					t.Skip("TEST_POSTGRES_DSN is not configured")
+				}
+				driver = postgres.Open(dsn)
+			}
+			db, err := gorm.Open(driver, &gorm.Config{})
+			require.NoError(t, err)
+			sqlDB, err := db.DB()
+			require.NoError(t, err)
+			sqlDB.SetMaxOpenConns(1)
+			versionSQL := "SELECT version()"
+			if dialect == "sqlite" {
+				versionSQL = "SELECT sqlite_version()"
+			}
+			var version string
+			require.NoError(t, db.Raw(versionSQL).Scan(&version).Error)
+			t.Logf("database version: %s", version)
+
+			previousDB, previousLogDB := DB, LOG_DB
+			previousMain, previousLog := common.MainDatabaseType(), common.LogDatabaseType()
+			DB, LOG_DB = db, db
+			common.SetDatabaseTypes(common.DatabaseType(dialect), common.DatabaseType(dialect))
+			initCol()
+			t.Cleanup(func() {
+				assert.NoError(t, db.Migrator().DropTable(&Log{}, &TopUp{}, &QuotaData{}))
+				DB, LOG_DB = previousDB, previousLogDB
+				common.SetDatabaseTypes(previousMain, previousLog)
+				initCol()
+				assert.NoError(t, sqlDB.Close())
+			})
+			require.NoError(t, db.Migrator().DropTable(&Log{}, &TopUp{}, &QuotaData{}))
+
+			// Upgrade: a released top_ups table with an order, then the new
+			// schema twice (AutoMigrate must be idempotent).
+			require.NoError(t, db.AutoMigrate(&legacyTopUp{}))
+			require.NoError(t, db.Create(&legacyTopUp{UserId: 7, Amount: 100, Money: 100, TradeNo: "OLD1", Status: "success"}).Error)
+			for range 2 {
+				require.NoError(t, db.AutoMigrate(&Log{}, &TopUp{}, &QuotaData{}))
+			}
+			assert.True(t, db.Migrator().HasColumn(&TopUp{}, "bonus_quota"))
+			var old TopUp
+			require.NoError(t, db.Where("trade_no = ?", "OLD1").First(&old).Error)
+			assert.Equal(t, int64(100), old.Amount)
+			assert.Zero(t, old.BonusQuota, "existing orders read as no bonus")
+			require.NoError(t, db.Create(&TopUp{UserId: 7, Amount: 100, Money: 100, TradeNo: "NEW1", Status: "success", BonusQuota: 15_000_000}).Error)
+			var fresh TopUp
+			require.NoError(t, db.Where("trade_no = ?", "NEW1").First(&fresh).Error)
+			assert.Equal(t, 15_000_000, fresh.BonusQuota)
+			err = db.Create(&TopUp{UserId: 7, TradeNo: "OLD1"}).Error
+			assert.Error(t, err, "trade_no stays unique")
+
+			const start = int64(1_800_000_000)
+			insertConsoleLog(t, 7, LogTypeConsume, "claude-sonnet-4-5", start+10, 100, 50, 300, `{"claude":true,"cache_tokens":900,"frt":1500}`)
+			insertConsoleLog(t, 7, LogTypeConsume, "gpt-5", start+20, 1000, 20, 200, `{"cache_tokens":400}`)
+			insertConsoleLog(t, 7, LogTypeError, "gpt-5", start+30, 0, 0, 0, ``)
+			insertConsoleLog(t, 7, LogTypeTopup, "", start+40, 0, 0, 5000, ``)
+
+			today, err := GetUserTodayStats(7, start)
+			require.NoError(t, err)
+			assert.Equal(t, ConsoleTodayStats{Requests: 3, Failed: 1, InputTokens: 2000, OutputTokens: 70, CacheReadTokens: 1300, Quota: 500}, today)
+
+			summary, err := SumUserUsage(7, LogFilter{StartTimestamp: start, TokenName: "laptop", Group: ""})
+			require.NoError(t, err)
+			assert.Equal(t, ConsoleUsageSummary{Requests: 3, Failed: 1, InputTokens: 2000, OutputTokens: 70, CacheReadTokens: 1300, Quota: 500}, summary)
+			listed, total, err := GetUserLogs(7, LogFilter{StartTimestamp: start, Types: []int{LogTypeConsume, LogTypeError}}, 0, 10)
+			require.NoError(t, err)
+			assert.Equal(t, int64(3), total)
+			assert.Len(t, listed, 3)
+
+			status, err := BuildConsoleServiceStatus(start, start+900)
+			require.NoError(t, err)
+			assert.Equal(t, ConsoleServiceFamily{Family: "claude", Status: "ok", Requests: 1, MedianTTF: 1500}, status.Families[0])
+			assert.Equal(t, ConsoleServiceFamily{Family: "gpt", Status: "ok", Requests: 2, Failed: 1}, status.Families[1])
+
+			require.NoError(t, db.Create(&QuotaData{UserID: 7, Username: "u", ModelName: "gpt-5", CreatedAt: start, Count: 2, Quota: 400, TokenUsed: 50}).Error)
+			buckets, err := GetUserQuotaBuckets(7, start-3600, start+3600)
+			require.NoError(t, err)
+			require.Len(t, buckets, 1)
+			assert.Equal(t, 400, buckets[0].Quota)
+		})
+	}
 }

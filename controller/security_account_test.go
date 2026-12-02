@@ -711,10 +711,10 @@ func TestSecurityAccountMailsFollowTheOwnersLanguage(t *testing.T) {
 	require.NoError(t, err)
 	response := securityEnrollmentRequest("POST", "/api/oauth/email/bind", string(request), "", identity, EmailBind)
 	require.Contains(t, response.Body.String(), `"success":true`)
-	assert.Contains(t, mails("new@example.com"), "请确认将此邮箱地址绑定到您的账户。")
-	assert.Contains(t, mails("new@example.com"), "您的账户安全设置有变动：邮箱地址已确认。")
-	assert.Contains(t, mails("previous@example.com"), "您的账户正在申请更换邮箱地址，请确认替换当前邮箱。")
-	assert.Contains(t, mails("previous@example.com"), "您的账户安全设置有变动：邮箱地址已更换。")
+	assert.Contains(t, mails("new@example.com"), "您正在把这个邮箱绑定到您的账户，请在页面中填写下面的验证码完成确认。")
+	assert.Contains(t, mails("new@example.com"), "您的账户刚刚发生了一项安全相关的变动：邮箱地址已确认。")
+	assert.Contains(t, mails("previous@example.com"), "您的账户申请把登录邮箱换成新的地址。请在页面中填写下面的验证码，确认由您本人操作。")
+	assert.Contains(t, mails("previous@example.com"), "您的账户刚刚发生了一项安全相关的变动：邮箱地址已更换。")
 
 	for _, tc := range []struct {
 		name, saved, acceptLanguage, receiver, want string

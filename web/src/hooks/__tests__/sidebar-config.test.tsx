@@ -123,23 +123,25 @@ function securityVisibleFor(
 }
 
 describe('security sidebar visibility', () => {
-  it('old configurations show Account settings after Wallet and keep API Keys', () => {
+  it('old configurations keep Wallet, Account settings and API Key', () => {
     const { result } = sidebarFor(
       { personal: { enabled: true, personal: true, topup: true } },
       { personal: { enabled: true, personal: true } }
     )
     // Partner Center stays at this layer; useSidebarView hides it from users
-    // who are not partners.
-    expect(
+    // who are not partners, and Wallet (in Tools) from customers.
+    const titlesOf = (id: string) =>
       result.current
-        .find((group) => group.id === 'personal')
+        .find((group) => group.id === id)
         ?.items.map((item) => item.title)
-    ).toEqual(['Wallet', 'Partner Center', 'Account settings'])
-    expect(
-      result.current
-        .flatMap((group) => group.items)
-        .some((item) => item.title === 'API Keys')
-    ).toBe(true)
+    expect(titlesOf('tools')).toContain('Wallet')
+    expect(titlesOf('partner')).toEqual(['Partner Center'])
+    expect(titlesOf('help')).toEqual([
+      'Integration docs',
+      'Contact support',
+      'Account settings',
+    ])
+    expect(titlesOf('general')).toContain('API Key')
   })
   it.each([
     [{ personal: { enabled: true, security: false } }, undefined],
@@ -181,7 +183,7 @@ describe('audit log sidebar entry', () => {
       { console: { enabled: true, log: true } }
     )
     const items =
-      result.current.find((group) => group.id === 'general')?.items ?? []
+      result.current.find((group) => group.id === 'tools')?.items ?? []
     const usageIndex = items.findIndex((item) => item.title === 'Usage Logs')
     expect(items[usageIndex + 1]).toMatchObject({
       title: 'Audit Logs',
