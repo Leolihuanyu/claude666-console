@@ -31,25 +31,24 @@ export function SignUp() {
 
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
-            {t('Create an account')}
-          </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
-            {t('Already have an account?')}{' '}
-            <Link
-              to='/sign-in'
-              className='hover:text-primary font-medium underline underline-offset-4'
-            >
-              {t('Sign in')}
-            </Link>
-            .
+      <div className='flex w-full flex-col gap-6'>
+        <div>
+          <h1 className='text-[22px] font-semibold'>
+            {t('Create your account')}
+          </h1>
+          <p className='text-muted-foreground mt-1'>
+            {t('Then create an API key, top up and start calling')}
           </p>
         </div>
 
         <SignUpForm />
 
+        <p className='text-muted-foreground text-center text-sm'>
+          {t('Already have an account?')}{' '}
+          <Link to='/sign-in' className='text-gold-deep hover:underline'>
+            {t('Sign in')}
+          </Link>
+        </p>
         <TermsFooter
           variant='sign-up'
           status={status}

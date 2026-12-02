@@ -50,16 +50,13 @@ export function PartnerSummaryGrid(props: { summary: PartnerSummary }) {
     { label: t('Unpaid'), value: formatCNY(summary.unpaid_amount, locale) },
   ]
   return (
-    <dl className='bg-border grid grid-cols-2 gap-px overflow-hidden rounded-lg border sm:grid-cols-4'>
+    <dl className='bg-border grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4'>
       {tiles.map((tile) => (
-        <div
-          key={tile.label}
-          className='bg-background min-w-0 px-3 py-3 sm:px-4'
-        >
+        <div key={tile.label} className='bg-card min-w-0 px-4 py-3.5 sm:px-5'>
           <dt className='text-muted-foreground truncate text-xs font-medium'>
             {tile.label}
           </dt>
-          <dd className='mt-1 font-mono text-base font-semibold tabular-nums sm:text-xl'>
+          <dd className='num mt-1 text-lg font-light sm:text-2xl'>
             {tile.value}
           </dd>
         </div>

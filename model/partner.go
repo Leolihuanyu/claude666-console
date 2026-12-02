@@ -21,9 +21,6 @@ import (
 const (
 	DefaultPartnerCommissionRate   = 8.0
 	DefaultPartnerCommissionMonths = 6
-	// PartnerMinPayout is the agreed payout threshold in CNY: smaller unpaid
-	// balances wait for the next month.
-	PartnerMinPayout = 200.0
 
 	PartnerSettlementUnpaid = "unpaid"
 	PartnerSettlementPaid   = "paid"
@@ -270,7 +267,6 @@ type PartnerSummary struct {
 	TotalCommission float64 `json:"total_commission"`
 	PaidAmount      float64 `json:"paid_amount"`
 	UnpaidAmount    float64 `json:"unpaid_amount"`
-	MinPayout       float64 `json:"min_payout"`
 }
 
 type PartnerReport struct {
@@ -360,7 +356,7 @@ func buildPartnerReport(partner Partner, invitees map[int]partnerInvitee, topUps
 		return totals
 	}
 
-	summary := PartnerSummary{InviteeCount: int64(len(invitees)), MinPayout: PartnerMinPayout}
+	summary := PartnerSummary{InviteeCount: int64(len(invitees))}
 	totalRecharge, monthRecharge := decimal.Zero, decimal.Zero
 	paying := map[int]bool{}
 	rows := make([]PartnerTopUpRow, 0, len(topUps))

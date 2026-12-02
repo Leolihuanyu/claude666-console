@@ -43,6 +43,8 @@ type BaseNavItem = {
  */
 export type NavLink = BaseNavItem & {
   url: LinkProps['to'] | (string & {})
+  /** Claude服务站: opens an outside page (help docs, support) in a new tab. */
+  external?: boolean
   items?: never
   type?: never
 }

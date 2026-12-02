@@ -43,7 +43,6 @@ export type PartnerSummary = {
   total_commission: number
   paid_amount: number
   unpaid_amount: number
-  min_payout: number
 }
 
 export type PartnerSettlementStatus = 'unpaid' | 'paid'

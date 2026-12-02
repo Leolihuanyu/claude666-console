@@ -1,0 +1,78 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+/** Vendor families the console groups spend and service status by. */
+export type ModelFamily = 'claude' | 'gpt' | 'gemini' | 'other'
+
+/** One China-time day of the user's spend on one model (quota units). */
+export interface DailySpend {
+  date: string
+  model_name: string
+  family: ModelFamily
+  count: number
+  quota: number
+  token_used: number
+  cache_read_tokens: number
+}
+
+export interface TodayStats {
+  requests: number
+  failed: number
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  quota: number
+}
+
+/** GET /api/user/console/overview */
+export interface ConsoleOverview {
+  quota: number
+  used_quota: number
+  today: TodayStats
+  daily: DailySpend[]
+  /** Today in China time, YYYY-MM-DD; the day boundary of `daily`. */
+  today_date: string
+}
+
+export type ServiceState = 'ok' | 'degraded' | 'unknown'
+
+export interface ServiceFamily {
+  family: Exclude<ModelFamily, 'other'>
+  status: ServiceState
+  requests: number
+  failed: number
+  median_ttft_ms: number
+}
+
+/** GET /api/user/console/service-status */
+export interface ServiceStatus {
+  families: ServiceFamily[]
+  window_minutes: number
+  updated_at: number
+}
+
+/** GET /api/log/self/summary */
+export interface UsageSummary {
+  requests: number
+  failed: number
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  quota: number
+  partial: boolean
+}

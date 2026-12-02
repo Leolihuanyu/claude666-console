@@ -17,7 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
+  BookOpen,
   Box,
+  ChartNoAxesColumn,
+  CircleHelp,
+  FlaskConical,
+  Tag,
   ClipboardList,
   CreditCard,
   FileText,
@@ -41,6 +46,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import type { SidebarBadges, SidebarData } from '@/components/layout/types'
+import { CONTACT_URL, DOCS_URL } from '@/lib/claude666'
 import { ROLE } from '@/lib/roles'
 
 /**
@@ -56,42 +62,75 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
     navGroups: [
       {
         id: 'general',
-        title: t('General'),
+        title: t('Console'),
         items: [
           {
-            title: t('Console home'),
+            title: t('Overview'),
             url: '/dashboard/overview',
             icon: House,
           },
           {
             title: t('Conversation'),
-            url: '/playground',
+            url: '/conversation',
             icon: MessageSquare,
+          },
+          {
+            title: t('API Key'),
+            url: '/keys',
+            icon: Key,
+          },
+          {
+            title: t('Usage details'),
+            url: '/usage',
+            icon: ChartNoAxesColumn,
+          },
+          {
+            title: t('Top-up & billing'),
+            url: '/billing',
+            icon: CreditCard,
+          },
+          {
+            title: t('Models & pricing'),
+            url: '/prices',
+            icon: Tag,
+          },
+        ],
+      },
+      {
+        // Upstream's consoles, kept for administrators only (Claude服务站
+        // customers use the pages above).
+        id: 'tools',
+        title: t('Tools'),
+        items: [
+          {
+            title: t('Playground'),
+            url: '/playground',
+            icon: FlaskConical,
+            requiredRole: ROLE.ADMIN,
           },
           {
             title: t('Chat'),
             icon: MessagesSquare,
             type: 'chat-presets',
+            requiredRole: ROLE.ADMIN,
           },
           {
             title: t('Dashboard'),
             url: '/dashboard/models',
             icon: LayoutDashboard,
-          },
-          {
-            title: t('API Keys'),
-            url: '/keys',
-            icon: Key,
+            requiredRole: ROLE.ADMIN,
           },
           {
             title: t('Usage Logs'),
             url: '/usage-logs/common',
             icon: FileText,
+            requiredRole: ROLE.ADMIN,
           },
           {
             title: t('Audit Logs'),
             url: '/usage-logs/audit',
             icon: ClipboardList,
+            requiredRole: ROLE.ADMIN,
           },
           {
             title: t('Task Logs'),
@@ -99,23 +138,43 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             activeUrls: ['/usage-logs/drawing'],
             configUrls: ['/usage-logs/drawing', '/usage-logs/task'],
             icon: ListTodo,
+            requiredRole: ROLE.ADMIN,
           },
-        ],
-      },
-      {
-        id: 'personal',
-        title: t('Personal'),
-        items: [
           {
             title: t('Wallet'),
             url: '/wallet',
             icon: Wallet,
+            requiredRole: ROLE.ADMIN,
           },
+        ],
+      },
+      {
+        id: 'partner',
+        title: t('Partnership'),
+        items: [
           {
             title: t('Partner Center'),
             url: '/partner',
             icon: Handshake,
             partnersOnly: true,
+          },
+        ],
+      },
+      {
+        id: 'help',
+        title: t('Help'),
+        items: [
+          {
+            title: t('Integration docs'),
+            url: DOCS_URL,
+            icon: BookOpen,
+            external: true,
+          },
+          {
+            title: t('Contact support'),
+            url: CONTACT_URL,
+            icon: CircleHelp,
+            external: true,
           },
           {
             title: t('Account settings'),

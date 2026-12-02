@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/i18n"
@@ -28,6 +29,11 @@ func logFilterFromQuery(c *gin.Context, admin bool) model.LogFilter {
 		Group:             c.Query("group"),
 		RequestId:         c.Query("request_id"),
 		UpstreamRequestId: c.Query("upstream_request_id"),
+	}
+	for part := range strings.SplitSeq(c.Query("types"), ",") {
+		if value, err := strconv.Atoi(strings.TrimSpace(part)); err == nil && value > 0 {
+			filter.Types = append(filter.Types, value)
+		}
 	}
 	if admin {
 		filter.Username = c.Query("username")

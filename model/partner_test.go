@@ -235,6 +235,9 @@ func TestRechargeAlipayPartnerTierBonus(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, int((tc.amount+tc.bonus+1000)*500000), getUserQuotaForPaymentGuardTest(t, invitee.Id),
 				"a second top-up gets no tier bonus")
+			var settled TopUp
+			require.NoError(t, DB.Where("trade_no = ?", second.TradeNo).First(&settled).Error)
+			assert.Zero(t, settled.BonusQuota)
 
 			affQuota, _ := getAffQuotaForReferralTest(t, partner.Id)
 			assert.Zero(t, affQuota, "the partner earns a commission, not the inviter bonus")
@@ -257,6 +260,9 @@ func TestRechargeAlipayPartnerStackingSwitches(t *testing.T) {
 	_, err := RechargeAlipay(order.TradeNo, "100.00", bonus, "127.0.0.1")
 	require.NoError(t, err)
 	assert.Equal(t, (100+30+10+10)*500000, getUserQuotaForPaymentGuardTest(t, stacked.Id))
+	var settled TopUp
+	require.NoError(t, DB.Where("trade_no = ?", "STACK").First(&settled).Error)
+	assert.Equal(t, (30+10+10)*500000, settled.BonusQuota, "the order records the bonus credited with it")
 	affQuota, _ := getAffQuotaForReferralTest(t, partner.Id)
 	assert.Equal(t, 20*500000, affQuota)
 

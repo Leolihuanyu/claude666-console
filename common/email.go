@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"encoding/base64"
 	"fmt"
+	"html"
 	"net/smtp"
 	"slices"
 	"strings"
@@ -75,7 +76,22 @@ func newSMTPClient(addr string) (*smtp.Client, error) {
 	return client, nil
 }
 
+// BrandedEmailHTML puts a message body into the Claude服务站 mail layout: the
+// system name as a header on porcelain white, the body on a white panel and a
+// no-reply footer. Colors are the site tokens (site.css), inlined because mail
+// clients drop <style> blocks.
+func BrandedEmailHTML(systemName string, content string) string {
+	name := html.EscapeString(systemName)
+	return `<!doctype html><html><body style="margin:0;padding:0;background:#f8f8f6">` +
+		`<div style="max-width:560px;margin:0 auto;padding:32px 16px;font:14px/1.75 -apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color:#16161a">` +
+		`<div style="font-size:17px;font-weight:600;letter-spacing:.02em;padding:0 4px 16px">` + name + `<span style="color:#b08d57">.</span></div>` +
+		`<div style="background:#ffffff;border:1px solid #e4e4e0;border-radius:12px;padding:24px 24px 12px">` + content + `</div>` +
+		`<div style="padding:16px 4px 0;font-size:12px;color:#9a9a9f">此邮件由` + name + `系统自动发送，请勿直接回复。</div>` +
+		`</div></body></html>`
+}
+
 func SendEmail(subject string, receiver string, content string) error {
+	content = BrandedEmailHTML(SystemName, content)
 	OptionMapRWMutex.RLock()
 	provider := OptionMap["EmailProvider"]
 	resendKey := OptionMap["ResendApiKey"]

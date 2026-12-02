@@ -21,9 +21,8 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { CONTACT_URL } from '@/lib/claude666'
 import { cn } from '@/lib/utils'
-
-const FEEDBACK_URL = 'https://github.com/QuantumNous/new-api/issues'
 
 type GeneralErrorProps = React.HTMLAttributes<HTMLDivElement> & {
   minimal?: boolean
@@ -89,7 +88,9 @@ export function GeneralError({
         </p>
         {!minimal && (
           <p className='text-muted-foreground text-center text-sm'>
-            {t('If this keeps happening, please report it on GitHub Issues.')}
+            {t(
+              'If this keeps happening, contact support and we will look into it.'
+            )}
           </p>
         )}
         {!minimal && (
@@ -101,13 +102,13 @@ export function GeneralError({
               variant='outline'
               render={
                 <a
-                  href={FEEDBACK_URL}
+                  href={CONTACT_URL}
                   target='_blank'
                   rel='noopener noreferrer'
                 />
               }
             >
-              {t('Report an issue')}
+              {t('Contact support')}
             </Button>
             <Button onClick={() => navigate({ to: '/' })}>
               {t('Back to Home')}

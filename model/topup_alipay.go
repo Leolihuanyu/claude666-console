@@ -163,7 +163,8 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 		if quotaErr != nil || quotaToAdd <= 0 {
 			return ErrInvalidTopUpQuota
 		}
-		quotaToAdd += bonusQuota + referral.InviteeQuota + partnerQuota
+		topUp.BonusQuota = bonusQuota + referral.InviteeQuota + partnerQuota
+		quotaToAdd += topUp.BonusQuota
 		topUp.CompleteTime = common.GetTimestamp()
 		topUp.Status = common.TopUpStatusSuccess
 		if err := tx.Save(topUp).Error; err != nil {

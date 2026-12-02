@@ -21,10 +21,13 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
+import { ThemeSwitch } from '@/components/theme-switch'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { SIMPLE_CONSOLE } from '@/lib/claude666'
+import { ROLE } from '@/lib/roles'
+import { useAuthStore } from '@/stores/auth-store'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
 import type { TopNavLink } from '../types'
@@ -111,6 +114,9 @@ export function AppHeader({
 
   // Notifications hook
   const notifications = useNotifications()
+  // Claude服务站: customers navigate by the sidebar only; the site links and
+  // the command search stay for administrators.
+  const isAdmin = useAuthStore((s) => (s.auth.user?.role ?? 0) >= ROLE.ADMIN)
 
   return (
     <Header>
@@ -125,12 +131,12 @@ export function AppHeader({
 
       {rightContent ?? (
         <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
-          {showTopNav && (
+          {showTopNav && isAdmin && (
             <div className='me-1 hidden lg:block'>
               <TopNav links={links} />
             </div>
           )}
-          {showSearch && (
+          {showSearch && isAdmin && (
             <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
           )}
           {showNotifications && (
@@ -145,6 +151,7 @@ export function AppHeader({
               loading={notifications.loading}
             />
           )}
+          <ThemeSwitch />
           <LanguageSwitcher />
           {showConfigDrawer && !SIMPLE_CONSOLE && <ConfigDrawer />}
           {showProfileDropdown && <ProfileDropdown />}

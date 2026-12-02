@@ -193,6 +193,8 @@ export interface LogOtherData {
   cache_creation_tokens_1h?: number
   cache_creation_tokens_12h?: number
   claude?: boolean
+  // Usage format the upstream reported (`anthropic` keeps cache tokens apart from input)
+  usage_semantic?: string
   model_ratio?: number
   completion_ratio?: number
   model_price?: number

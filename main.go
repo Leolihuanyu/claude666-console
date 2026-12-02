@@ -186,7 +186,8 @@ func main() {
 	// This will cause SSE not to work!!!
 	//server.Use(gzip.Gzip(gzip.DefaultCompression))
 	server.Use(middleware.RequestId())
-	server.Use(middleware.Version())
+	// Claude服务站: the version header is not sent, so public responses do not
+	// reveal the build (see CLAUDE666.md).
 	server.Use(middleware.I18n())
 	middleware.SetUpLogger(server)
 	InjectUmamiAnalytics()

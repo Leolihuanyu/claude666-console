@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -560,4 +561,13 @@ func TestSendEmailExplicitStartTLSRejectsUntrustedCertificateByDefault(t *testin
 	err := SendEmail("Verification", "receiver@example.com", "<p>123456</p>")
 	require.Error(t, err)
 	require.Contains(t, fmt.Sprint(err), "certificate")
+}
+
+func TestBrandedEmailHTMLWrapsBodyAndEscapesSystemName(t *testing.T) {
+	out := BrandedEmailHTML(`狮子<API>`, "<p>验证码：<strong>123456</strong></p>")
+
+	assert.Contains(t, out, "<p>验证码：<strong>123456</strong></p>")
+	assert.Contains(t, out, "狮子&lt;API&gt;")
+	assert.NotContains(t, out, "狮子<API>")
+	assert.Contains(t, out, "请勿直接回复")
 }

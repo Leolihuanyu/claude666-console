@@ -22,7 +22,6 @@ import { useTranslation } from 'react-i18next'
 import { useStatus } from '@/hooks/use-status'
 
 import { AuthLayout } from '../auth-layout'
-import { TermsFooter } from '../components/terms-footer'
 import { UserAuthForm } from './components/user-auth-form'
 
 export function SignIn() {
@@ -32,33 +31,25 @@ export function SignIn() {
 
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
-            {t('Sign in')}
-          </h2>
-          {!status?.self_use_mode_enabled &&
-            status?.register_enabled !== false && (
-              <p className='text-muted-foreground text-left text-sm sm:text-base'>
-                {t("Don't have an account?")}{' '}
-                <Link
-                  to='/sign-up'
-                  className='hover:text-primary font-medium underline underline-offset-4'
-                >
-                  {t('Sign up')}
-                </Link>
-                .
-              </p>
-            )}
+      <div className='flex w-full flex-col gap-6'>
+        <div>
+          <h1 className='text-[22px] font-semibold'>
+            {t('Sign in to the console')}
+          </h1>
+          <p className='text-muted-foreground mt-1'>{t('Welcome back')}</p>
         </div>
 
         <UserAuthForm redirectTo={redirect} />
 
-        <TermsFooter
-          variant='sign-in'
-          status={status}
-          className='text-center'
-        />
+        {!status?.self_use_mode_enabled &&
+        status?.register_enabled !== false ? (
+          <p className='text-muted-foreground text-center text-sm'>
+            {t('No account yet?')}{' '}
+            <Link to='/sign-up' className='text-gold-deep hover:underline'>
+              {t('Sign up')}
+            </Link>
+          </p>
+        ) : null}
       </div>
     </AuthLayout>
   )

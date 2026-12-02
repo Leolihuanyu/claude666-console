@@ -26,29 +26,26 @@ export function ForgotPassword() {
   const { t } = useTranslation()
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-3'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
-            {t('Forgot password')}
-          </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
+      <div className='flex w-full flex-col gap-6'>
+        <div>
+          <h1 className='text-[22px] font-semibold'>
+            {t('Reset your password')}
+          </h1>
+          <p className='text-muted-foreground mt-1'>
             {t(
-              'Enter your registered email and we will send you a link to reset your password.'
+              'Enter the email you signed up with. We will send a link to set a new password.'
             )}
-          </p>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
-            {t("Don't have an account?")}{' '}
-            <Link
-              to='/sign-up'
-              className='hover:text-primary font-medium underline underline-offset-4'
-            >
-              {t('Sign up')}
-            </Link>
-            .
           </p>
         </div>
 
         <ForgotPasswordForm className='space-y-0' />
+
+        <p className='text-muted-foreground text-center text-sm'>
+          {t('Remembered it?')}{' '}
+          <Link to='/sign-in' className='text-gold-deep hover:underline'>
+            {t('Back to sign in')}
+          </Link>
+        </p>
       </div>
     </AuthLayout>
   )

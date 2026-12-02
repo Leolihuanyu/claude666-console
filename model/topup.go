@@ -23,6 +23,10 @@ type TopUp struct {
 	CreateTime      int64   `json:"create_time"`
 	CompleteTime    int64   `json:"complete_time"`
 	Status          string  `json:"status"`
+	// BonusQuota is the bonus credited with this top-up on top of Amount
+	// (first top-up, referral and partner bonuses), in stored quota. Claude服务站
+	// shows it apart in the top-up records; 0 for orders before it existed.
+	BonusQuota int `json:"bonus_quota" gorm:"default:0"`
 }
 
 const (

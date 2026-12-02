@@ -18,3 +18,4 @@ For commercial licensing, please contact support@quantumnous.com
 */
 export { UserAgreement } from './user-agreement'
 export { PrivacyPolicy } from './privacy-policy'
+export { OpenSourceLicenses } from './open-source'

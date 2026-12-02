@@ -291,6 +291,8 @@ export interface TopupRecord {
   complete_time?: number
   /** Payment status */
   status: TopupStatus
+  /** Claude服务站: bonus credited with the top-up, in quota (0 before it was recorded) */
+  bonus_quota?: number
 }
 
 /**

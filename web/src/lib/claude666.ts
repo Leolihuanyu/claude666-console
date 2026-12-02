@@ -57,6 +57,21 @@ export function apiBaseUrl(address: string): string {
  */
 export const TOOL_GUIDE_URL = 'https://leoapi.ai/guides/api-quickstart'
 
+/** Help links in the sidebar: the site's setup guide and its contact section. */
+export const DOCS_URL = TOOL_GUIDE_URL
+export const CONTACT_URL = 'https://leoapi.ai/#contact'
+
+/** The site's terms of service and privacy policy (one copy, on the site). */
+export const TERMS_URL = 'https://leoapi.ai/terms'
+export const PRIVACY_URL = 'https://leoapi.ai/privacy'
+
+/**
+ * Source of this console, offered under AGPL-3.0 §13 on the open-source
+ * license page, with the upstream project it is based on.
+ */
+export const SOURCE_URL = 'https://github.com/Leolihuanyu/claude666-console'
+export const UPSTREAM_SOURCE_URL = 'https://github.com/QuantumNous/new-api'
+
 export const TOOL_GUIDES: { id: string; label: string; translate?: boolean }[] =
   [
     { id: 'cc-switch', label: 'CC Switch' },

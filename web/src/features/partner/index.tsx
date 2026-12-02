@@ -23,25 +23,21 @@ import { CopyButton } from '@/components/copy-button'
 import { ErrorState } from '@/components/error-state'
 import { SectionPageLayout } from '@/components/layout'
 import { LoadingState } from '@/components/loading-state'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { Panel } from '@/features/console/components/panel'
 import { generateAffiliateLink } from '@/features/wallet/lib/affiliate'
-import { toIntlLocale } from '@/i18n/languages'
 import { createServerError } from '@/lib/server-error-message'
 
 import { getSelfPartnerReport, partnerQueryKeys } from './api'
 import { PartnerMonthsTable } from './components/partner-months-table'
 import { PartnerSummaryGrid } from './components/partner-summary-grid'
 import { PartnerTopUpsTable } from './components/partner-topups-table'
-import { formatCNY } from './lib/format'
 
 /**
  * Claude服务站 partner center. It does not depend on the wallet referral
  * switch (ReferralInviterBonus); the server answers only active partners.
  */
 export function PartnerCenter() {
-  const { t, i18n } = useTranslation()
-  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
+  const { t } = useTranslation()
   const reportQuery = useQuery({
     queryKey: partnerQueryKeys.self,
     queryFn: async () => {
@@ -56,60 +52,58 @@ export function PartnerCenter() {
   const link = report ? generateAffiliateLink(report.aff_code) : ''
 
   return (
-    <SectionPageLayout>
+    <SectionPageLayout contained>
       <SectionPageLayout.Title>{t('Partner Center')}</SectionPageLayout.Title>
+      <SectionPageLayout.Description>
+        {t(
+          'Share your link; you earn a share of what the people you bring in pay'
+        )}
+      </SectionPageLayout.Description>
       <SectionPageLayout.Content>
         {reportQuery.isPending ? <LoadingState /> : null}
         {reportQuery.isError ? (
           <ErrorState onRetry={() => void reportQuery.refetch()} />
         ) : null}
         {report ? (
-          <div className='space-y-4 sm:space-y-6'>
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('Your invite link')}</CardTitle>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <div className='flex items-center gap-2'>
-                  <Input
-                    value={link}
-                    readOnly
-                    aria-label={t('Your invite link')}
-                    className='h-9 min-w-0 flex-1 font-mono text-xs'
-                  />
-                  <CopyButton
-                    value={link}
-                    variant='outline'
-                    className='size-9 shrink-0'
-                    iconClassName='size-4'
-                    tooltip={t('Copy invite link')}
-                    aria-label={t('Copy invite link')}
-                  />
-                </div>
-                <p className='text-muted-foreground text-sm'>
-                  {t(
-                    'You earn {{rate}}% of what users who sign up with this link pay in their first {{months}} months. Commission is settled by calendar month and paid by Alipay before the 15th of the next month once the unpaid amount reaches {{min}}; smaller amounts carry over.',
-                    {
-                      rate: report.partner.commission_rate,
-                      months: report.partner.commission_months,
-                      min: formatCNY(report.summary.min_payout, locale),
-                    }
-                  )}
-                </p>
-              </CardContent>
-            </Card>
+          <div className='flex flex-col gap-4'>
+            <Panel title={t('Your invite link')}>
+              <div className='bg-background flex items-center gap-2 rounded-lg border px-3 py-1.5'>
+                <code className='min-w-0 flex-1 truncate font-mono text-[13px]'>
+                  {link}
+                </code>
+                <CopyButton
+                  value={link}
+                  variant='ghost'
+                  className='size-7 shrink-0'
+                  iconClassName='size-3.5'
+                  tooltip={t('Copy invite link')}
+                  aria-label={t('Copy invite link')}
+                />
+              </div>
+              <p className='text-muted-foreground mt-3 text-sm'>
+                {t(
+                  'Users who sign up with this link earn you {{rate}}% of every paid top-up in their first {{months}} months. Commission is settled by calendar month and paid to you by Alipay before the 15th of the next month.',
+                  {
+                    rate: report.partner.commission_rate,
+                    months: report.partner.commission_months,
+                  }
+                )}
+              </p>
+            </Panel>
 
             <PartnerSummaryGrid summary={report.summary} />
 
-            <section className='space-y-2'>
-              <h2 className='text-base font-medium'>
+            <section className='flex flex-col gap-2'>
+              <h2 className='text-muted-foreground text-[13px] font-medium'>
                 {t('Monthly settlements')}
               </h2>
               <PartnerMonthsTable months={report.months} />
             </section>
 
-            <section className='space-y-2'>
-              <h2 className='text-base font-medium'>{t('Top-up details')}</h2>
+            <section className='flex flex-col gap-2'>
+              <h2 className='text-muted-foreground text-[13px] font-medium'>
+                {t('Top-up details')}
+              </h2>
               <PartnerTopUpsTable topups={report.topups} />
             </section>
           </div>

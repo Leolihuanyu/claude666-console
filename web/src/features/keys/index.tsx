@@ -29,8 +29,13 @@ export function ApiKeys() {
   const { t } = useTranslation()
   return (
     <ApiKeysProvider>
-      <SectionPageLayout fixedContent>
-        <SectionPageLayout.Title>{t('API Keys')}</SectionPageLayout.Title>
+      <SectionPageLayout fixedContent contained>
+        <SectionPageLayout.Title>{t('API Key')}</SectionPageLayout.Title>
+        <SectionPageLayout.Description>
+          {t(
+            'Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke'
+          )}
+        </SectionPageLayout.Description>
         <SectionPageLayout.Actions>
           <ApiKeysPrimaryButtons />
         </SectionPageLayout.Actions>

@@ -2,32 +2,21 @@
 Claude服务站 changes to new-api, distributed under the same
 GNU Affero General Public License v3.0 (see LICENSE and NOTICE).
 
-Brings the console in line with claude666.top (public/site.css there): panels
-are separated by background only, no outlines, no drop shadows, no gradient or
-glass decoration; one accent color for decorative icons; light, large numbers.
+Brings the console in line with the 狮子API site (leoapi.ai public/site.css)
+and the console design (狮子API-控制台设计稿): white panels with a hairline
+outline on porcelain, no drop shadows, no gradient or glass decoration; gold
+only for small accents; light, large numbers in tabular figures.
 Rules here are unlayered on purpose so they win over Tailwind's utility layer
 without !important. Status colors (success / warning / destructive) are kept.
 */
 
-/* Panels: white on the page gray, no border, shadow or ring */
-.bg-card,
+/* Panels: white with a hairline outline (the card's ring), no drop shadow */
 [data-slot='card'] {
-  border-color: transparent;
-  box-shadow: none;
+  --tw-ring-color: var(--hairline);
+  --tw-shadow: 0 0 #0000;
 }
 
-/* Sub-panels inside a panel sit on the sunk gray, also without outlines.
-   Form controls keep their borders so they still read as inputs. */
-:where(.bg-card, [data-slot='card'])
-  :where([class*='bg-background'], [class*='bg-muted']):not(
-    input,
-    textarea,
-    select,
-    button,
-    [role='combobox'],
-    [data-slot='input']
-  ) {
-  border-color: transparent;
+.bg-card:not([data-slot='card']) {
   box-shadow: none;
 }
 
@@ -36,37 +25,62 @@ without !important. Status colors (success / warning / destructive) are kept.
   box-shadow: none;
 }
 
-/* Decorative gradients and frosted glass */
 .backdrop-blur,
 .backdrop-blur-sm,
 .backdrop-blur-md {
   backdrop-filter: none;
 }
+
+/* No decorative gradients */
 [class*='bg-linear-to'],
 [class*='bg-[radial-gradient'],
 [class*='bg-[linear-gradient'] {
   background-image: none;
 }
 
-/* Decorative icon tiles use the accent only (site.css .tile) */
+/* Decorative icon badges use the gold accent */
 [data-slot='icon-badge']:is(
   [data-tone='info'],
   [data-tone='primary'],
   [data-tone^='chart-']
 ) {
-  background-color: var(--accent);
-  color: var(--primary);
+  background-color: var(--gold-soft);
+  color: var(--gold-deep);
 }
 
-/* Big stat numbers: light proportional figures instead of bold monospace */
+/* Stat numbers: light, Latin face, tabular figures */
 .font-mono:is(.text-xl, .text-2xl, .sm\:text-2xl) {
-  font-family: 'Helvetica Neue', 'Segoe UI', var(--font-ui-sans);
+  font-family: var(--font-latin);
   font-weight: 300;
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Headings at medium weight, never the heaviest */
 :is(h1, h2, h3, h4).font-semibold,
 :is(h1, h2, h3, h4).font-bold {
   font-weight: 500;
+}
+
+/* Amounts, tokens and times line up in columns */
+.num {
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table headers are quiet labels, as in the design */
+[data-slot='table-head'] {
+  color: var(--neutral);
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+/* Active sidebar item: white chip with a hairline, gold icon */
+[data-slot='sidebar-menu-button'][data-active='true'] {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-weight: 500;
+}
+
+[data-slot='sidebar-menu-button'][data-active='true'] svg {
+  color: var(--gold);
 }
