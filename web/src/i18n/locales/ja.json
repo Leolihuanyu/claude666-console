@@ -7870,6 +7870,8 @@
     "Your invite link": "あなたの招待リンク",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}": "{{provider}} チャージ成功：{{quota}} を付与（パートナー初回特典 {{partner}}、その他特典 {{extra}} を含む）、支払額：{{amount}}",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}": "{{provider}} チャージ成功：{{quota}} を付与（パートナー初回特典 {{partner}} を含む）、支払額：{{amount}}",
-    "{{rate}}% for {{months}} months": "{{rate}}%・{{months}} か月"
+    "{{rate}}% for {{months}} months": "{{rate}}%・{{months}} か月",
+    "Settlement month": "対象月",
+    "Pay out": "支払う"
   }
 }

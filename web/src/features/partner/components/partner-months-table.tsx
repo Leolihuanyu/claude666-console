@@ -39,7 +39,11 @@ export function PartnerMonthsTable(props: PartnerMonthsTableProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const columns: StaticDataTableColumn<PartnerMonth>[] = [
-    { id: 'month', header: t('Month'), cell: (row: PartnerMonth) => row.month },
+    {
+      id: 'month',
+      header: t('Settlement month'),
+      cell: (row: PartnerMonth) => row.month,
+    },
     {
       id: 'base',
       header: t('Counted top-ups'),

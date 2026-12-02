@@ -7870,6 +7870,8 @@
     "Your invite link": "你的專屬邀請連結",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}": "{{provider}} 儲值成功，到帳 {{quota}}（含合作方首儲福利 {{partner}}，其他贈送 {{extra}}），支付金額：{{amount}}",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}": "{{provider}} 儲值成功，到帳 {{quota}}（含合作方首儲福利 {{partner}}），支付金額：{{amount}}",
-    "{{rate}}% for {{months}} months": "{{rate}}% · {{months}} 個月"
+    "{{rate}}% for {{months}} months": "{{rate}}% · {{months}} 個月",
+    "Settlement month": "月份",
+    "Pay out": "付款"
   }
 }

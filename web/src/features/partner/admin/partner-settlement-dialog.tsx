@@ -196,7 +196,7 @@ export function PartnerSettlementDialog(props: PartnerSettlementDialogProps) {
                     name='month'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('Month')}</FormLabel>
+                        <FormLabel>{t('Settlement month')}</FormLabel>
                         <FormControl>
                           <Input type='month' {...field} />
                         </FormControl>
@@ -273,7 +273,7 @@ export function PartnerSettlementDialog(props: PartnerSettlementDialogProps) {
                     name='month'
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('Month')}</FormLabel>
+                        <FormLabel>{t('Settlement month')}</FormLabel>
                         <FormControl>
                           <Input type='month' {...field} />
                         </FormControl>
@@ -339,7 +339,7 @@ export function PartnerSettlementDialog(props: PartnerSettlementDialogProps) {
                       size='sm'
                       onClick={() => payForm.setValue('month', month.month)}
                     >
-                      {t('Pay')}
+                      {t('Pay out')}
                     </Button>
                   </div>
                 )

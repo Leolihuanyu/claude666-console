@@ -7870,6 +7870,8 @@
     "Your invite link": "Ваша ссылка-приглашение",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}": "Пополнение {{provider}} выполнено, зачислено: {{quota}}, включая бонус партнёра за первое пополнение {{partner}} и другие бонусы {{extra}}, сумма оплаты: {{amount}}",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}": "Пополнение {{provider}} выполнено, зачислено: {{quota}}, включая бонус партнёра за первое пополнение {{partner}}, сумма оплаты: {{amount}}",
-    "{{rate}}% for {{months}} months": "{{rate}}% на {{months}} мес."
+    "{{rate}}% for {{months}} months": "{{rate}}% на {{months}} мес.",
+    "Settlement month": "Месяц",
+    "Pay out": "Выплатить"
   }
 }

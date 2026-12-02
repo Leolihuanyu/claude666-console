@@ -7870,6 +7870,8 @@
     "Your invite link": "Your invite link",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}": "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}": "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}",
-    "{{rate}}% for {{months}} months": "{{rate}}% for {{months}} months"
+    "{{rate}}% for {{months}} months": "{{rate}}% for {{months}} months",
+    "Settlement month": "Settlement month",
+    "Pay out": "Pay out"
   }
 }

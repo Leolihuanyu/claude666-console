@@ -7870,6 +7870,8 @@
     "Your invite link": "Liên kết mời của bạn",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}": "Nạp {{provider}} thành công, đã cộng: {{quota}} gồm thưởng nạp lần đầu của đối tác {{partner}} và thưởng khác {{extra}}, số tiền thanh toán: {{amount}}",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}": "Nạp {{provider}} thành công, đã cộng: {{quota}} gồm thưởng nạp lần đầu của đối tác {{partner}}, số tiền thanh toán: {{amount}}",
-    "{{rate}}% for {{months}} months": "{{rate}}% trong {{months}} tháng"
+    "{{rate}}% for {{months}} months": "{{rate}}% trong {{months}} tháng",
+    "Settlement month": "Tháng",
+    "Pay out": "Chi trả"
   }
 }

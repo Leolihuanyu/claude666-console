@@ -7870,6 +7870,8 @@
     "Your invite link": "Votre lien d'invitation",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}": "Recharge {{provider}} réussie, montant ajouté : {{quota}} dont bonus partenaire de première recharge {{partner}} et autres bonus {{extra}}, montant payé : {{amount}}",
     "{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}": "Recharge {{provider}} réussie, montant ajouté : {{quota}} dont bonus partenaire de première recharge {{partner}}, montant payé : {{amount}}",
-    "{{rate}}% for {{months}} months": "{{rate}} % pendant {{months}} mois"
+    "{{rate}}% for {{months}} months": "{{rate}} % pendant {{months}} mois",
+    "Settlement month": "Mois",
+    "Pay out": "Payer"
   }
 }
