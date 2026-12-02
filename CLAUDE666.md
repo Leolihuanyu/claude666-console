@@ -159,3 +159,31 @@ Changes made in this fork (branch `claude666`):
 - `claude666-image.yml` run by hand on another branch tags the image
   `preview-<sha>` only; `claude666-<sha>` and `claude666-latest` come from the
   `claude666` branch alone.
+- Partner program (博主分成, branch `feature/partner-program`): tables
+  `partners` (keyed by user id: `commission_rate` %, `commission_months`,
+  `tier_bonus_enabled`, `enabled`) and `partner_settlements` (one row per
+  partner and month `YYYY-MM`: `adjustment` CNY added to that month's base,
+  `remark`, `status` unpaid/paid, `paid_at`, and `paid_base` /
+  `paid_commission` frozen when paid), `model/partner.go`. Commission is
+  computed from `top_ups` on read: successful `alipay`/`epay` orders (CNY
+  `money`) of users whose `inviter_id` is the partner, completed within
+  `commission_months` of the invitee's `created_at`; each payment's share is
+  rounded to the fen, a month adds the rounded share of its adjustment; months
+  and windows are in China time (UTC+8). Only a finished month can be marked
+  paid; the ¥200 payout threshold is shown, not enforced. Partners see
+  `/partner` (sidebar item only when `/api/user/self` says `is_partner`;
+  `GET /api/user/partner/self` answers only active partners) with masked
+  invitee names (first two characters + `***`) and no ids, emails or costs.
+  Admins use `/partners` (`/api/partner…`): partner settings, a custom
+  invite code (3–32 of `a-z0-9_-`, stored lower case, unique ignoring case
+  including deleted users; `GetUserIdByAffCode` also tries the lower-case
+  form), adjustments and payouts. Options (edited on that page by root):
+  `PartnerFirstTopUpTiers` (JSON in 积分, default
+  `[{"min_amount":100,"bonus":30},{"min_amount":1000,"bonus":300}]`; the
+  highest reached tier is added to a partner invitee's first paid top-up in
+  `RechargeAlipay`'s transaction, never counted in the commission base),
+  `PartnerReferralBonusEnabled` and `PartnerAlipayFirstTopUpBonusEnabled`
+  (both off: a partner invitee gets neither the `Referral*` rewards nor
+  `AlipayFirstTopUpBonus`, and the partner gets no `ReferralInviterBonus`).
+  Like the other bonuses, the tier bonus is paid by the direct Alipay path
+  only.
