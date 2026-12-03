@@ -56,6 +56,7 @@ const NEW_PARTNER: PartnerFormValues = {
   commission_months: 6,
   tier_bonus_enabled: true,
   enabled: true,
+  public_name: '',
 }
 
 type PartnerFormDialogProps = {
@@ -88,6 +89,7 @@ export function PartnerFormDialog(props: PartnerFormDialogProps) {
             commission_months: editing.commission_months,
             tier_bonus_enabled: editing.tier_bonus_enabled,
             enabled: editing.enabled,
+            public_name: editing.public_name ?? '',
           }
         : NEW_PARTNER
     )
@@ -216,6 +218,28 @@ export function PartnerFormDialog(props: PartnerFormDialogProps) {
               )}
             />
           </div>
+          <FormField
+            control={form.control}
+            name='public_name'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('Public display name')}</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    maxLength={32}
+                    placeholder={editing?.aff_code || t('Invite code')}
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t(
+                    'Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.'
+                  )}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name='tier_bonus_enabled'

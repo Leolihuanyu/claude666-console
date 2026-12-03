@@ -30,6 +30,7 @@ import {
 } from '../../chat/threads'
 import type { DailySpend, TodayStats } from '../../types'
 import { buildBillingBreakdown } from '../billing'
+import { creditedOf, partnerTierBonus } from '../first-topup'
 import {
   cacheHitRate,
   compareWithLastMonth,
@@ -394,5 +395,41 @@ describe('conversation history', () => {
       )
     ).toBe(500)
     expect(threadQuota(undefined)).toBe(0)
+  })
+})
+
+describe('partner first top-up offer', () => {
+  const tiers = [
+    { min_amount: 100, bonus: 30 },
+    { min_amount: 1000, bonus: 300 },
+  ]
+
+  test.each([
+    [99, 0],
+    [100, 30],
+    [150, 30],
+    [999, 30],
+    [1000, 300],
+    [5000, 300],
+  ])(
+    'a top-up of %i gets the highest reached tier only: %i',
+    (amount, bonus) => {
+      expect(partnerTierBonus(tiers, amount)).toBe(bonus)
+    }
+  )
+
+  test('no tiers means no bonus', () => {
+    expect(partnerTierBonus(undefined, 1000)).toBe(0)
+    expect(partnerTierBonus([], 1000)).toBe(0)
+  })
+
+  test('credited amount adds the stored bonus quota to the top-up', () => {
+    expect(
+      creditedOf({ amount: 100, bonus_quota: 30 * 500_000 }, 500_000, 1)
+    ).toEqual({ total: 130, bonus: 30 })
+    expect(creditedOf({ amount: 150, bonus_quota: 0 }, 500_000, 1)).toEqual({
+      total: 150,
+      bonus: 0,
+    })
   })
 })

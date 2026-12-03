@@ -30,6 +30,8 @@ export type Partner = {
   commission_months: number
   tier_bonus_enabled: boolean
   enabled: boolean
+  /** Name invitees see on the first top-up offer; empty = invite code. */
+  public_name: string
   created_at: number
   updated_at: number
 }
@@ -88,4 +90,5 @@ export type SavePartnerRequest = {
   commission_months: number
   tier_bonus_enabled: boolean
   enabled: boolean
+  public_name: string
 }

@@ -8026,6 +8026,22 @@
     "Payment method": "支払い方法",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "ツールや端末ごとにキーを分けると、利用量を区別しやすく、漏えい時も個別に停止できます",
     "If this keeps happening, contact support and we will look into it.": "繰り返し発生する場合はサポートにご連絡ください。原因を調べます",
-    "Other payment methods": "その他の支払い方法"
+    "Other payment methods": "その他の支払い方法",
+    "Payment is processing; this page refreshes once it is credited": "支払いを処理中です。入金されると自動で更新されます",
+    "Top-up succeeded: {{total}} {{unit}} credited": "チャージ完了：{{total}} {{unit}} を入金しました",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "チャージ完了：{{total}} {{unit}} を入金しました（{{partner}} 限定の初回チャージ特典 {{bonus}} {{unit}} を含む）",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "チャージ完了：{{total}} {{unit}} を入金しました（特典 {{bonus}} {{unit}} を含む）",
+    "No payment result found. If you have paid, please contact support.": "支払い結果が見つかりません。お支払い済みの場合はサポートにご連絡ください。",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "入金 {{total}} {{unit}}（特典 {{bonus}} を含む）",
+    "{{total}} {{unit}} credited": "入金 {{total}} {{unit}}",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "{{partner}} 限定の初回チャージ特典：{{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "初回 {{min}} {{unit}} 以上のチャージで {{bonus}} プレゼント",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "{{min}} {{unit}} 以上で {{bonus}} プレゼント",
+    ", ": "、",
+    "Display name must be at most 32 characters": "表示名は 32 文字以内にしてください",
+    "Public display name": "公開表示名",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "チャージページの初回チャージ特典で招待ユーザーに表示されます。空欄の場合は招待コードを表示します。ユーザー名やメールアドレスは使わないでください。",
+    "Failed to load top-up information": "チャージ情報の取得に失敗しました",
+    "Failed to load the order": "注文の取得に失敗しました"
   }
 }

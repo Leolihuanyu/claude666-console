@@ -176,6 +176,13 @@ export interface TopupInfo {
   referral_invitee_bonus?: number
   /** Smallest first top-up (USD) that earns referral rewards; 0 means any */
   referral_min_topup?: number
+  /**
+   * Partner first top-up tiers (quota units), present only while this user
+   * qualifies for them (invited by an active partner, no paid top-up yet).
+   */
+  partner_first_topup_tiers?: { min_amount: number; bonus: number }[]
+  /** The partner's public name (or invite code) shown with the offer. */
+  partner_name?: string
 }
 
 /**

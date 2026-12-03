@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { api } from '@/lib/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
+import type { TopUpResult } from './lib/first-topup'
 import type { ConsoleOverview, ServiceStatus, UsageSummary } from './types'
 
 type ApiResponse<T> = {
@@ -56,4 +57,13 @@ export async function getUsageSummary(
     { params }
   )
   return requireServerSuccess(res.data).data as UsageSummary
+}
+
+/** One of the user's own orders; another user's order reads as not_found. */
+export async function getTopUpResult(tradeNo: string): Promise<TopUpResult> {
+  const res = await api.get<ApiResponse<TopUpResult>>(
+    '/api/user/topup/result',
+    { params: { trade_no: tradeNo } }
+  )
+  return requireServerSuccess(res.data).data as TopUpResult
 }

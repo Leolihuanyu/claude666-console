@@ -8026,6 +8026,22 @@
     "Payment method": "Payment method",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke",
     "If this keeps happening, contact support and we will look into it.": "If this keeps happening, contact support and we will look into it.",
-    "Other payment methods": "Other payment methods"
+    "Other payment methods": "Other payment methods",
+    "Payment is processing; this page refreshes once it is credited": "Платёж обрабатывается; страница обновится после зачисления",
+    "Top-up succeeded: {{total}} {{unit}} credited": "Пополнение выполнено: зачислено {{total}} {{unit}}",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "Пополнение выполнено: зачислено {{total}} {{unit}}, включая бонус {{partner}} за первое пополнение {{bonus}} {{unit}}",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "Пополнение выполнено: зачислено {{total}} {{unit}}, включая бонус {{bonus}} {{unit}}",
+    "No payment result found. If you have paid, please contact support.": "Результат платежа не найден. Если вы уже оплатили, обратитесь в поддержку.",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "Зачислится {{total}} {{unit}} (включая бонус {{bonus}})",
+    "{{total}} {{unit}} credited": "Зачислится {{total}} {{unit}}",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "Эксклюзивный бонус {{partner}} за первое пополнение: {{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "при первом пополнении от {{min}} {{unit}} — {{bonus}} в подарок",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "от {{min}} {{unit}} — {{bonus}} в подарок",
+    ", ": ", ",
+    "Display name must be at most 32 characters": "Отображаемое имя — не более 32 символов",
+    "Public display name": "Публичное имя",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Показывается приглашённым вместе с бонусом за первое пополнение на странице пополнения. Оставьте пустым, чтобы показать код приглашения. Не указывайте имя пользователя или почту.",
+    "Failed to load top-up information": "Не удалось загрузить сведения о пополнении",
+    "Failed to load the order": "Не удалось загрузить заказ"
   }
 }

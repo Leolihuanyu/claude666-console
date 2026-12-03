@@ -8026,6 +8026,22 @@
     "Payment method": "付款方式",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "每個工具或每台電腦用一個單獨的 Key，用量好區分，外洩了也方便單獨停用",
     "If this keeps happening, contact support and we will look into it.": "如果一直出現這個問題，請聯絡客服，我們會幫你排查",
-    "Other payment methods": "其他付款方式"
+    "Other payment methods": "其他付款方式",
+    "Payment is processing; this page refreshes once it is credited": "支付處理中，到帳後會自動重新整理",
+    "Top-up succeeded: {{total}} {{unit}} credited": "儲值成功，已到帳 {{total}} {{unit}}",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "儲值成功，已到帳 {{total}} {{unit}}（含 {{partner}} 專屬首儲福利 {{bonus}} {{unit}}）",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "儲值成功，已到帳 {{total}} {{unit}}（含贈送 {{bonus}} {{unit}}）",
+    "No payment result found. If you have paid, please contact support.": "未查到支付結果，如已付款請聯絡客服",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "到帳 {{total}} {{unit}}（含贈送 {{bonus}}）",
+    "{{total}} {{unit}} credited": "到帳 {{total}} {{unit}}",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "{{partner}} 專屬首儲福利：{{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "首次儲值滿 {{min}} {{unit}} 送 {{bonus}}",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "滿 {{min}} {{unit}} 送 {{bonus}}",
+    ", ": "，",
+    "Display name must be at most 32 characters": "展示名稱最多 32 個字元",
+    "Public display name": "展示名稱",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "在儲值頁的首儲福利提示中展示給受邀用戶。留空則顯示邀請碼。請勿填寫用戶名或電子郵件。",
+    "Failed to load top-up information": "取得儲值資訊失敗",
+    "Failed to load the order": "取得訂單失敗"
   }
 }

@@ -16,18 +16,26 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { Wallet } from '@/features/wallet'
 
 const walletSearchSchema = z.object({
   show_history: z.boolean().optional(),
+  paid: z.string().max(255).optional(),
 })
 
 export const Route = createFileRoute('/_authenticated/wallet/')({
   component: RouteComponent,
   validateSearch: walletSearchSchema,
+  // Claude服务站: /api/alipay/return lands here with ?paid=<trade_no>; the
+  // payment notice lives on the customer top-up page.
+  beforeLoad: ({ search }) => {
+    if (search.paid) {
+      throw redirect({ to: '/billing', search: { paid: search.paid } })
+    }
+  },
 })
 
 function RouteComponent() {

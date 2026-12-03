@@ -8026,6 +8026,22 @@
     "Payment method": "支付方式",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "每个工具或每台电脑用一个单独的 API Key，用量好区分，泄露了也方便单独停用",
     "If this keeps happening, contact support and we will look into it.": "如果一直出现这个问题，请联系客服，我们会帮你排查",
-    "Other payment methods": "其他支付方式"
+    "Other payment methods": "其他支付方式",
+    "Payment is processing; this page refreshes once it is credited": "支付处理中，到账后会自动刷新",
+    "Top-up succeeded: {{total}} {{unit}} credited": "充值成功，已到账 {{total}} {{unit}}",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "充值成功，已到账 {{total}} {{unit}}（含 {{partner}} 专属首充福利 {{bonus}} {{unit}}）",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "充值成功，已到账 {{total}} {{unit}}（含赠送 {{bonus}} {{unit}}）",
+    "No payment result found. If you have paid, please contact support.": "未查到支付结果，如已付款请联系客服",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "到账 {{total}} {{unit}}（含赠送 {{bonus}}）",
+    "{{total}} {{unit}} credited": "到账 {{total}} {{unit}}",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "{{partner}} 专属首充福利：{{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "首次充值满 {{min}} {{unit}} 送 {{bonus}}",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "满 {{min}} {{unit}} 送 {{bonus}}",
+    ", ": "，",
+    "Display name must be at most 32 characters": "展示名称最多 32 个字符",
+    "Public display name": "展示名称",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "在充值页的首充福利提示中展示给被邀请用户。留空则显示邀请码。请勿填写用户名或邮箱。",
+    "Failed to load top-up information": "获取充值信息失败",
+    "Failed to load the order": "获取订单失败"
   }
 }

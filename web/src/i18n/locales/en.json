@@ -8026,6 +8026,22 @@
     "Payment method": "Payment method",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke",
     "If this keeps happening, contact support and we will look into it.": "If this keeps happening, contact support and we will look into it.",
-    "Other payment methods": "Other payment methods"
+    "Other payment methods": "Other payment methods",
+    "Payment is processing; this page refreshes once it is credited": "Payment is processing; this page refreshes once it is credited",
+    "Top-up succeeded: {{total}} {{unit}} credited": "Top-up succeeded: {{total}} {{unit}} credited",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus",
+    "No payment result found. If you have paid, please contact support.": "No payment result found. If you have paid, please contact support.",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "{{total}} {{unit}} credited (incl. {{bonus}} bonus)",
+    "{{total}} {{unit}} credited": "{{total}} {{unit}} credited",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "{{partner}}'s exclusive first top-up offer: {{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "top up {{min}} {{unit}} or more and get {{bonus}} free",
+    ", ": ", ",
+    "Display name must be at most 32 characters": "Display name must be at most 32 characters",
+    "Public display name": "Public display name",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.",
+    "Failed to load top-up information": "Failed to load top-up information",
+    "Failed to load the order": "Failed to load the order"
   }
 }

@@ -21,11 +21,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import dayjs from 'dayjs'
-import { Loader2 } from 'lucide-react'
+import { Gift, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import {
   StaticDataTable,
@@ -33,6 +34,7 @@ import {
 } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import { SectionPageLayout } from '@/components/layout'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -60,7 +62,9 @@ import { cn } from '@/lib/utils'
 
 import { consoleQueryKeys, getConsoleOverview } from './api'
 import { Panel } from './components/panel'
+import { creditedOf, partnerTierBonus } from './lib/first-topup'
 import { useConsoleFormat } from './lib/use-console-format'
+import { usePaymentReturn } from './lib/use-payment-return'
 
 /** Tiers shown until the server's amount options load (the site's FAQ list). */
 const DEFAULT_TIERS = [20, 50, 100, 200, 500, 1000]
@@ -71,8 +75,9 @@ const RECORDS_PAGE_SIZE = 10
  * charge (top-up tiers and group discounts included), the enabled payment
  * methods, balance and totals, and the top-up records with bonuses shown apart.
  */
-export function ConsoleBillingPage() {
+export function ConsoleBillingPage(props: { paidOrder?: string }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const format = useConsoleFormat()
   const queryClient = useQueryClient()
   const { status } = useStatus()
@@ -136,6 +141,51 @@ export function ConsoleBillingPage() {
   const overviewQuery = useQuery({
     queryKey: consoleQueryKeys.overview,
     queryFn: getConsoleOverview,
+  })
+
+  // Present only while the user qualifies (see GetPartnerFirstTopUpOffer).
+  const offerTiers = topupInfo?.partner_first_topup_tiers ?? []
+  const partnerName = topupInfo?.partner_name ?? ''
+  const hasOffer = offerTiers.length > 0
+  const bonusFor = (value: number) =>
+    hasOffer ? partnerTierBonus(offerTiers, value) * rate : 0
+
+  usePaymentReturn(props.paidOrder, {
+    onConsumed: () =>
+      void navigate({ to: '/billing', search: {}, replace: true }),
+    onPending: () =>
+      toast.loading(
+        t('Payment is processing; this page refreshes once it is credited'),
+        { id: 'payment-return' }
+      ),
+    onSuccess: (result) => {
+      const credited = creditedOf(result, format.quotaPerUnit, rate)
+      const values = {
+        total: format.integer(credited.total),
+        bonus: format.integer(credited.bonus),
+        unit: format.unit,
+        partner: result.partner_name,
+      }
+      let message = t('Top-up succeeded: {{total}} {{unit}} credited', values)
+      if (credited.bonus > 0 && result.partner_name) {
+        message = t(
+          "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer",
+          values
+        )
+      } else if (credited.bonus > 0) {
+        message = t(
+          'Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus',
+          values
+        )
+      }
+      toast.success(message, { id: 'payment-return', duration: 10_000 })
+      void queryClient.invalidateQueries({ queryKey: ['console'] })
+    },
+    onUnknown: () =>
+      toast.error(
+        t('No payment result found. If you have paid, please contact support.'),
+        { id: 'payment-return', duration: 10_000 }
+      ),
   })
 
   const { calculatePaymentAmount } = payment
@@ -269,6 +319,30 @@ export function ConsoleBillingPage() {
       </SectionPageLayout.Description>
       <SectionPageLayout.Content>
         <div className='flex flex-col gap-4'>
+          {hasOffer && canTopUp ? (
+            <Alert className='border-gold/40 bg-gold-soft/40'>
+              <Gift className='text-gold-deep' />
+              <AlertDescription className='text-foreground'>
+                {t("{{partner}}'s exclusive first top-up offer: {{tiers}}", {
+                  partner: partnerName,
+                  tiers: offerTiers
+                    .map((tier, index) =>
+                      t(
+                        index === 0
+                          ? 'top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free'
+                          : 'top up {{min}} {{unit}} or more and get {{bonus}} free',
+                        {
+                          min: format.integer(tier.min_amount * rate),
+                          bonus: format.integer(tier.bonus * rate),
+                          unit: format.unit,
+                        }
+                      )
+                    )
+                    .join(t(', ')),
+                })}
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <div className='grid gap-4 lg:grid-cols-[2fr_1fr]'>
             <Panel title={t('Choose an amount')}>
               {topupLoading ? <Skeleton className='h-40 w-full' /> : null}
@@ -324,6 +398,13 @@ export function ConsoleBillingPage() {
                             {format.integer(tier.displayValue)}
                           </span>{' '}
                           <span className='text-sm'>{format.unit}</span>
+                          {bonusFor(value) > 0 ? (
+                            <span className='bg-gold-soft text-gold-deep ms-1.5 rounded-[5px] px-1.5 py-px align-middle text-[11.5px]'>
+                              {t('+{{amount}} bonus', {
+                                amount: format.integer(bonusFor(value)),
+                              })}
+                            </span>
+                          ) : null}
                           <small className='text-muted-foreground block text-xs'>
                             {cny(tier.actualPrice)}
                             {tier.hasDiscount ? (
@@ -372,6 +453,26 @@ export function ConsoleBillingPage() {
                           {cny(payment.amount || pricing.actualPrice)}
                         </b>
                       )}
+                      {hasOffer ? (
+                        <span className='text-muted-foreground'>
+                          {' · '}
+                          {bonusFor(amount) > 0
+                            ? t(
+                                '{{total}} {{unit}} credited (incl. {{bonus}} bonus)',
+                                {
+                                  total: format.integer(
+                                    pricing.displayValue + bonusFor(amount)
+                                  ),
+                                  bonus: format.integer(bonusFor(amount)),
+                                  unit: format.unit,
+                                }
+                              )
+                            : t('{{total}} {{unit}} credited', {
+                                total: format.integer(pricing.displayValue),
+                                unit: format.unit,
+                              })}
+                        </span>
+                      ) : null}
                     </span>
                     <span className='flex flex-wrap gap-2'>
                       {methods.map((m) => (

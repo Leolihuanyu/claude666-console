@@ -8026,6 +8026,22 @@
     "Payment method": "Payment method",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke",
     "If this keeps happening, contact support and we will look into it.": "If this keeps happening, contact support and we will look into it.",
-    "Other payment methods": "Other payment methods"
+    "Other payment methods": "Other payment methods",
+    "Payment is processing; this page refreshes once it is credited": "Paiement en cours ; la page se met à jour dès qu'il est crédité",
+    "Top-up succeeded: {{total}} {{unit}} credited": "Recharge réussie : {{total}} {{unit}} crédités",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "Recharge réussie : {{total}} {{unit}} crédités, dont {{bonus}} {{unit}} offerts par {{partner}} pour la première recharge",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "Recharge réussie : {{total}} {{unit}} crédités, dont {{bonus}} {{unit}} offerts",
+    "No payment result found. If you have paid, please contact support.": "Aucun résultat de paiement trouvé. Si vous avez payé, contactez le support.",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "{{total}} {{unit}} crédités (dont {{bonus}} offerts)",
+    "{{total}} {{unit}} credited": "{{total}} {{unit}} crédités",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "Offre de première recharge exclusive {{partner}} : {{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "première recharge d'au moins {{min}} {{unit}} : {{bonus}} offerts",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "au moins {{min}} {{unit}} : {{bonus}} offerts",
+    ", ": ", ",
+    "Display name must be at most 32 characters": "Le nom affiché ne doit pas dépasser 32 caractères",
+    "Public display name": "Nom affiché publiquement",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Affiché aux invités avec l'offre de première recharge sur la page de recharge. Laissez vide pour afficher le code d'invitation. N'utilisez ni nom d'utilisateur ni e-mail.",
+    "Failed to load top-up information": "Impossible de charger les informations de recharge",
+    "Failed to load the order": "Impossible de charger la commande"
   }
 }

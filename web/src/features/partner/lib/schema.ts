@@ -39,6 +39,14 @@ export function getPartnerFormSchema(t: TFunction) {
       .max(120, t('Commission months must be between 1 and 120')),
     tier_bonus_enabled: z.boolean(),
     enabled: z.boolean(),
+    // Counted in characters like the server (utf8.RuneCountInString).
+    public_name: z
+      .string()
+      .trim()
+      .refine(
+        (value) => [...value].length <= 32,
+        t('Display name must be at most 32 characters')
+      ),
   })
 }
 

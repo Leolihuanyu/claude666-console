@@ -95,6 +95,7 @@ export function PartnersAdmin() {
                         <div className='font-medium'>{row.username}</div>
                         <div className='text-muted-foreground text-xs'>
                           ID {row.user_id}
+                          {row.public_name ? ` · ${row.public_name}` : null}
                         </div>
                       </div>
                     ),

@@ -8026,6 +8026,22 @@
     "Payment method": "Payment method",
     "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke": "Each tool or machine can have its own key, so usage is easy to tell apart and a leaked key is easy to revoke",
     "If this keeps happening, contact support and we will look into it.": "If this keeps happening, contact support and we will look into it.",
-    "Other payment methods": "Other payment methods"
+    "Other payment methods": "Other payment methods",
+    "Payment is processing; this page refreshes once it is credited": "Đang xử lý thanh toán; trang sẽ tự cập nhật khi đã ghi có",
+    "Top-up succeeded: {{total}} {{unit}} credited": "Nạp thành công: đã ghi có {{total}} {{unit}}",
+    "Top-up succeeded: {{total}} {{unit}} credited, including {{bonus}} {{unit}} from {{partner}}'s first top-up offer": "Nạp thành công: đã ghi có {{total}} {{unit}}, gồm {{bonus}} {{unit}} ưu đãi nạp lần đầu của {{partner}}",
+    "Top-up succeeded: {{total}} {{unit}} credited, including a {{bonus}} {{unit}} bonus": "Nạp thành công: đã ghi có {{total}} {{unit}}, gồm {{bonus}} {{unit}} tặng thêm",
+    "No payment result found. If you have paid, please contact support.": "Không tìm thấy kết quả thanh toán. Nếu bạn đã thanh toán, vui lòng liên hệ hỗ trợ.",
+    "{{total}} {{unit}} credited (incl. {{bonus}} bonus)": "Ghi có {{total}} {{unit}} (gồm {{bonus}} tặng thêm)",
+    "{{total}} {{unit}} credited": "Ghi có {{total}} {{unit}}",
+    "{{partner}}'s exclusive first top-up offer: {{tiers}}": "Ưu đãi nạp lần đầu dành riêng từ {{partner}}: {{tiers}}",
+    "top up {{min}} {{unit}} or more on your first top-up and get {{bonus}} free": "nạp lần đầu từ {{min}} {{unit}} tặng {{bonus}}",
+    "top up {{min}} {{unit}} or more and get {{bonus}} free": "từ {{min}} {{unit}} tặng {{bonus}}",
+    ", ": ", ",
+    "Display name must be at most 32 characters": "Tên hiển thị tối đa 32 ký tự",
+    "Public display name": "Tên hiển thị công khai",
+    "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Hiển thị cho người được mời cùng ưu đãi nạp lần đầu trên trang nạp tiền. Để trống để hiển thị mã mời. Không dùng tên người dùng hoặc email.",
+    "Failed to load top-up information": "Không tải được thông tin nạp tiền",
+    "Failed to load the order": "Không tải được đơn hàng"
   }
 }

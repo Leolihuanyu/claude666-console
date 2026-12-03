@@ -17,10 +17,22 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute } from '@tanstack/react-router'
+import { z } from 'zod'
 
 import { ConsoleBillingPage } from '@/features/console/billing'
 
+const billingSearchSchema = z.object({
+  /** Order number the Alipay return sends back, read once for the notice. */
+  paid: z.string().max(255).optional(),
+})
+
 // Claude服务站: customer top-up and billing (sidebar 充值与账单).
 export const Route = createFileRoute('/_authenticated/billing/')({
-  component: ConsoleBillingPage,
+  component: RouteComponent,
+  validateSearch: billingSearchSchema,
 })
+
+function RouteComponent() {
+  const { paid } = Route.useSearch()
+  return <ConsoleBillingPage paidOrder={paid} />
+}
