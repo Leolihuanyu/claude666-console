@@ -157,6 +157,19 @@ func GetTopUpInfo(c *gin.Context) {
 		"referral_min_topup":      setting.ReferralMinTopUp,
 		"topup_link":              common.TopUpLink,
 	}
+	// Claude服务站: a partner's invitee sees the tier bonus before their first
+	// top-up. Only direct Alipay pays it, so it is not promised without it.
+	if isAlipayTopUpEnabled() {
+		offer, err := model.GetPartnerFirstTopUpOffer(c.GetInt("id"), setting.GetPartnerFirstTopUpTiers())
+		if err != nil {
+			common.ApiErrorT(c, "Failed to load top-up information")
+			return
+		}
+		if offer != nil {
+			data["partner_first_topup_tiers"] = offer.Tiers
+			data["partner_name"] = offer.PartnerName
+		}
+	}
 	common.ApiSuccess(c, data)
 }
 

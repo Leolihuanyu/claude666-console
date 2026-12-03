@@ -2,6 +2,7 @@ package model
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -299,4 +300,128 @@ func TestPartnerFirstTopUpTiersOption(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 0.0, PartnerTierBonus(tiers, 99))
 	assert.Equal(t, 300.0, PartnerTierBonus(tiers, 5000), "only the highest reached tier applies")
+}
+
+// The wallet's offer and RechargeAlipay's payout share one eligibility rule:
+// whenever the offer is shown, the first top-up pays the tier, and never
+// otherwise.
+func TestPartnerFirstTopUpOfferMatchesPayout(t *testing.T) {
+	useQuotaPerUnitForAlipayTest(t)
+	tiers := partnerTestBonus.PartnerTiers
+	cases := []struct {
+		name      string
+		setup     func(t *testing.T, partnerID, inviteeID int)
+		tiers     []setting.PartnerFirstTopUpTier
+		wantOffer bool
+	}{
+		{name: "partner invitee", tiers: tiers, wantOffer: true},
+		{name: "not invited", tiers: tiers, setup: func(t *testing.T, _, inviteeID int) {
+			require.NoError(t, DB.Model(&User{}).Where("id = ?", inviteeID).Update("inviter_id", 0).Error)
+		}},
+		{name: "already topped up", tiers: tiers, setup: func(t *testing.T, _, inviteeID int) {
+			insertPaidTopUp(t, inviteeID, fmt.Sprintf("EARLIER%d", inviteeID), 20, time.Now(), PaymentProviderEpay)
+		}},
+		{name: "partner disabled", tiers: tiers, setup: func(t *testing.T, partnerID, _ int) {
+			_, err := SavePartner(Partner{UserId: partnerID, CommissionRate: 8, CommissionMonths: 6, TierBonusEnabled: true, Enabled: false})
+			require.NoError(t, err)
+		}},
+		{name: "partner tiers off", tiers: tiers, setup: func(t *testing.T, partnerID, _ int) {
+			_, err := SavePartner(Partner{UserId: partnerID, CommissionRate: 8, CommissionMonths: 6, TierBonusEnabled: false, Enabled: true})
+			require.NoError(t, err)
+		}},
+		{name: "no tiers configured", tiers: []setting.PartnerFirstTopUpTier{}},
+	}
+	for i, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			truncateTables(t)
+			partner := insertPartnerTestUser(t, 900+i*10, "partner_owner", 0, time.Now())
+			insertPartnerTestPartner(t, partner.Id, true)
+			invitee := insertPartnerTestUser(t, 901+i*10, "invitee", partner.Id, time.Now())
+			if tc.setup != nil {
+				tc.setup(t, partner.Id, invitee.Id)
+			}
+
+			offer, err := GetPartnerFirstTopUpOffer(invitee.Id, tc.tiers)
+			require.NoError(t, err)
+			bonus := partnerTestBonus
+			bonus.FirstTopUp, bonus.ReferralInviter, bonus.ReferralInvitee = 0, 0, 0
+			bonus.PartnerTiers = tc.tiers
+			order := createAlipayTestOrder(t, invitee.Id, fmt.Sprintf("OFFER%d", i), 100, 100, PaymentProviderAlipay, common.TopUpStatusPending)
+			_, err = RechargeAlipay(order.TradeNo, "100.00", bonus, "127.0.0.1")
+			require.NoError(t, err)
+			var settled TopUp
+			require.NoError(t, DB.Where("trade_no = ?", order.TradeNo).First(&settled).Error)
+
+			if !tc.wantOffer {
+				assert.Nil(t, offer)
+				assert.Zero(t, settled.BonusQuota)
+				return
+			}
+			require.NotNil(t, offer)
+			assert.Equal(t, tc.tiers, offer.Tiers)
+			assert.Equal(t, 30*500000, settled.BonusQuota)
+		})
+	}
+}
+
+func TestPartnerFirstTopUpOfferName(t *testing.T) {
+	truncateTables(t)
+	tiers := partnerTestBonus.PartnerTiers
+	partner := insertPartnerTestUser(t, 951, "partner_login", 0, time.Now())
+	require.NoError(t, DB.Model(&User{}).Where("id = ?", partner.Id).Updates(map[string]any{"display_name": "Real Name", "email": "p@example.com"}).Error)
+	insertPartnerTestPartner(t, partner.Id, true)
+	invitee := insertPartnerTestUser(t, 952, "invitee", partner.Id, time.Now())
+
+	offer, err := GetPartnerFirstTopUpOffer(invitee.Id, tiers)
+	require.NoError(t, err)
+	assert.Equal(t, "P951", offer.PartnerName, "without a public name the invite code is shown, never the username or display name")
+
+	_, err = SavePartner(Partner{UserId: partner.Id, CommissionRate: 8, CommissionMonths: 6, TierBonusEnabled: true, Enabled: true, PublicName: "  小明AI  "})
+	require.NoError(t, err)
+	offer, err = GetPartnerFirstTopUpOffer(invitee.Id, tiers)
+	require.NoError(t, err)
+	assert.Equal(t, "小明AI", offer.PartnerName)
+
+	_, err = SavePartner(Partner{UserId: partner.Id, CommissionRate: 8, CommissionMonths: 6, TierBonusEnabled: true, Enabled: true, PublicName: strings.Repeat("名", 33)})
+	assert.ErrorIs(t, err, ErrPartnerPublicNameLong)
+	_, err = SavePartner(Partner{UserId: partner.Id, CommissionRate: 8, CommissionMonths: 6, TierBonusEnabled: true, Enabled: true, PublicName: strings.Repeat("名", 32)})
+	assert.NoError(t, err, "the limit counts characters, not bytes")
+}
+
+func TestGetSelfTopUpResultOnlyOwnOrders(t *testing.T) {
+	truncateTables(t)
+	useQuotaPerUnitForAlipayTest(t)
+	partner := insertPartnerTestUser(t, 961, "partner_owner", 0, time.Now())
+	_, err := SavePartner(Partner{UserId: partner.Id, CommissionRate: 8, CommissionMonths: 6, TierBonusEnabled: true, Enabled: true, PublicName: "小明AI"})
+	require.NoError(t, err)
+	invitee := insertPartnerTestUser(t, 962, "invitee", partner.Id, time.Now())
+	stranger := insertPartnerTestUser(t, 963, "stranger", 0, time.Now())
+
+	paid := createAlipayTestOrder(t, invitee.Id, "RESULT-PAID", 100, 100, PaymentProviderAlipay, common.TopUpStatusPending)
+	_, err = RechargeAlipay(paid.TradeNo, "100.00", partnerTestBonus, "127.0.0.1")
+	require.NoError(t, err)
+	createAlipayTestOrder(t, invitee.Id, "RESULT-PENDING", 50, 50, PaymentProviderAlipay, common.TopUpStatusPending)
+	createAlipayTestOrder(t, invitee.Id, "RESULT-EXPIRED", 50, 50, PaymentProviderAlipay, common.TopUpStatusExpired)
+	plain := createAlipayTestOrder(t, stranger.Id, "RESULT-PLAIN", 100, 100, PaymentProviderAlipay, common.TopUpStatusPending)
+	_, err = RechargeAlipay(plain.TradeNo, "100.00", AlipayBonus{}, "127.0.0.1")
+	require.NoError(t, err)
+
+	result, err := GetSelfTopUpResult(invitee.Id, "RESULT-PAID")
+	require.NoError(t, err)
+	assert.Equal(t, TopUpResult{TradeNo: "RESULT-PAID", Status: TopUpResultSuccess, Amount: 100, Money: 100, BonusQuota: 30 * 500000, PartnerName: "小明AI"}, *result)
+
+	for tradeNo, want := range map[string]string{"RESULT-PENDING": TopUpResultPending, "RESULT-EXPIRED": TopUpResultFailed, "NO-SUCH-ORDER": TopUpResultNotFound} {
+		result, err = GetSelfTopUpResult(invitee.Id, tradeNo)
+		require.NoError(t, err)
+		assert.Equal(t, want, result.Status, tradeNo)
+		assert.Zero(t, result.BonusQuota, tradeNo)
+	}
+
+	result, err = GetSelfTopUpResult(stranger.Id, "RESULT-PAID")
+	require.NoError(t, err)
+	assert.Equal(t, TopUpResult{TradeNo: "RESULT-PAID", Status: TopUpResultNotFound}, *result, "another user's order reads as not found and reveals nothing")
+
+	result, err = GetSelfTopUpResult(stranger.Id, "RESULT-PLAIN")
+	require.NoError(t, err)
+	assert.Equal(t, TopUpResult{TradeNo: "RESULT-PLAIN", Status: TopUpResultSuccess, Amount: 100, Money: 100}, *result)
 }

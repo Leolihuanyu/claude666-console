@@ -218,10 +218,13 @@ func AlipayNotify(c *gin.Context) {
 // AlipayReturn is where the cashier sends the browser after payment. The
 // notification may not have arrived yet (or may be blocked), so the order is
 // confirmed with alipay.trade.query before showing the wallet.
+//
+// The wallet URL carries only the order number (?paid=), which the wallet
+// looks up among the user's own orders to tell how the payment ended.
 func AlipayReturn(c *gin.Context) {
 	ctx := c.Request.Context()
 	walletURL := paymentReturnPath("/wallet")
-	defer c.Redirect(http.StatusFound, walletURL)
+	defer func() { c.Redirect(http.StatusFound, walletURL) }()
 
 	if !isAlipayTopUpEnabled() {
 		return
@@ -241,6 +244,7 @@ func AlipayReturn(c *gin.Context) {
 	if tradeNo == "" {
 		return
 	}
+	walletURL += "?" + url.Values{"paid": {tradeNo}}.Encode()
 	result, err := client.TradeQuery(ctx, alipay.TradeQuery{OutTradeNo: tradeNo})
 	if err != nil {
 		logger.LogError(ctx, common.LogText("Alipay trade query failed trade_no=%s error=%q", tradeNo, err.Error()))
@@ -251,4 +255,20 @@ func AlipayReturn(c *gin.Context) {
 		return
 	}
 	settleAlipayTrade(ctx, result.OutTradeNo, result.TradeStatus, result.TotalAmount, c.ClientIP())
+}
+
+// GetSelfTopUpResult tells the wallet how one of the user's own orders ended,
+// for the notice shown after the Alipay cashier sends the browser back.
+func GetSelfTopUpResult(c *gin.Context) {
+	tradeNo := strings.TrimSpace(c.Query("trade_no"))
+	if tradeNo == "" || len(tradeNo) > 255 {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+	result, err := model.GetSelfTopUpResult(c.GetInt("id"), tradeNo)
+	if err != nil {
+		common.ApiErrorT(c, "Failed to load the order")
+		return
+	}
+	common.ApiSuccess(c, result)
 }

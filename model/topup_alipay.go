@@ -47,8 +47,8 @@ func (b AlipayBonus) enabled() bool {
 }
 
 // forPartnerInvitee is the bonus a partner's invitee gets on the first
-// top-up of amount.
-func (b AlipayBonus) forPartnerInvitee(partner *Partner, amount int64) (rest AlipayBonus, partnerUnits float64) {
+// top-up of amount; tiersApply comes from firstTopUpEligibility.
+func (b AlipayBonus) forPartnerInvitee(tiersApply bool, amount int64) (rest AlipayBonus, partnerUnits float64) {
 	rest = b
 	if !b.PartnerFirstTopUp {
 		rest.FirstTopUp = 0
@@ -56,10 +56,49 @@ func (b AlipayBonus) forPartnerInvitee(partner *Partner, amount int64) (rest Ali
 	if !b.PartnerReferral {
 		rest.ReferralInviter, rest.ReferralInvitee = 0, 0
 	}
-	if partner.TierBonusEnabled {
+	if tiersApply {
 		partnerUnits = PartnerTierBonus(b.PartnerTiers, amount)
 	}
 	return rest, partnerUnits
+}
+
+// firstTopUpEligibility is who a user's next paid top-up counts as.
+type firstTopUpEligibility struct {
+	// First: the user has no successful money top-up yet.
+	First bool
+	// Partner is the active partner who invited the user, nil otherwise.
+	Partner *Partner
+	// PartnerTiers: the partner first top-up tier bonus applies — invited by
+	// an active partner with tiers on, tiers configured, and First.
+	PartnerTiers bool
+}
+
+// checkFirstTopUpEligibility is the single rule for first top-up bonuses,
+// used both by RechargeAlipay when it pays them and by the wallet when it
+// promises the partner tiers, so the two cannot disagree. exceptTopUpId is
+// the order being settled (0 when none).
+func checkFirstTopUpEligibility(tx *gorm.DB, user *User, exceptTopUpId int, tiers []setting.PartnerFirstTopUpTier) (firstTopUpEligibility, error) {
+	var previous int64
+	// Balance-paid subscriptions move no money, so they do not use up the
+	// first top-up.
+	if err := tx.Model(&TopUp{}).
+		Where("user_id = ? AND status = ? AND payment_provider <> ? AND id <> ?",
+			user.Id, common.TopUpStatusSuccess, PaymentProviderBalance, exceptTopUpId).
+		Count(&previous).Error; err != nil {
+		return firstTopUpEligibility{}, err
+	}
+	if previous > 0 {
+		return firstTopUpEligibility{}, nil
+	}
+	partner, err := inviterPartner(tx, user)
+	if err != nil {
+		return firstTopUpEligibility{}, err
+	}
+	return firstTopUpEligibility{
+		First:        true,
+		Partner:      partner,
+		PartnerTiers: partner != nil && partner.TierBonusEnabled && len(tiers) > 0,
+	}, nil
 }
 
 // quotaFromUnits converts a bonus in quota units to stored quota.
@@ -125,24 +164,15 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 			if err := lockForUpdate(tx).Select("id", "inviter_id").Where("id = ?", topUp.UserId).First(&user).Error; err != nil {
 				return err
 			}
-			var previous int64
-			// Balance-paid subscriptions move no money, so they do not use up
-			// the first top-up.
-			if err := tx.Model(&TopUp{}).
-				Where("user_id = ? AND status = ? AND payment_provider <> ? AND id <> ?",
-					topUp.UserId, common.TopUpStatusSuccess, PaymentProviderBalance, topUp.Id).
-				Count(&previous).Error; err != nil {
+			eligibility, err := checkFirstTopUpEligibility(tx, &user, topUp.Id, bonus.PartnerTiers)
+			if err != nil {
 				return err
 			}
-			if previous == 0 {
+			if eligibility.First {
 				firstBonus := bonus
-				partner, err := inviterPartner(tx, &user)
-				if err != nil {
-					return err
-				}
-				if partner != nil {
+				if eligibility.Partner != nil {
 					var partnerUnits float64
-					firstBonus, partnerUnits = bonus.forPartnerInvitee(partner, topUp.Amount)
+					firstBonus, partnerUnits = bonus.forPartnerInvitee(eligibility.PartnerTiers, topUp.Amount)
 					if partnerQuota, err = quotaFromUnits(partnerUnits); err != nil {
 						return err
 					}
@@ -262,4 +292,111 @@ func inviterPartner(tx *gorm.DB, user *User) (*Partner, error) {
 		return nil, nil
 	}
 	return partner, err
+}
+
+// PartnerFirstTopUpOffer is the partner tier bonus a user will get on their
+// next paid top-up. PartnerName is the partner's public name or, when unset,
+// invite code; nothing else about the partner is exposed.
+type PartnerFirstTopUpOffer struct {
+	PartnerName string                          `json:"partner_name"`
+	Tiers       []setting.PartnerFirstTopUpTier `json:"tiers"`
+}
+
+// GetPartnerFirstTopUpOffer returns the offer RechargeAlipay would honour on
+// the user's next paid top-up, or nil when the user does not qualify.
+func GetPartnerFirstTopUpOffer(userId int, tiers []setting.PartnerFirstTopUpTier) (*PartnerFirstTopUpOffer, error) {
+	var user User
+	if err := DB.Select("id", "inviter_id").Where("id = ?", userId).First(&user).Error; err != nil {
+		return nil, err
+	}
+	eligibility, err := checkFirstTopUpEligibility(DB, &user, 0, tiers)
+	if err != nil || !eligibility.PartnerTiers {
+		return nil, err
+	}
+	name, err := eligibility.Partner.inviteeFacingName(DB)
+	if err != nil {
+		return nil, err
+	}
+	return &PartnerFirstTopUpOffer{PartnerName: name, Tiers: tiers}, nil
+}
+
+// inviteeFacingName is how invitees see the partner: PublicName, else the
+// partner's invite code. Never the username, email or display_name.
+func (p *Partner) inviteeFacingName(db *gorm.DB) (string, error) {
+	if p.PublicName != "" {
+		return p.PublicName, nil
+	}
+	var partnerUser User
+	if err := db.Unscoped().Select("id", "aff_code").Where("id = ?", p.UserId).First(&partnerUser).Error; err != nil {
+		return "", err
+	}
+	return partnerUser.AffCode, nil
+}
+
+// Order states as the wallet's payment-return notice reads them.
+const (
+	TopUpResultSuccess  = "success"
+	TopUpResultPending  = "pending"
+	TopUpResultFailed   = "failed"
+	TopUpResultNotFound = "not_found"
+)
+
+// TopUpResult is one of the user's own orders as the payment-return notice
+// shows it. Amount is in quota units, BonusQuota in stored quota.
+// PartnerName is set when the bonus came with a partner's first top-up offer.
+type TopUpResult struct {
+	TradeNo     string  `json:"trade_no"`
+	Status      string  `json:"status"`
+	Amount      int64   `json:"amount"`
+	Money       float64 `json:"money"`
+	BonusQuota  int     `json:"bonus_quota"`
+	PartnerName string  `json:"partner_name,omitempty"`
+}
+
+// GetSelfTopUpResult looks an order up by trade number among the user's own
+// orders only; another user's order reads as not found.
+func GetSelfTopUpResult(userId int, tradeNo string) (*TopUpResult, error) {
+	refCol := "`trade_no`"
+	if common.UsingMainDatabase(common.DatabaseTypePostgreSQL) {
+		refCol = `"trade_no"`
+	}
+	result := &TopUpResult{TradeNo: tradeNo, Status: TopUpResultNotFound}
+	if userId <= 0 || tradeNo == "" {
+		return result, nil
+	}
+	var topUp TopUp
+	err := DB.Where(refCol+" = ? AND user_id = ?", tradeNo, userId).First(&topUp).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return result, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	result.Amount, result.Money = topUp.Amount, topUp.Money
+	switch topUp.Status {
+	case common.TopUpStatusSuccess:
+		result.Status = TopUpResultSuccess
+	case common.TopUpStatusPending:
+		result.Status = TopUpResultPending
+		return result, nil
+	default:
+		result.Status = TopUpResultFailed
+		return result, nil
+	}
+	result.BonusQuota = topUp.BonusQuota
+	if topUp.BonusQuota <= 0 {
+		return result, nil
+	}
+	var user User
+	if err := DB.Select("id", "inviter_id").Where("id = ?", userId).First(&user).Error; err != nil {
+		return nil, err
+	}
+	partner, err := inviterPartner(DB, &user)
+	if err != nil || partner == nil || !partner.TierBonusEnabled {
+		return result, err
+	}
+	if result.PartnerName, err = partner.inviteeFacingName(DB); err != nil {
+		return nil, err
+	}
+	return result, nil
 }

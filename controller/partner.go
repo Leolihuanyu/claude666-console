@@ -69,6 +69,7 @@ type savePartnerRequest struct {
 	CommissionMonths *int     `json:"commission_months"`
 	TierBonusEnabled *bool    `json:"tier_bonus_enabled"`
 	Enabled          *bool    `json:"enabled"`
+	PublicName       string   `json:"public_name"`
 }
 
 // AdminSavePartner creates or updates a partner; omitted fields take the
@@ -85,6 +86,7 @@ func AdminSavePartner(c *gin.Context) {
 		CommissionMonths: model.DefaultPartnerCommissionMonths,
 		TierBonusEnabled: true,
 		Enabled:          true,
+		PublicName:       req.PublicName,
 	}
 	if req.CommissionRate != nil {
 		input.CommissionRate = *req.CommissionRate

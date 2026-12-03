@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/setting"
@@ -43,9 +44,17 @@ type Partner struct {
 	CommissionMonths int     `json:"commission_months"`
 	TierBonusEnabled bool    `json:"tier_bonus_enabled"`
 	Enabled          bool    `json:"enabled"`
-	CreatedAt        int64   `json:"created_at" gorm:"autoCreateTime"`
-	UpdatedAt        int64   `json:"updated_at" gorm:"autoUpdateTime"`
+	// PublicName is the name invitees see on the first top-up offer ("<name>
+	// 专属首充福利"); empty falls back to the partner's invite code. It is
+	// the only partner detail shown to invitees, never the username, email
+	// or display_name.
+	PublicName string `json:"public_name" gorm:"type:varchar(32);default:''"`
+	CreatedAt  int64  `json:"created_at" gorm:"autoCreateTime"`
+	UpdatedAt  int64  `json:"updated_at" gorm:"autoUpdateTime"`
 }
+
+// PartnerPublicNameMaxLength counts characters, not bytes.
+const PartnerPublicNameMaxLength = 32
 
 // PartnerSettlement holds what an admin records for one partner month:
 // Adjustment (CNY, negative for refunds and chargebacks) is added to the
@@ -76,6 +85,7 @@ var (
 	ErrSettlementMonthOpen   = common.NewMessage("Only a month that has ended can be paid")
 	ErrSettlementPaid        = common.NewMessage("This month is already paid; mark it unpaid first")
 	ErrSettlementRemarkLong  = common.NewMessage("Remark is too long")
+	ErrPartnerPublicNameLong = common.NewMessage("Display name must be at most 32 characters")
 )
 
 // GetActivePartner returns the user's partner record when it is enabled.
@@ -112,6 +122,10 @@ func SavePartner(input Partner) (*Partner, error) {
 	if input.CommissionMonths < 1 || input.CommissionMonths > 120 {
 		return nil, ErrPartnerInvalidMonths
 	}
+	input.PublicName = strings.TrimSpace(input.PublicName)
+	if utf8.RuneCountInString(input.PublicName) > PartnerPublicNameMaxLength {
+		return nil, ErrPartnerPublicNameLong
+	}
 	var saved Partner
 	err := DB.Transaction(func(tx *gorm.DB) error {
 		var user User
@@ -130,11 +144,12 @@ func SavePartner(input Partner) (*Partner, error) {
 		case err != nil:
 			return err
 		}
-		if err := tx.Model(&existing).Select("commission_rate", "commission_months", "tier_bonus_enabled", "enabled").Updates(&Partner{
+		if err := tx.Model(&existing).Select("commission_rate", "commission_months", "tier_bonus_enabled", "enabled", "public_name").Updates(&Partner{
 			CommissionRate:   input.CommissionRate,
 			CommissionMonths: input.CommissionMonths,
 			TierBonusEnabled: input.TierBonusEnabled,
 			Enabled:          input.Enabled,
+			PublicName:       input.PublicName,
 		}).Error; err != nil {
 			return err
 		}
