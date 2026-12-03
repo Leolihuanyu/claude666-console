@@ -249,3 +249,24 @@ Changes made in this fork (branch `claude666`):
   passkey display name) and
   must be set on the server; license headers, LICENSE / NOTICE, module paths
   and storage keys are unchanged.
+- Partner first top-up offer on the top-up page: `partners.public_name` (new
+  column, ≤ 32 characters, edited in the partner form) is the only partner
+  detail invitees see; empty falls back to the partner's invite code, never
+  the username, email or display_name. `checkFirstTopUpEligibility`
+  (`model/topup_alipay.go`) is the one rule for first top-up bonuses, used by
+  `RechargeAlipay` and by `/api/user/topup/info`, which returns
+  `partner_first_topup_tiers` and `partner_name` only while direct Alipay is on
+  and the user qualifies (invited by an active partner with tiers on, tiers
+  configured, no successful money top-up yet). `/billing` then shows
+  "<name> 专属首充福利", "+N 赠送" on reaching tier cards and the credited total
+  next to the price.
+- Payment return notice: `/api/alipay/return` redirects to
+  `/wallet?paid=<out_trade_no>`, which forwards to `/billing?paid=`. The page
+  drops the parameter at once and reads the order through
+  `GET /api/user/topup/result?trade_no=` (own orders only; another user's reads
+  `not_found`): credited (naming the partner offer when the bonus came with
+  it), processing (polled every 3 s for up to 60 s) or "未查到支付结果".
+- Customer key and overview copy says "API Key" throughout (no "API 密钥" /
+  "密钥" / "令牌" for keys). The interface starts in Simplified Chinese and only a
+  language picked in the switcher (localStorage `i18nextLng`) overrides it.
+  Table empty states stay centred in the visible width of a scrolled table.
