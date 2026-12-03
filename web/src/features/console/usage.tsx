@@ -383,12 +383,10 @@ export function ConsoleUsagePage() {
           {logsQuery.isError ? (
             <ErrorState onRetry={() => void logsQuery.refetch()} />
           ) : (
-            <Panel
-              className='px-2 py-1.5 sm:px-2'
-              bodyClassName='overflow-x-auto'
-            >
+            <Panel className='px-2 py-1.5 sm:px-2'>
               <StaticDataTable
-                className='min-w-[760px] border-0'
+                className='border-0'
+                tableClassName='min-w-[760px]'
                 columns={columns}
                 data={logs?.items ?? []}
                 getRowKey={(log) => log.id}

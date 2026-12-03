@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Database } from 'lucide-react'
+import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -27,6 +28,72 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { TableRow, TableCell } from '@/components/ui/table'
+
+type TableEmptyRowProps = {
+  colSpan: number
+  className?: string
+  children: React.ReactNode
+}
+
+type EmptyViewportBox = { left: number; width: number }
+
+/**
+ * Full-width table row for empty / placeholder content.
+ *
+ * A colSpan cell is as wide as the whole table, so on a table wider than its
+ * scroll container (column min-widths, horizontal scroll) centred content
+ * lands off to the right of what the user sees. The content is therefore
+ * pinned to the scroll container's visible width with `position: sticky`.
+ * Until that width is measured it falls back to the plain full-cell layout.
+ */
+export function TableEmptyRow(props: TableEmptyRowProps) {
+  const cellRef = React.useRef<HTMLTableCellElement>(null)
+  const [box, setBox] = React.useState<EmptyViewportBox | null>(null)
+
+  React.useLayoutEffect(() => {
+    const cell = cellRef.current
+    // Table renders the scroll wrapper as table-container; the split-header
+    // view renders its own scroll area as table-scroll.
+    const scrollport = cell?.closest<HTMLElement>(
+      '[data-slot=table-container],[data-slot=table-scroll]'
+    )
+    if (!cell || !scrollport) return
+
+    const measure = () => {
+      const style = window.getComputedStyle(cell)
+      const paddingLeft = Number.parseFloat(style.paddingLeft) || 0
+      const paddingRight = Number.parseFloat(style.paddingRight) || 0
+      const width = scrollport.clientWidth - paddingLeft - paddingRight
+      setBox(width > 0 ? { left: paddingLeft, width } : null)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(scrollport)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <TableRow>
+      <TableCell
+        ref={cellRef}
+        colSpan={props.colSpan}
+        className={props.className}
+      >
+        <div
+          data-slot='table-empty-viewport'
+          style={
+            box
+              ? { position: 'sticky', left: box.left, width: box.width }
+              : undefined
+          }
+        >
+          {props.children}
+        </div>
+      </TableCell>
+    </TableRow>
+  )
+}
 
 interface TableEmptyProps {
   /**
@@ -70,19 +137,17 @@ export function TableEmpty({
   const resolvedDescription =
     description ?? t('No records found. Try adjusting your filters.')
   return (
-    <TableRow>
-      <TableCell colSpan={colSpan} className='h-[400px] p-0'>
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant='icon'>
-              {icon || <Database className='size-6' />}
-            </EmptyMedia>
-            <EmptyTitle>{resolvedTitle}</EmptyTitle>
-            <EmptyDescription>{resolvedDescription}</EmptyDescription>
-          </EmptyHeader>
-          {children}
-        </Empty>
-      </TableCell>
-    </TableRow>
+    <TableEmptyRow colSpan={colSpan} className='h-[400px] p-0'>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant='icon'>
+            {icon || <Database className='size-6' />}
+          </EmptyMedia>
+          <EmptyTitle>{resolvedTitle}</EmptyTitle>
+          <EmptyDescription>{resolvedDescription}</EmptyDescription>
+        </EmptyHeader>
+        {children}
+      </Empty>
+    </TableEmptyRow>
   )
 }

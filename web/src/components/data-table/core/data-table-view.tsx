@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import type { Row, Table as TanstackTable } from '@tanstack/react-table'
 import * as React from 'react'
 
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
+import { Table, TableBody } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
 import {
@@ -29,7 +29,7 @@ import {
 import { DataTableColgroup } from './data-table-colgroup'
 import { DataTableHeader } from './data-table-header'
 import { DataTableRow } from './data-table-row'
-import { TableEmpty } from './table-empty'
+import { TableEmpty, TableEmptyRow } from './table-empty'
 import { getTableSizeStyle } from './table-sizing'
 import { TableSkeleton } from './table-skeleton'
 import type {
@@ -137,6 +137,7 @@ function SplitHeaderTableView<TData>({
       )}
     >
       <div
+        data-slot='table-scroll'
         className={cn(
           'min-h-0 flex-1 overflow-auto',
           '**:data-[slot=table-header]:[--table-header-bg:var(--table-header)]',
@@ -291,11 +292,9 @@ function renderEmptyState<TData>(
 ) {
   if (props.emptyContent) {
     return (
-      <TableRow>
-        <TableCell colSpan={colSpan} className={props.emptyCellClassName}>
-          {props.emptyContent}
-        </TableCell>
-      </TableRow>
+      <TableEmptyRow colSpan={colSpan} className={props.emptyCellClassName}>
+        {props.emptyContent}
+      </TableEmptyRow>
     )
   }
 

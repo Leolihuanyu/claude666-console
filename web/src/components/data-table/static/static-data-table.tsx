@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
+import { TableEmptyRow } from '../core/table-empty'
 import { TruncatedCell } from '../core/truncated-cell'
 import { staticDataTableClassNames } from './static-data-table-classnames'
 
@@ -229,13 +230,11 @@ function StaticDataTableEmptyRow({
   className,
 }: StaticDataTableEmptyRowProps) {
   return (
-    <TableRow>
-      <TableCell
-        colSpan={colSpan}
-        className={cn('h-24 text-center', className)}
-      >
-        {children}
-      </TableCell>
-    </TableRow>
+    <TableEmptyRow
+      colSpan={colSpan}
+      className={cn('h-24 text-center', className)}
+    >
+      {children}
+    </TableEmptyRow>
   )
 }

@@ -470,12 +470,10 @@ export function ConsoleBillingPage() {
             <h2 className='text-muted-foreground text-[13px] font-medium'>
               {t('Top-up records')}
             </h2>
-            <Panel
-              className='px-2 py-1.5 sm:px-2'
-              bodyClassName='overflow-x-auto'
-            >
+            <Panel className='px-2 py-1.5 sm:px-2'>
               <StaticDataTable
-                className='min-w-[620px] border-0'
+                className='border-0'
+                tableClassName='min-w-[620px]'
                 columns={columns}
                 data={records?.items ?? []}
                 getRowKey={(r) => r.id}
