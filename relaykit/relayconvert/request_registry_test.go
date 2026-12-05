@@ -3,6 +3,8 @@ package relayconvert
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/QuantumNous/new-api/relaykit/dto"
@@ -1158,4 +1160,100 @@ func TestGeminiToOpenAIChatPreservesTextAlongsideToolCalls(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Gemini implicit caching only hits when the previous request is a byte prefix
+// of the next one. Claude Code resends the history unchanged, moves the
+// cache_control marker every turn, and sends role "system" messages inside
+// messages: first as a block array, later normalized to a string, plus new
+// ones at the tail.
+func TestConvertRequestClaudeToGeminiKeepsHistoryPrefixStable(t *testing.T) {
+	const (
+		system   = `[{"type":"text","text":"You are Claude Code.","cache_control":{"type":"ephemeral"}}]`
+		tools    = `[{"name":"Read","description":"read a file","input_schema":{"type":"object","properties":{"path":{"type":"string"},"limit":{"type":"integer"}},"required":["path"]}}]`
+		envArray = `{"role":"system","content":[{"type":"text","text":"# Environment\ncwd: /repo"}]}`
+		envText  = `{"role":"system","content":"# Environment\ncwd: /repo"}`
+		user     = `{"role":"user","content":[{"type":"text","text":"read main.go"%s}]}`
+		toolUse  = `{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"sig-1"},{"type":"tool_use","id":"toolu_1","name":"Read","input":{"path":"main.go","limit":10}}]}`
+		result   = `{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"package main"%s}]}`
+		nudge    = `{"role":"system","content":[{"type":"text","text":"Say what you are doing, then continue."}]}`
+		marker   = `,"cache_control":{"type":"ephemeral"}`
+	)
+	request := func(messages ...string) string {
+		body := `{"model":"gemini-4-neon-xhigh","max_tokens":128000,"stream":true,"system":` + system + `,"tools":` + tools +
+			`,"thinking":{"type":"adaptive","display":"omitted"},"output_config":{"effort":"medium"},"messages":[`
+		for i, message := range messages {
+			if i > 0 {
+				body += ","
+			}
+			body += message
+		}
+		return body + "]}"
+	}
+	convert := func(body string) (*dto.GeminiChatRequest, []byte) {
+		var claudeRequest dto.ClaudeRequest
+		require.NoError(t, kitutil.Unmarshal([]byte(body), &claudeRequest))
+		info := &convmeta.Values{
+			ChannelMetaAttached: true,
+			ChannelType:         24,
+			OriginModelName:     claudeRequest.Model,
+			UpstreamModelName:   claudeRequest.Model,
+		}
+		converted, err := ConvertRequest(context.Background(), info, types.RelayFormatGemini, &claudeRequest)
+		require.NoError(t, err)
+		geminiRequest, ok := converted.Value.(*dto.GeminiChatRequest)
+		require.True(t, ok)
+		wire, err := kitutil.Marshal(geminiRequest)
+		require.NoError(t, err)
+		return geminiRequest, wire
+	}
+
+	turns := []string{
+		request(fmt.Sprintf(user, marker), envArray),
+		request(fmt.Sprintf(user, ""), envText, toolUse, fmt.Sprintf(result, marker)),
+		request(fmt.Sprintf(user, ""), envText, toolUse, fmt.Sprintf(result, marker), nudge),
+	}
+
+	t.Run("same request converts to identical bytes", func(t *testing.T) {
+		for _, turn := range turns {
+			_, first := convert(turn)
+			_, second := convert(turn)
+			assert.Equal(t, string(first), string(second))
+		}
+	})
+
+	t.Run("moving cache_control does not change the output", func(t *testing.T) {
+		_, marked := convert(turns[1])
+		_, unmarked := convert(strings.ReplaceAll(turns[1], marker, ""))
+		assert.Equal(t, string(marked), string(unmarked))
+	})
+
+	t.Run("each turn's contents prefix the next turn's", func(t *testing.T) {
+		previous, _ := convert(turns[0])
+		for _, turn := range turns[1:] {
+			next, _ := convert(turn)
+			require.NotNil(t, next.SystemInstructions)
+			assert.Equal(t, previous.SystemInstructions, next.SystemInstructions)
+			assert.Equal(t, previous.GetTools(), next.GetTools())
+			require.GreaterOrEqual(t, len(next.Contents), len(previous.Contents))
+			previousWire, err := kitutil.Marshal(previous.Contents)
+			require.NoError(t, err)
+			prefixWire, err := kitutil.Marshal(next.Contents[:len(previous.Contents)])
+			require.NoError(t, err)
+			assert.Equal(t, string(previousWire), string(prefixWire))
+			previous = next
+		}
+	})
+
+	t.Run("system messages inside messages keep their text and position", func(t *testing.T) {
+		geminiRequest, _ := convert(turns[2])
+		require.NotNil(t, geminiRequest.SystemInstructions)
+		assert.Equal(t, "You are Claude Code.", geminiRequest.SystemInstructions.Parts[0].Text)
+		require.Len(t, geminiRequest.Contents, 5)
+		assert.Equal(t, "user", geminiRequest.Contents[1].Role)
+		assert.Equal(t, "# Environment\ncwd: /repo", geminiRequest.Contents[1].Parts[0].Text)
+		last := geminiRequest.Contents[len(geminiRequest.Contents)-1]
+		assert.Equal(t, "user", last.Role)
+		assert.Equal(t, "Say what you are doing, then continue.", last.Parts[0].Text)
+	})
 }

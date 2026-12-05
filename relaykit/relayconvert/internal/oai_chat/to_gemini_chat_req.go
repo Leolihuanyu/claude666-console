@@ -191,10 +191,28 @@ func OpenAIChatRequestToGeminiGenerateContent(c context.Context, textRequest dto
 
 	toolCallIDs := make(map[string]string)
 	var systemContent []string
+	leadingSystem := true
 	for _, message := range textRequest.Messages {
-		if message.Role == "system" || message.Role == "developer" {
-			systemContent = append(systemContent, message.StringContent())
+		isSystem := message.Role == "system" || message.Role == "developer"
+		if isSystem && leadingSystem {
+			// ParseContent, not StringContent: StringContent returns "" for
+			// typed []MediaContent, which is how Claude system blocks arrive.
+			var text strings.Builder
+			for _, part := range message.ParseContent() {
+				if part.Type == dto.ContentTypeText {
+					text.WriteString(part.Text)
+				}
+			}
+			systemContent = append(systemContent, text.String())
 			continue
+		}
+		leadingSystem = false
+		if isSystem {
+			// A system message after the conversation has started stays where it
+			// is, as a user turn. Hoisting it into systemInstruction would change
+			// the start of the request every time a client (e.g. Claude Code)
+			// appends one, and Gemini implicit caching only matches a byte prefix.
+			message.Role = "user"
 		}
 		if message.Role == "tool" || message.Role == "function" {
 			if len(geminiRequest.Contents) == 0 || geminiRequest.Contents[len(geminiRequest.Contents)-1].Role == "model" {
