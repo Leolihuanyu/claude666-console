@@ -22,12 +22,13 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { EmptyState } from '@/components/empty-state'
+import { EnterpriseBadge } from '@/components/enterprise-badge'
 import { ErrorState } from '@/components/error-state'
 import { SectionPageLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToolSetup } from '@/features/dashboard/components/home/tool-setup'
-import { TOOL_GUIDE_URL, apiBaseUrl } from '@/lib/claude666'
+import { TOOL_GUIDE_URL, apiBaseUrl, isEnterpriseGroup } from '@/lib/claude666'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { consoleQueryKeys, getConsoleOverview, getServiceStatus } from './api'
@@ -260,6 +261,19 @@ export function ConsoleOverviewPage() {
           <ErrorState onRetry={() => void overviewQuery.refetch()} />
         ) : (
           <div className='flex flex-col gap-4'>
+            {isEnterpriseGroup(user?.group) && (
+              <div
+                data-slot='enterprise-notice'
+                className='border-gold/35 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border px-4 py-2.5 text-sm'
+              >
+                <EnterpriseBadge />
+                <span className='text-muted-foreground'>
+                  {t(
+                    'Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.'
+                  )}
+                </span>
+              </div>
+            )}
             <div className='grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4'>
               <Kpi
                 loading={loading}

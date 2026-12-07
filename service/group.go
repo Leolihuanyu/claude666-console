@@ -11,6 +11,22 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// EnterpriseGroupPrefix marks a user group reserved for one enterprise
+// customer. The web console has the same rule in isEnterpriseGroup
+// (web/src/lib/claude666.ts).
+const EnterpriseGroupPrefix = "ent_"
+
+// EnterpriseGroupDescription is English source text; the web console shows
+// it as "企业专供".
+const EnterpriseGroupDescription = "Enterprise exclusive"
+
+// IsEnterpriseGroup reports whether group is an enterprise customer's own
+// group, which no other user can see.
+func IsEnterpriseGroup(group string) bool {
+	code, ok := strings.CutPrefix(group, EnterpriseGroupPrefix)
+	return ok && code != ""
+}
+
 func GetUserUsableGroups(userGroup string) map[string]string {
 	groupsCopy := setting.GetUserUsableGroupsCopy()
 	if userGroup != "" {
@@ -36,6 +52,12 @@ func GetUserUsableGroups(userGroup string) map[string]string {
 		// 描述是英文源文本，由 web 控制台翻译；管理员配置的描述原样显示。
 		if _, ok := groupsCopy[userGroup]; !ok {
 			groupsCopy[userGroup] = "User group"
+			// Claude服务站: an enterprise customer's own group (user group =
+			// token group = ent_<code>, see CLAUDE666.md) reads "企业专供"
+			// without per-customer GroupSpecialUsableGroup entries.
+			if IsEnterpriseGroup(userGroup) {
+				groupsCopy[userGroup] = EnterpriseGroupDescription
+			}
 		}
 	}
 	return groupsCopy

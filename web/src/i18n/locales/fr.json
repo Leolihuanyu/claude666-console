@@ -8042,6 +8042,8 @@
     "Public display name": "Nom affiché publiquement",
     "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Affiché aux invités avec l'offre de première recharge sur la page de recharge. Laissez vide pour afficher le code d'invitation. N'utilisez ni nom d'utilisateur ni e-mail.",
     "Failed to load top-up information": "Impossible de charger les informations de recharge",
-    "Failed to load the order": "Impossible de charger la commande"
+    "Failed to load the order": "Impossible de charger la commande",
+    "Enterprise exclusive": "Réservé entreprise",
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Vos clés API utilisent le groupe dédié à votre entreprise. Les recharges et modifications passent par votre interlocuteur dédié."
   }
 }

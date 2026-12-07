@@ -8042,6 +8042,8 @@
     "Public display name": "展示名称",
     "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "在充值页的首充福利提示中展示给被邀请用户。留空则显示邀请码。请勿填写用户名或邮箱。",
     "Failed to load top-up information": "获取充值信息失败",
-    "Failed to load the order": "获取订单失败"
+    "Failed to load the order": "获取订单失败",
+    "Enterprise exclusive": "企业专供",
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "您的 API Key 使用企业专属分组。充值和调整请联系您的专属对接人。"
   }
 }
