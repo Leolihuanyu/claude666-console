@@ -11,20 +11,26 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// EnterpriseGroupPrefix marks a user group reserved for one enterprise
-// customer. The web console has the same rule in isEnterpriseGroup
-// (web/src/lib/claude666.ts).
-const EnterpriseGroupPrefix = "ent_"
-
 // EnterpriseGroupDescription is English source text; the web console shows
-// it as "企业专供".
+// it as "企业专供". It names an enterprise group that has no display name.
 const EnterpriseGroupDescription = "Enterprise exclusive"
 
-// IsEnterpriseGroup reports whether group is an enterprise customer's own
-// group, which no other user can see.
-func IsEnterpriseGroup(group string) bool {
-	code, ok := strings.CutPrefix(group, EnterpriseGroupPrefix)
-	return ok && code != ""
+// EnterpriseGroupLabel is the name an enterprise customer sees for their
+// group: a GroupSpecialUsableGroup entry for the group itself (how names were
+// set before EnterpriseGroups existed) wins, then the EnterpriseGroups display
+// name, then the default.
+func EnterpriseGroupLabel(group string) string {
+	if special, ok := ratio_setting.GetGroupRatioSetting().GroupSpecialUsableGroup.Get(group); ok {
+		for _, key := range []string{"+:" + group, group} {
+			if desc, ok := special[key]; ok {
+				return desc
+			}
+		}
+	}
+	if name := setting.EnterpriseGroupDisplayName(group); name != "" {
+		return name
+	}
+	return EnterpriseGroupDescription
 }
 
 func GetUserUsableGroups(userGroup string) map[string]string {
@@ -53,11 +59,17 @@ func GetUserUsableGroups(userGroup string) map[string]string {
 		if _, ok := groupsCopy[userGroup]; !ok {
 			groupsCopy[userGroup] = "User group"
 			// Claude服务站: an enterprise customer's own group (user group =
-			// token group = ent_<code>, see CLAUDE666.md) reads "企业专供"
-			// without per-customer GroupSpecialUsableGroup entries.
-			if IsEnterpriseGroup(userGroup) {
-				groupsCopy[userGroup] = EnterpriseGroupDescription
+			// token group, see CLAUDE666.md) reads its EnterpriseGroups name.
+			if setting.IsEnterpriseGroup(userGroup) {
+				groupsCopy[userGroup] = EnterpriseGroupLabel(userGroup)
 			}
+		}
+	}
+	// An enterprise group belongs to its own users only, whatever
+	// UserUsableGroups or GroupSpecialUsableGroup say.
+	for group := range groupsCopy {
+		if group != userGroup && setting.IsEnterpriseGroup(group) {
+			delete(groupsCopy, group)
 		}
 	}
 	return groupsCopy

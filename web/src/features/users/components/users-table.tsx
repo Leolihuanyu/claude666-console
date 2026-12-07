@@ -29,6 +29,7 @@ import {
   useDataTable,
 } from '@/components/data-table'
 import { useMediaQuery } from '@/hooks'
+import { useEnterpriseGroups } from '@/hooks/use-enterprise-groups'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import {
   createServerError,
@@ -64,7 +65,7 @@ function isDisabledUserRow(user: User) {
 
 export function UsersTable() {
   const { t } = useTranslation()
-  const columns = useUsersColumns()
+  const columns = useUsersColumns(useEnterpriseGroups())
   const { refreshTrigger } = useUsers()
   const isMobile = useMediaQuery('(max-width: 640px)')
   const [sorting, setSorting] = useState<SortingState>([])

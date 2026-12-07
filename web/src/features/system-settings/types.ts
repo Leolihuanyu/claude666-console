@@ -262,6 +262,8 @@ export type ModelSettings = {
   TopupGroupRatio: string
   GroupRatio: string
   UserUsableGroups: string
+  /** Claude服务站: enterprise group → name its customer sees (JSON) */
+  EnterpriseGroups: string
   GroupGroupRatio: string
   AutoGroups: string
   MaxTokenAutoGroups: number
@@ -302,6 +304,8 @@ export type BillingSettings = {
   TopupGroupRatio: string
   GroupRatio: string
   UserUsableGroups: string
+  /** Claude服务站: enterprise group → name its customer sees (JSON) */
+  EnterpriseGroups: string
   GroupGroupRatio: string
   AutoGroups: string
   MaxTokenAutoGroups: number

@@ -36,7 +36,6 @@ import useDialogState from '@/hooks/use-dialog'
 import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { useUserDisplay } from '@/hooks/use-user-display'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
-import { isEnterpriseGroup } from '@/lib/claude666'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -91,11 +90,11 @@ export function ProfileDropdown() {
                 <span className='text-muted-foreground text-xs'>
                   {roleLabel}
                 </span>
-                {/* Claude服务站: the enterprise mark replaces the internal ent_<code>. */}
-                {isEnterpriseGroup(user?.group) && (
+                {/* Claude服务站: the enterprise mark replaces the internal group name. */}
+                {user?.enterprise_group && (
                   <EnterpriseBadge className='h-4.5 px-1.5 text-[11px]' />
                 )}
-                {user?.group && !isEnterpriseGroup(user.group) && (
+                {user?.group && !user.enterprise_group && (
                   <>
                     <span className='text-muted-foreground text-xs'>·</span>
                     <span className='text-muted-foreground truncate text-xs'>

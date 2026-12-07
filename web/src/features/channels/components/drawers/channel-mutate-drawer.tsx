@@ -62,6 +62,7 @@ import {
   sideDrawerSwitchItemClassName,
 } from '@/components/drawer-layout'
 import { EmptyState } from '@/components/empty-state'
+import { EnterpriseGroupIcon } from '@/components/enterprise-badge'
 import { ErrorState } from '@/components/error-state'
 import { JsonCodeEditor } from '@/components/json-code-editor'
 import { JsonEditor } from '@/components/json-editor'
@@ -107,6 +108,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { SecureVerificationDialog } from '@/features/auth/secure-verification'
 import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
+import { useEnterpriseGroups } from '@/hooks/use-enterprise-groups'
 import { useHiddenClickUnlock } from '@/hooks/use-hidden-click-unlock'
 import {
   ADMIN_PERMISSION_ACTIONS,
@@ -117,12 +119,14 @@ import {
   parseChannelConnectionInfo,
   type ChannelConnectionInfo,
 } from '@/lib/channel-connection-info'
+import { enterpriseGroupOptionLabel } from '@/lib/claude666'
 import { handleServerError } from '@/lib/handle-server-error'
 import { ROLE } from '@/lib/roles'
 import {
   requireServerSuccess,
   createServerError,
   getServerErrorMessage,
+  translateServerText,
 } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -742,15 +746,27 @@ export function ChannelMutateDrawer({
     [prefillGroupsData]
   )
 
+  const enterpriseGroups = useEnterpriseGroups(open && !showProviderPicker)
+
   // Transform groups to multi-select options
   const groupOptions = useMemo(() => {
     if (!groupsData?.data) return []
     const allGroups = new Set([...groupsData.data, ...(currentGroups || [])])
-    return [...allGroups].map((group) => ({
-      value: group,
-      label: group,
-    }))
-  }, [groupsData, currentGroups])
+    return [...allGroups].map((group) => {
+      if (!Object.hasOwn(enterpriseGroups, group)) {
+        return { value: group, label: group }
+      }
+      return {
+        value: group,
+        label: enterpriseGroupOptionLabel(
+          group,
+          translateServerText(t, enterpriseGroups[group])
+        ),
+        hint: t('Enterprise exclusive'),
+        icon: <EnterpriseGroupIcon />,
+      }
+    })
+  }, [groupsData, currentGroups, enterpriseGroups, t])
 
   // Parse current models as array
   const currentModelsArray = useMemo(

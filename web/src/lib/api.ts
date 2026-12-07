@@ -60,9 +60,27 @@ export async function getUserModels(): Promise<{
 export async function getUserGroups(): Promise<{
   success: boolean
   message?: string
-  data?: Record<string, { desc: string; ratio: number | string }>
+  /** `enterprise` marks the user's own enterprise group (server rule). */
+  data?: Record<
+    string,
+    { desc: string; ratio: number | string; enterprise?: boolean }
+  >
 }> {
   const res = await api.get('/api/user/self/groups')
+  return res.data
+}
+
+/**
+ * Admin only: every enterprise group with the name its customer sees
+ * (`service.EnterpriseGroupLabel`), so admin pages mark them by the server's
+ * rule instead of their own.
+ */
+export async function getEnterpriseGroups(): Promise<{
+  success: boolean
+  message?: string
+  data?: Record<string, string>
+}> {
+  const res = await api.get('/api/group/enterprise')
   return res.data
 }
 

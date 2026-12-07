@@ -33,7 +33,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { isEnterpriseGroup } from '@/lib/claude666'
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -48,7 +47,15 @@ import type { User } from '../types'
 import { DataTableRowActions } from './data-table-row-actions'
 import { UserQuotaCell } from './user-quota-cell'
 
-export function useUsersColumns(): ColumnDef<User>[] {
+const NO_ENTERPRISE_GROUPS: Record<string, string> = {}
+
+/**
+ * `enterpriseGroups` is `/api/group/enterprise` (see `useEnterpriseGroups`);
+ * its groups get the enterprise mark.
+ */
+export function useUsersColumns(
+  enterpriseGroups: Record<string, string> = NO_ENTERPRISE_GROUPS
+): ColumnDef<User>[] {
   const { t } = useTranslation()
   const currencyConfig = useSystemConfigStore((state) => state.config.currency)
   const { meta: currency } = getCurrencyDisplay()
@@ -204,7 +211,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           return (
             <BadgeCell>
               <GroupBadge group={group} className='font-normal' />
-              {isEnterpriseGroup(group) && <EnterpriseBadge />}
+              {Object.hasOwn(enterpriseGroups, group) && <EnterpriseBadge />}
             </BadgeCell>
           )
         },
@@ -301,6 +308,6 @@ export function useUsersColumns(): ColumnDef<User>[] {
     ],
     // formatQuota reads the currency configuration from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, quotaUnit, currencyConfig]
+    [t, quotaUnit, currencyConfig, enterpriseGroups]
   )
 }

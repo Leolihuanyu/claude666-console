@@ -270,19 +270,36 @@ Changes made in this fork (branch `claude666`):
   "密钥" / "令牌" for keys). The interface starts in Simplified Chinese and only a
   language picked in the switcher (localStorage `i18nextLng`) overrides it.
   Table empty states stay centred in the visible width of a scrolled table.
-- Enterprise groups (企业专供, branch `feature/enterprise-group`): an
-  enterprise customer's user group and key group are both `ent_<code>`
-  (lower-case code, never the customer's name). `service.GetUserUsableGroups`
-  already adds a user's own group to their usable groups, so the group is
-  seen only by that customer as long as it stays out of `UserUsableGroups`;
-  its description defaults to `Enterprise exclusive` (shown as "企业专供";
-  `service.IsEnterpriseGroup`), and a `GroupSpecialUsableGroup` entry still
-  overrides it. The price is `GroupRatio["ent_<code>"]` (the group is listed
-  only once it has a ratio). In the console `isEnterpriseGroup`
-  (`web/src/lib/claude666.ts`, the one frontend rule) drives the gold
-  `EnterpriseBadge` (`components/enterprise-badge.tsx`) in the header and
-  user menu (instead of the raw group), a one-line notice on the overview,
-  the key drawer (enterprise group first, preselected for new keys, badge and
-  ratio) and key list, and a mark next to the group in the admin user list.
-  The older `enterprise` group is not an enterprise group in this sense and
-  is unchanged. Opening an account: `docs/enterprise-onboarding.md`.
+- Enterprise groups (企业专供, branches `feature/enterprise-group`,
+  `feature/enterprise-group-toggle`): a group that only its own users see.
+  The option `EnterpriseGroups` (JSON `{"<group>":"<name the customer sees>"}`,
+  `setting/enterprise_group.go`) lists them; it is edited with the
+  「企业专属」 checkbox and the 「说明信息」 column of the pricing-group table
+  (system settings → group settings), which writes `GroupRatio`,
+  `UserUsableGroups` and `EnterpriseGroups` together and drops a deleted row
+  from all of them. `setting.IsEnterpriseGroup` is the only rule: listed in
+  `EnterpriseGroups`, or (compatibility with the first version) named
+  `ent_<code>`. `service.GetUserUsableGroups` adds a user's own enterprise
+  group with `service.EnterpriseGroupLabel` (a `GroupSpecialUsableGroup`
+  entry for the group itself, then the `EnterpriseGroups` name, then
+  `Enterprise exclusive` = "企业专供") and removes every other enterprise group,
+  whatever `UserUsableGroups` or `GroupSpecialUsableGroup` say. Saving a
+  `UserUsableGroups` or `EnterpriseGroups` value that would put a group in
+  both is rejected (`setting.ValidateGroupVisibilityOption`, via
+  `model.validateOptionValue`); `EnterpriseGroups` names are limited to
+  letters, digits, `_` and `-` and may not be `default` or `auto`. The table
+  keeps the two checkboxes exclusive and the settings card orders the option
+  writes so a move between them never trips that check
+  (`group-visibility-writes.ts`). Unchecking an `ent_` group does not make it
+  ordinary (the prefix still counts), so rename such a group instead. The
+  console never decides itself: `/api/user/self` and login return
+  `enterprise_group`, `/api/user/self/groups` marks the user's enterprise
+  group with `enterprise: true`, and the admin-only `/api/group/enterprise`
+  maps every enterprise group to its customer-facing name (users list mark,
+  user drawer group picker, channel group picker as "group · name" with the
+  gold icon). The gold `EnterpriseBadge` (`components/enterprise-badge.tsx`)
+  marks the header and user menu (instead of the raw group), the overview
+  notice, the key drawer (enterprise group first, preselected for new keys,
+  badge and ratio), the key list and the pricing-group table. The older
+  `enterprise` group is not an enterprise group in this sense and is
+  unchanged. Opening an account: `docs/enterprise-onboarding.md`.

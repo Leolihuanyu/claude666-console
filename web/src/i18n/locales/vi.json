@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "Không tải được thông tin nạp tiền",
     "Failed to load the order": "Không tải được đơn hàng",
     "Enterprise exclusive": "Dành riêng doanh nghiệp",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Khóa API của bạn dùng nhóm riêng của doanh nghiệp. Nạp tiền và thay đổi xin liên hệ người phụ trách riêng."
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Khóa API của bạn dùng nhóm riêng của doanh nghiệp. Nạp tiền và thay đổi xin liên hệ người phụ trách riêng.",
+    "Enterprise only": "Riêng doanh nghiệp",
+    "Name the customer sees, e.g. Adradar exclusive": "Tên khách hàng nhìn thấy, ví dụ Adradar độc quyền",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "Nhóm riêng doanh nghiệp bị ẩn với người dùng khác nên đã bỏ chọn \"Người dùng có thể chọn\".",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "Nhóm người dùng có thể chọn hiển thị với mọi người nên đã bỏ chọn \"Riêng doanh nghiệp\".",
+    "Enterprise groups": "Nhóm doanh nghiệp",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "Bản đồ JSON nhóm doanh nghiệp → tên khách hàng nhìn thấy. Chỉ người dùng trong nhóm mới thấy và dùng được.",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "Nhóm {{group}} không thể vừa cho người dùng chọn vừa riêng doanh nghiệp",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Tên nhóm doanh nghiệp {{group}} chỉ được chứa chữ cái, chữ số, gạch dưới và gạch nối",
+    "Group {{group}} cannot be an enterprise group": "Nhóm {{group}} không thể là nhóm doanh nghiệp"
   }
 }

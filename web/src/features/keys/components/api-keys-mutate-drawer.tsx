@@ -65,7 +65,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { RelatedPolicyLink } from '@/features/system-settings/request-policies/related-policy-link'
 import { useStatus } from '@/hooks/use-status'
 import { getUserModels, getUserGroups } from '@/lib/api'
-import { enterpriseGroupsFirst, isEnterpriseGroup } from '@/lib/claude666'
+import { enterpriseGroupsFirst } from '@/lib/claude666'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { handleServerError } from '@/lib/handle-server-error'
 import {
@@ -167,14 +167,15 @@ export function ApiKeysMutateDrawer({
     () =>
       // Claude服务站: customers pick by the display name (UserUsableGroups,
       // e.g. "Claude满血"); the internal key ("default") is not shown.
-      // An enterprise customer's own group (ent_<code>) comes first.
+      // An enterprise customer's own group comes first.
       enterpriseGroupsFirst(
         Object.entries(groupsData?.data || {}).map(([key, info]) => ({
           value: key,
           label: info.desc ? translateServerText(t, info.desc) : key,
           ratio: info.ratio,
+          enterprise: info.enterprise === true,
         })),
-        (option) => option.value
+        (option) => option.enterprise === true
       ),
     [groupsData, t]
   )
@@ -250,7 +251,7 @@ export function ApiKeysMutateDrawer({
       )
       // Claude服务站: a new key of an enterprise customer starts on their own
       // group instead of following the user group implicitly.
-      const enterpriseGroup = groups.find((g) => isEnterpriseGroup(g.value))
+      const enterpriseGroup = groups.find((g) => g.enterprise)
       if (enterpriseGroup && defaults.group === DEFAULT_GROUP) {
         defaults.group = enterpriseGroup.value
       }

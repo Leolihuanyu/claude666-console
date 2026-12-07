@@ -28,7 +28,6 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useMediaQuery } from '@/hooks'
-import { isEnterpriseGroup } from '@/lib/claude666'
 import { cn } from '@/lib/utils'
 
 import { GroupRatioBadge, type GroupRatio } from './auto-group-visuals'
@@ -39,6 +38,8 @@ type ApiKeyGroupCellProps = {
   /** The group's display name from UserUsableGroups, e.g. "Claude满血" */
   displayName?: string
   ratio?: GroupRatio
+  /** The user's own enterprise group, as `/api/user/self/groups` says */
+  enterprise?: boolean
   shouldReduceMotion: boolean
 }
 
@@ -47,7 +48,7 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
   const isMobile = useMediaQuery('(max-width: 640px)')
 
   const group = props.group?.trim() || ''
-  if (isEnterpriseGroup(group)) {
+  if (props.enterprise) {
     return (
       <span
         className={cn(
