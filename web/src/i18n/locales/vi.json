@@ -8042,6 +8042,8 @@
     "Public display name": "Tên hiển thị công khai",
     "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Hiển thị cho người được mời cùng ưu đãi nạp lần đầu trên trang nạp tiền. Để trống để hiển thị mã mời. Không dùng tên người dùng hoặc email.",
     "Failed to load top-up information": "Không tải được thông tin nạp tiền",
-    "Failed to load the order": "Không tải được đơn hàng"
+    "Failed to load the order": "Không tải được đơn hàng",
+    "Enterprise exclusive": "Dành riêng doanh nghiệp",
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Khóa API của bạn dùng nhóm riêng của doanh nghiệp. Nạp tiền và thay đổi xin liên hệ người phụ trách riêng."
   }
 }

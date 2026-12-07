@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ConfigDrawer } from '@/components/config-drawer'
+import { EnterpriseBadge } from '@/components/enterprise-badge'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
@@ -25,7 +26,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
-import { SIMPLE_CONSOLE } from '@/lib/claude666'
+import { SIMPLE_CONSOLE, isEnterpriseGroup } from '@/lib/claude666'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -117,6 +118,9 @@ export function AppHeader({
   // Claude服务站: customers navigate by the sidebar only; the site links and
   // the command search stay for administrators.
   const isAdmin = useAuthStore((s) => (s.auth.user?.role ?? 0) >= ROLE.ADMIN)
+  const isEnterprise = useAuthStore((s) =>
+    isEnterpriseGroup(s.auth.user?.group)
+  )
 
   return (
     <Header>
@@ -150,6 +154,9 @@ export function AppHeader({
               announcements={notifications.announcements}
               loading={notifications.loading}
             />
+          )}
+          {isEnterprise && (
+            <EnterpriseBadge className='me-1 hidden sm:inline-flex' />
           )}
           <ThemeSwitch />
           <LanguageSwitcher />

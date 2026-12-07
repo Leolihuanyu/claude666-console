@@ -65,6 +65,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { RelatedPolicyLink } from '@/features/system-settings/request-policies/related-policy-link'
 import { useStatus } from '@/hooks/use-status'
 import { getUserModels, getUserGroups } from '@/lib/api'
+import { enterpriseGroupsFirst, isEnterpriseGroup } from '@/lib/claude666'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { handleServerError } from '@/lib/handle-server-error'
 import {
@@ -79,7 +80,7 @@ import {
   getApiKey,
   getTokenAutoGroups,
 } from '../api'
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants'
+import { DEFAULT_GROUP, ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants'
 import {
   getApiKeyFormSchema,
   type ApiKeyFormValues,
@@ -166,11 +167,15 @@ export function ApiKeysMutateDrawer({
     () =>
       // Claude服务站: customers pick by the display name (UserUsableGroups,
       // e.g. "Claude满血"); the internal key ("default") is not shown.
-      Object.entries(groupsData?.data || {}).map(([key, info]) => ({
-        value: key,
-        label: info.desc ? translateServerText(t, info.desc) : key,
-        ratio: info.ratio,
-      })),
+      // An enterprise customer's own group (ent_<code>) comes first.
+      enterpriseGroupsFirst(
+        Object.entries(groupsData?.data || {}).map(([key, info]) => ({
+          value: key,
+          label: info.desc ? translateServerText(t, info.desc) : key,
+          ratio: info.ratio,
+        })),
+        (option) => option.value
+      ),
     [groupsData, t]
   )
   const backendHasAuto = groups.some((g) => g.value === 'auto')
@@ -240,9 +245,16 @@ export function ApiKeysMutateDrawer({
         setInitializedTarget(target)
       }
     } else {
-      form.reset(
-        getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto)
+      const defaults = getApiKeyFormDefaultValues(
+        defaultUseAutoGroup && backendHasAuto
       )
+      // Claude服务站: a new key of an enterprise customer starts on their own
+      // group instead of following the user group implicitly.
+      const enterpriseGroup = groups.find((g) => isEnterpriseGroup(g.value))
+      if (enterpriseGroup && defaults.group === DEFAULT_GROUP) {
+        defaults.group = enterpriseGroup.value
+      }
+      form.reset(defaults)
       setInitializedTarget(target)
     }
   }, [
@@ -263,6 +275,7 @@ export function ApiKeysMutateDrawer({
     availableAutoGroupNames,
     maxAutoGroups,
     initializedTarget,
+    groups,
   ])
 
   const formTarget =

@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ActivityTimeCell } from '@/components/activity-time-cell'
 import { BadgeCell } from '@/components/data-table'
+import { EnterpriseBadge } from '@/components/enterprise-badge'
 import { GroupBadge } from '@/components/group-badge'
 import { LongText } from '@/components/long-text'
 import { StatusBadge } from '@/components/status-badge'
@@ -32,6 +33,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { isEnterpriseGroup } from '@/lib/claude666'
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -202,6 +204,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
           return (
             <BadgeCell>
               <GroupBadge group={group} className='font-normal' />
+              {isEnterpriseGroup(group) && <EnterpriseBadge />}
             </BadgeCell>
           )
         },

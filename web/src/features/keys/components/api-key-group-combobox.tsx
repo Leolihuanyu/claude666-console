@@ -20,6 +20,7 @@ import { Check, ChevronsUpDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EnterpriseBadge } from '@/components/enterprise-badge'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -35,6 +36,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { useMediaQuery } from '@/hooks'
+import { isEnterpriseGroup } from '@/lib/claude666'
 import { cn } from '@/lib/utils'
 
 import {
@@ -56,6 +58,23 @@ type ApiKeyGroupComboboxProps = {
   onValueChange: (value: string) => void
   placeholder?: string
   disabled?: boolean
+}
+
+/**
+ * An enterprise group shows the gold mark; a name an admin gave it in
+ * GroupSpecialUsableGroup follows, the default "企业专供" is not repeated.
+ */
+function EnterpriseGroupLabel(props: { label: string }) {
+  const { t } = useTranslation()
+  const custom = props.label !== t('Enterprise exclusive')
+  return (
+    <span className='flex min-w-0 items-center gap-2'>
+      <EnterpriseBadge />
+      {custom && (
+        <span className='block truncate font-medium'>{props.label}</span>
+      )}
+    </span>
+  )
 }
 
 export function ApiKeyGroupCombobox({
@@ -120,9 +139,13 @@ export function ApiKeyGroupCombobox({
         )}
         <span className='flex min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3'>
           <span className='min-w-0'>
-            <span className='block truncate font-medium'>
-              {selectedOption?.label || placeholder || t('Select a group')}
-            </span>
+            {selectedOption && isEnterpriseGroup(selectedOption.value) ? (
+              <EnterpriseGroupLabel label={selectedOption.label} />
+            ) : (
+              <span className='block truncate font-medium'>
+                {selectedOption?.label || placeholder || t('Select a group')}
+              </span>
+            )}
             {selectedOption?.desc && (
               <span className='text-muted-foreground block truncate text-[11px] sm:text-xs'>
                 {selectedOption.desc}
@@ -188,9 +211,13 @@ export function ApiKeyGroupCombobox({
                       )}
                     />
                     <span className='min-w-0 flex-1'>
-                      <span className='block truncate font-medium'>
-                        {option.label}
-                      </span>
+                      {isEnterpriseGroup(option.value) ? (
+                        <EnterpriseGroupLabel label={option.label} />
+                      ) : (
+                        <span className='block truncate font-medium'>
+                          {option.label}
+                        </span>
+                      )}
                       {option.desc && (
                         <span className='text-muted-foreground block truncate text-xs'>
                           {option.desc}

@@ -19,7 +19,8 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { BadgeCell, TruncatedCell } from '@/components/data-table'
-import { GroupBadge } from '@/components/group-badge'
+import { EnterpriseBadge } from '@/components/enterprise-badge'
+import { GroupBadge, GroupMultiplierBadge } from '@/components/group-badge'
 import { StatusBadge } from '@/components/status-badge'
 import {
   Tooltip,
@@ -27,6 +28,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useMediaQuery } from '@/hooks'
+import { isEnterpriseGroup } from '@/lib/claude666'
 import { cn } from '@/lib/utils'
 
 import { GroupRatioBadge, type GroupRatio } from './auto-group-visuals'
@@ -45,6 +47,21 @@ export function ApiKeyGroupCell(props: ApiKeyGroupCellProps) {
   const isMobile = useMediaQuery('(max-width: 640px)')
 
   const group = props.group?.trim() || ''
+  if (isEnterpriseGroup(group)) {
+    return (
+      <span
+        className={cn(
+          'inline-flex items-center gap-3',
+          isMobile && 'w-full justify-between'
+        )}
+      >
+        <EnterpriseBadge />
+        {typeof props.ratio === 'number' && (
+          <GroupMultiplierBadge ratio={props.ratio} />
+        )}
+      </span>
+    )
+  }
   if (group !== 'auto') {
     const ratio =
       group && typeof props.ratio === 'number' ? props.ratio : undefined

@@ -8042,6 +8042,8 @@
     "Public display name": "Public display name",
     "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.",
     "Failed to load top-up information": "Failed to load top-up information",
-    "Failed to load the order": "Failed to load the order"
+    "Failed to load the order": "Failed to load the order",
+    "Enterprise exclusive": "Enterprise exclusive",
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager."
   }
 }

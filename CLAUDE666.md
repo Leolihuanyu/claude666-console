@@ -270,3 +270,19 @@ Changes made in this fork (branch `claude666`):
   "密钥" / "令牌" for keys). The interface starts in Simplified Chinese and only a
   language picked in the switcher (localStorage `i18nextLng`) overrides it.
   Table empty states stay centred in the visible width of a scrolled table.
+- Enterprise groups (企业专供, branch `feature/enterprise-group`): an
+  enterprise customer's user group and key group are both `ent_<code>`
+  (lower-case code, never the customer's name). `service.GetUserUsableGroups`
+  already adds a user's own group to their usable groups, so the group is
+  seen only by that customer as long as it stays out of `UserUsableGroups`;
+  its description defaults to `Enterprise exclusive` (shown as "企业专供";
+  `service.IsEnterpriseGroup`), and a `GroupSpecialUsableGroup` entry still
+  overrides it. The price is `GroupRatio["ent_<code>"]` (the group is listed
+  only once it has a ratio). In the console `isEnterpriseGroup`
+  (`web/src/lib/claude666.ts`, the one frontend rule) drives the gold
+  `EnterpriseBadge` (`components/enterprise-badge.tsx`) in the header and
+  user menu (instead of the raw group), a one-line notice on the overview,
+  the key drawer (enterprise group first, preselected for new keys, badge and
+  ratio) and key list, and a mark next to the group in the admin user list.
+  The older `enterprise` group is not an enterprise group in this sense and
+  is unchanged. Opening an account: `docs/enterprise-onboarding.md`.

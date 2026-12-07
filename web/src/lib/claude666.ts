@@ -83,3 +83,26 @@ export const TOOL_GUIDES: { id: string; label: string; translate?: boolean }[] =
     { id: 'sdk', label: 'Code (SDK)', translate: true },
     { id: 'other', label: 'Other tools', translate: true },
   ]
+
+/**
+ * Enterprise customers get a user group of their own named `ent_<code>`, used
+ * as their key group too, so only they can see it (CLAUDE666.md, enterprise
+ * groups). The server has the same rule in `service.IsEnterpriseGroup`; the
+ * older `enterprise` group is not one of these.
+ */
+export function isEnterpriseGroup(group: string | null | undefined): boolean {
+  return typeof group === 'string' && /^ent_./.test(group)
+}
+
+/** Puts enterprise groups first and keeps the order of everything else. */
+export function enterpriseGroupsFirst<T>(
+  items: T[],
+  groupOf: (item: T) => string
+): T[] {
+  const enterprise = items.filter((item) => isEnterpriseGroup(groupOf(item)))
+  if (enterprise.length === 0) return items
+  return [
+    ...enterprise,
+    ...items.filter((item) => !isEnterpriseGroup(groupOf(item))),
+  ]
+}

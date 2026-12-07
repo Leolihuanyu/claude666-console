@@ -8042,6 +8042,8 @@
     "Public display name": "Публичное имя",
     "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "Показывается приглашённым вместе с бонусом за первое пополнение на странице пополнения. Оставьте пустым, чтобы показать код приглашения. Не указывайте имя пользователя или почту.",
     "Failed to load top-up information": "Не удалось загрузить сведения о пополнении",
-    "Failed to load the order": "Не удалось загрузить заказ"
+    "Failed to load the order": "Не удалось загрузить заказ",
+    "Enterprise exclusive": "Корпоративный",
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Ваши API-ключи используют выделенную группу вашей компании. Пополнения и изменения — через вашего персонального менеджера."
   }
 }

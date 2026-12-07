@@ -70,3 +70,31 @@ func TestGetRequestAutoGroupsDoesNotFallBackAfterPermissionChange(t *testing.T) 
 
 	assert.Empty(t, groups)
 }
+
+func TestEnterpriseGroupIsVisibleOnlyToItsOwnUser(t *testing.T) {
+	configureRequestAutoGroupsTest(t)
+	require.NoError(t, ratio_setting.UpdateGroupRatioByJSONString(`{"default":1,"vip":1,"svip":1,"ent_acme":1.1}`))
+
+	own := GetUserUsableGroups("ent_acme")
+	assert.Equal(t, EnterpriseGroupDescription, own["ent_acme"])
+	assert.True(t, IsUserSelectableGroup("ent_acme", "ent_acme"))
+	assert.Equal(t, 1.1, GetUserGroupRatio("ent_acme", "ent_acme"))
+
+	for _, other := range []string{"default", "vip", "enterprise", "ent_other"} {
+		assert.NotContains(t, GetUserUsableGroups(other), "ent_acme", other)
+		assert.False(t, IsUserSelectableGroup(other, "ent_acme"), other)
+	}
+	assert.Equal(t, "User group", GetUserUsableGroups("enterprise")["enterprise"])
+	assert.Equal(t, "User group", GetUserUsableGroups("ent_")["ent_"])
+}
+
+func TestEnterpriseGroupKeepsAdminDescription(t *testing.T) {
+	configureRequestAutoGroupsTest(t)
+	original := ratio_setting.GetGroupRatioSetting().GroupSpecialUsableGroup.MarshalJSONString()
+	require.NoError(t, ratio_setting.GetGroupRatioSetting().GroupSpecialUsableGroup.UnmarshalJSON([]byte(`{"ent_acme":{"ent_acme":"Acme"}}`)))
+	t.Cleanup(func() {
+		require.NoError(t, ratio_setting.GetGroupRatioSetting().GroupSpecialUsableGroup.UnmarshalJSON([]byte(original)))
+	})
+
+	assert.Equal(t, "Acme", GetUserUsableGroups("ent_acme")["ent_acme"])
+}

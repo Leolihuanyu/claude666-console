@@ -8042,6 +8042,8 @@
     "Public display name": "公開表示名",
     "Shown to invitees with the first top-up offer on the top-up page. Leave empty to show the invite code. Do not use a username or email.": "チャージページの初回チャージ特典で招待ユーザーに表示されます。空欄の場合は招待コードを表示します。ユーザー名やメールアドレスは使わないでください。",
     "Failed to load top-up information": "チャージ情報の取得に失敗しました",
-    "Failed to load the order": "注文の取得に失敗しました"
+    "Failed to load the order": "注文の取得に失敗しました",
+    "Enterprise exclusive": "法人専用",
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "API Key は貴社専用のグループを使用します。チャージや変更は担当者までご連絡ください。"
   }
 }
