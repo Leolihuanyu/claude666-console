@@ -28,7 +28,7 @@ import { SectionPageLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToolSetup } from '@/features/dashboard/components/home/tool-setup'
-import { TOOL_GUIDE_URL, apiBaseUrl, isEnterpriseGroup } from '@/lib/claude666'
+import { TOOL_GUIDE_URL, apiBaseUrl } from '@/lib/claude666'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { consoleQueryKeys, getConsoleOverview, getServiceStatus } from './api'
@@ -261,7 +261,7 @@ export function ConsoleOverviewPage() {
           <ErrorState onRetry={() => void overviewQuery.refetch()} />
         ) : (
           <div className='flex flex-col gap-4'>
-            {isEnterpriseGroup(user?.group) && (
+            {user?.enterprise_group && (
               <div
                 data-slot='enterprise-notice'
                 className='border-gold/35 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border px-4 py-2.5 text-sm'

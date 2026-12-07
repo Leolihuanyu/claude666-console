@@ -8,7 +8,6 @@ import {
   apiBaseUrl,
   claudeCodeSetup,
   enterpriseGroupsFirst,
-  isEnterpriseGroup,
 } from '../claude666'
 
 describe('apiBaseUrl', () => {
@@ -50,39 +49,18 @@ describe('claudeCodeSetup', () => {
   })
 })
 
-describe('isEnterpriseGroup', () => {
-  it('accepts ent_<code> groups only', () => {
-    expect(isEnterpriseGroup('ent_acme')).toBe(true)
-    expect(isEnterpriseGroup('ent_a')).toBe(true)
-  })
-
-  it('rejects ordinary, legacy and empty groups', () => {
-    for (const group of [
-      'default',
-      'gemini',
-      'enterprise',
-      'ent_',
-      'ENT_acme',
-      'xent_acme',
-      'auto',
-      '',
-      null,
-      undefined,
-    ]) {
-      expect(isEnterpriseGroup(group)).toBe(false)
-    }
-  })
-})
-
 describe('enterpriseGroupsFirst', () => {
   it('moves enterprise groups to the front and keeps the rest in order', () => {
     expect(
-      enterpriseGroupsFirst(['default', 'gpt', 'ent_acme', 'gemini'], (g) => g)
-    ).toEqual(['ent_acme', 'default', 'gpt', 'gemini'])
+      enterpriseGroupsFirst(
+        ['default', 'gpt', 'acme', 'gemini'],
+        (g) => g === 'acme'
+      )
+    ).toEqual(['acme', 'default', 'gpt', 'gemini'])
   })
 
   it('returns the same list when there is no enterprise group', () => {
     const groups = ['default', 'gpt']
-    expect(enterpriseGroupsFirst(groups, (g) => g)).toBe(groups)
+    expect(enterpriseGroupsFirst(groups, () => false)).toBe(groups)
   })
 })

@@ -31,6 +31,7 @@ import {
   sideDrawerFormClassName,
   sideDrawerHeaderClassName,
 } from '@/components/drawer-layout'
+import { EnterpriseGroupIcon } from '@/components/enterprise-badge'
 import { PermissionMatrix } from '@/components/permission-matrix'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
@@ -63,6 +64,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { useEnterpriseGroups } from '@/hooks/use-enterprise-groups'
 import {
   ADMIN_PERMISSION_ACTIONS,
   ADMIN_PERMISSION_RESOURCES,
@@ -71,13 +73,17 @@ import {
   normalizeAdminPermissions,
   type AdminPermissionMatrix,
 } from '@/lib/admin-permissions'
+import { enterpriseGroupOptionLabel } from '@/lib/claude666'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { formatQuota, parseQuotaFromDollars } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 import { accountPasswordSchema } from '@/lib/password-policy'
 import { ROLE } from '@/lib/roles'
 import { AuthOperationError } from '@/lib/secure-verification'
-import { requireServerSuccess } from '@/lib/server-error-message'
+import {
+  requireServerSuccess,
+  translateServerText,
+} from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
@@ -128,6 +134,7 @@ export function UsersMutateDrawer({
   })
 
   const groups = groupsData?.data || []
+  const enterpriseGroups = useEnterpriseGroups(open)
 
   // Permission catalog is owned by the backend; fetched once and reused.
   const { data: permissionCatalog = EMPTY_PERMISSION_CATALOG } = useQuery({
@@ -423,10 +430,23 @@ export function UsersMutateDrawer({
                         <FormLabel>{t('Group')}</FormLabel>
                         <FormControl>
                           <Combobox
-                            options={groups.map((group) => ({
-                              value: group,
-                              label: group,
-                            }))}
+                            options={groups.map((group) =>
+                              Object.hasOwn(enterpriseGroups, group)
+                                ? {
+                                    value: group,
+                                    label: enterpriseGroupOptionLabel(
+                                      group,
+                                      translateServerText(
+                                        t,
+                                        enterpriseGroups[group]
+                                      )
+                                    ),
+                                    icon: <EnterpriseGroupIcon />,
+                                    description: t('Enterprise exclusive'),
+                                  }
+                                : { value: group, label: group }
+                            )}
+                            showSelectedIcon
                             onValueChange={field.onChange}
                             value={field.value}
                             className='w-full'

@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "Impossible de charger les informations de recharge",
     "Failed to load the order": "Impossible de charger la commande",
     "Enterprise exclusive": "Réservé entreprise",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Vos clés API utilisent le groupe dédié à votre entreprise. Les recharges et modifications passent par votre interlocuteur dédié."
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Vos clés API utilisent le groupe dédié à votre entreprise. Les recharges et modifications passent par votre interlocuteur dédié.",
+    "Enterprise only": "Réservé entreprise",
+    "Name the customer sees, e.g. Adradar exclusive": "Nom affiché au client, ex. Adradar exclusif",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "Les groupes réservés entreprise sont masqués aux autres utilisateurs ; « Sélectionnable par l'utilisateur » a été décoché.",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "Les groupes sélectionnables sont visibles par tous ; « Réservé entreprise » a été décoché.",
+    "Enterprise groups": "Groupes entreprise",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "Table JSON groupe entreprise → nom affiché au client. Seuls les utilisateurs du groupe peuvent le voir ou l'utiliser.",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "Le groupe {{group}} ne peut pas être à la fois sélectionnable et réservé entreprise",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Le nom de groupe entreprise {{group}} ne peut contenir que des lettres, chiffres, tirets bas et tirets",
+    "Group {{group}} cannot be an enterprise group": "Le groupe {{group}} ne peut pas être un groupe entreprise"
   }
 }

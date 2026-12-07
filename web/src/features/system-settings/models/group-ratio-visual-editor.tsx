@@ -46,6 +46,7 @@ import {
   sideDrawerHeaderClassName,
 } from '@/components/drawer-layout'
 import { EmptyState } from '@/components/empty-state'
+import { EnterpriseBadge } from '@/components/enterprise-badge'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -98,6 +99,7 @@ type GroupRatioVisualEditorProps = {
   groupRatio: string
   topupGroupRatio: string
   userUsableGroups: string
+  enterpriseGroups: string
   groupGroupRatio: string
   autoGroups: string
   maxTokenAutoGroupsField: ReactNode
@@ -111,6 +113,9 @@ type GroupPricingRow = {
   ratio: string
   topupRatio: string
   selectable: boolean
+  /** Enterprise exclusive (EnterpriseGroups); never also selectable */
+  enterprise: boolean
+  /** UserUsableGroups description, or the customer-facing name if enterprise */
   description: string
 }
 
@@ -156,40 +161,58 @@ function parseNestedRatioMap(
   })
 }
 
-function buildGroupPricingRows(
-  groupRatio: string,
-  userUsableGroups: string,
+type GroupPricingSource = {
+  groupRatio: string
+  userUsableGroups: string
+  enterpriseGroups: string
   topupGroupRatio: string
-): GroupPricingRow[] {
-  const ratioMap = parseRatioMap(groupRatio)
-  const usableMap = parseUsableMap(userUsableGroups)
-  const topupMap = parseRatioMap(topupGroupRatio)
+}
+
+function buildGroupPricingRows(source: GroupPricingSource): GroupPricingRow[] {
+  const ratioMap = parseRatioMap(source.groupRatio)
+  const usableMap = parseUsableMap(source.userUsableGroups)
+  const enterpriseMap = parseUsableMap(source.enterpriseGroups)
+  const topupMap = parseRatioMap(source.topupGroupRatio)
   const names = new Set([
     ...Object.keys(ratioMap),
     ...Object.keys(usableMap),
+    ...Object.keys(enterpriseMap),
     ...Object.keys(topupMap),
   ])
 
-  return [...names].map((name) => ({
-    _id: createGroupPricingId(),
-    name,
-    ratio: String(normalizeRatio(ratioMap[name])),
-    topupRatio: Object.hasOwn(topupMap, name) ? String(topupMap[name]) : '',
-    selectable: Object.hasOwn(usableMap, name),
-    description: String(usableMap[name] ?? ''),
-  }))
+  return [...names].map((name) => {
+    const enterprise = Object.hasOwn(enterpriseMap, name)
+    return {
+      _id: createGroupPricingId(),
+      name,
+      ratio: String(normalizeRatio(ratioMap[name])),
+      topupRatio: Object.hasOwn(topupMap, name) ? String(topupMap[name]) : '',
+      selectable: !enterprise && Object.hasOwn(usableMap, name),
+      enterprise,
+      description: String(
+        (enterprise ? enterpriseMap[name] : usableMap[name]) ?? ''
+      ),
+    }
+  })
 }
 
+/**
+ * Rows → the four options the table edits. A deleted row leaves every map,
+ * EnterpriseGroups included.
+ */
 function serializeGroupPricingRows(rows: GroupPricingRow[]) {
   const groupRatio: Record<string, number> = {}
   const userUsableGroups: Record<string, string> = {}
+  const enterpriseGroups: Record<string, string> = {}
   const topupGroupRatio: Record<string, number> = {}
 
   for (const row of rows) {
     const name = row.name.trim()
     if (!name) continue
     groupRatio[name] = normalizeRatio(row.ratio)
-    if (row.selectable) {
+    if (row.enterprise) {
+      enterpriseGroups[name] = row.description.trim()
+    } else if (row.selectable) {
       userUsableGroups[name] = row.description
     }
     const topup = row.topupRatio.trim()
@@ -201,6 +224,7 @@ function serializeGroupPricingRows(rows: GroupPricingRow[]) {
   return {
     GroupRatio: JSON.stringify(groupRatio, null, 2),
     UserUsableGroups: JSON.stringify(userUsableGroups, null, 2),
+    EnterpriseGroups: JSON.stringify(enterpriseGroups, null, 2),
     TopupGroupRatio: JSON.stringify(topupGroupRatio, null, 2),
   }
 }
@@ -210,19 +234,17 @@ function groupPricingSignature(rows: GroupPricingRow[]): string {
   return JSON.stringify({
     groupRatio: parseRatioMap(serialized.GroupRatio),
     userUsableGroups: parseUsableMap(serialized.UserUsableGroups),
+    enterpriseGroups: parseUsableMap(serialized.EnterpriseGroups),
     topupGroupRatio: parseRatioMap(serialized.TopupGroupRatio),
   })
 }
 
-function sourceGroupPricingSignature(
-  groupRatio: string,
-  userUsableGroups: string,
-  topupGroupRatio: string
-): string {
+function sourceGroupPricingSignature(source: GroupPricingSource): string {
   return JSON.stringify({
-    groupRatio: parseRatioMap(groupRatio),
-    userUsableGroups: parseUsableMap(userUsableGroups),
-    topupGroupRatio: parseRatioMap(topupGroupRatio),
+    groupRatio: parseRatioMap(source.groupRatio),
+    userUsableGroups: parseUsableMap(source.userUsableGroups),
+    enterpriseGroups: parseUsableMap(source.enterpriseGroups),
+    topupGroupRatio: parseRatioMap(source.topupGroupRatio),
   })
 }
 
@@ -273,6 +295,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
   groupRatio,
   topupGroupRatio,
   userUsableGroups,
+  enterpriseGroups,
   groupGroupRatio,
   autoGroups,
   maxTokenAutoGroupsField,
@@ -286,17 +309,19 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
   const registry = useMemo<RegistryEntry[]>(() => {
     const ratioMap = parseRatioMap(groupRatio)
     const usableMap = parseUsableMap(userUsableGroups)
+    const enterpriseMap = parseUsableMap(enterpriseGroups)
     const topupMap = parseRatioMap(topupGroupRatio)
     const names = new Set([
       ...Object.keys(ratioMap),
       ...Object.keys(usableMap),
+      ...Object.keys(enterpriseMap),
       ...Object.keys(topupMap),
     ])
     return [...names].map((name) => ({
       name,
       ratio: normalizeRatio(ratioMap[name]),
     }))
-  }, [groupRatio, userUsableGroups, topupGroupRatio])
+  }, [groupRatio, userUsableGroups, enterpriseGroups, topupGroupRatio])
 
   const registryNames = useMemo(
     () => registry.map((entry) => entry.name),
@@ -369,6 +394,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
         <GroupPricingTable
           groupRatio={groupRatio}
           userUsableGroups={userUsableGroups}
+          enterpriseGroups={enterpriseGroups}
           topupGroupRatio={topupGroupRatio}
           onChange={onChange}
           onShowDetail={setDetailGroup}
@@ -471,44 +497,43 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
   )
 })
 
-type GroupPricingTableProps = {
-  groupRatio: string
-  userUsableGroups: string
-  topupGroupRatio: string
+type GroupPricingTableProps = GroupPricingSource & {
   onChange: (field: string, value: string) => void
   onShowDetail: (name: string) => void
 }
 
-function GroupPricingTable({
-  groupRatio,
-  userUsableGroups,
-  topupGroupRatio,
-  onChange,
-  onShowDetail,
-}: GroupPricingTableProps) {
+function GroupPricingTable(props: GroupPricingTableProps) {
   const { t } = useTranslation()
+  const { onChange, onShowDetail } = props
   const [search, setSearch] = useState('')
+  const [exclusiveNotice, setExclusiveNotice] = useState<string | null>(null)
+  const source = useMemo<GroupPricingSource>(
+    () => ({
+      groupRatio: props.groupRatio,
+      userUsableGroups: props.userUsableGroups,
+      enterpriseGroups: props.enterpriseGroups,
+      topupGroupRatio: props.topupGroupRatio,
+    }),
+    [
+      props.groupRatio,
+      props.userUsableGroups,
+      props.enterpriseGroups,
+      props.topupGroupRatio,
+    ]
+  )
   const [rows, setRows] = useState<GroupPricingRow[]>(() =>
-    buildGroupPricingRows(groupRatio, userUsableGroups, topupGroupRatio)
+    buildGroupPricingRows(source)
   )
 
   useEffect(() => {
-    const incomingSignature = sourceGroupPricingSignature(
-      groupRatio,
-      userUsableGroups,
-      topupGroupRatio
-    )
+    const incomingSignature = sourceGroupPricingSignature(source)
     setRows((currentRows) => {
       if (groupPricingSignature(currentRows) === incomingSignature) {
         return currentRows
       }
-      return buildGroupPricingRows(
-        groupRatio,
-        userUsableGroups,
-        topupGroupRatio
-      )
+      return buildGroupPricingRows(source)
     })
-  }, [groupRatio, userUsableGroups, topupGroupRatio])
+  }, [source])
 
   const emitRows = useCallback(
     (nextRows: GroupPricingRow[]) => {
@@ -516,9 +541,44 @@ function GroupPricingTable({
       const serialized = serializeGroupPricingRows(nextRows)
       onChange('GroupRatio', serialized.GroupRatio)
       onChange('UserUsableGroups', serialized.UserUsableGroups)
+      onChange('EnterpriseGroups', serialized.EnterpriseGroups)
       onChange('TopupGroupRatio', serialized.TopupGroupRatio)
     },
     [onChange]
+  )
+
+  // "User selectable" shows a group to everyone and "Enterprise only"
+  // to its own users only, so checking one clears the other.
+  const setVisibility = useCallback(
+    (id: string, field: 'selectable' | 'enterprise', checked: boolean) => {
+      const other = field === 'selectable' ? 'enterprise' : 'selectable'
+      const target = rows.find((row) => row._id === id)
+      if (!target) return
+      const cleared = checked && target[other]
+      let notice: string | null = null
+      if (cleared && field === 'enterprise') {
+        notice = t(
+          'Enterprise only groups are hidden from other users, so "User selectable" was cleared.'
+        )
+      } else if (cleared) {
+        notice = t(
+          'User selectable groups are visible to everyone, so "Enterprise only" was cleared.'
+        )
+      }
+      setExclusiveNotice(notice)
+      emitRows(
+        rows.map((row) =>
+          row._id === id
+            ? {
+                ...row,
+                [field]: checked,
+                [other]: cleared ? false : row[other],
+              }
+            : row
+        )
+      )
+    },
+    [emitRows, rows, t]
   )
 
   const updateRow = useCallback(
@@ -550,6 +610,7 @@ function GroupPricingTable({
         ratio: '1',
         topupRatio: '',
         selectable: true,
+        enterprise: false,
         description: '',
       },
       ...rows,
@@ -626,7 +687,7 @@ function GroupPricingTable({
             )}
           </InputGroup>
           <StaticDataTable
-            tableClassName='min-w-[760px]'
+            tableClassName='min-w-[880px]'
             tableProps={{ 'aria-label': t('Pricing groups') }}
             data={visibleRows}
             getRowKey={(row) => row._id}
@@ -658,14 +719,17 @@ function GroupPricingTable({
                 header: t('Group name'),
                 className: 'min-w-40',
                 cell: (row) => (
-                  <Input
-                    value={row.name}
-                    aria-label={t('Group name')}
-                    onChange={(event) =>
-                      updateRow(row._id, 'name', event.target.value)
-                    }
-                    aria-invalid={duplicateNames.includes(row.name.trim())}
-                  />
+                  <div className='flex items-center gap-2'>
+                    <Input
+                      value={row.name}
+                      aria-label={t('Group name')}
+                      onChange={(event) =>
+                        updateRow(row._id, 'name', event.target.value)
+                      }
+                      aria-invalid={duplicateNames.includes(row.name.trim())}
+                    />
+                    {row.enterprise && <EnterpriseBadge className='shrink-0' />}
+                  </div>
                 ),
               },
               {
@@ -712,9 +776,25 @@ function GroupPricingTable({
                     <Checkbox
                       checked={row.selectable}
                       onCheckedChange={(checked) =>
-                        updateRow(row._id, 'selectable', checked === true)
+                        setVisibility(row._id, 'selectable', checked === true)
                       }
                       aria-label={t('User selectable')}
+                    />
+                  </div>
+                ),
+              },
+              {
+                id: 'enterprise',
+                header: t('Enterprise only'),
+                className: 'w-28 text-center',
+                cell: (row) => (
+                  <div className='flex justify-center'>
+                    <Checkbox
+                      checked={row.enterprise}
+                      onCheckedChange={(checked) =>
+                        setVisibility(row._id, 'enterprise', checked === true)
+                      }
+                      aria-label={t('Enterprise only')}
                     />
                   </div>
                 ),
@@ -724,11 +804,15 @@ function GroupPricingTable({
                 header: t('Description'),
                 className: 'min-w-56',
                 cell: (row) =>
-                  row.selectable ? (
+                  row.selectable || row.enterprise ? (
                     <Input
                       value={row.description}
                       aria-label={t('Group description')}
-                      placeholder={t('Group description')}
+                      placeholder={
+                        row.enterprise
+                          ? t('Name the customer sees, e.g. Adradar exclusive')
+                          : t('Group description')
+                      }
                       onChange={(event) =>
                         updateRow(row._id, 'description', event.target.value)
                       }
@@ -768,6 +852,12 @@ function GroupPricingTable({
               },
             ]}
           />
+
+          {exclusiveNotice && (
+            <p role='status' className='text-muted-foreground text-sm'>
+              {exclusiveNotice}
+            </p>
+          )}
 
           {duplicateNames.length > 0 && (
             <p className='text-destructive text-sm'>

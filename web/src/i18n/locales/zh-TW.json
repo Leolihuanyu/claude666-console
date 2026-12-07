@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "取得儲值資訊失敗",
     "Failed to load the order": "取得訂單失敗",
     "Enterprise exclusive": "企業專供",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "您的 API Key 使用企業專屬分組。儲值和調整請聯絡您的專屬對接人。"
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "您的 API Key 使用企業專屬分組。儲值和調整請聯絡您的專屬對接人。",
+    "Enterprise only": "企業專屬",
+    "Name the customer sees, e.g. Adradar exclusive": "客戶看到的名稱，如 Adradar 專屬",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "企業專屬分組對其他用戶不可見，已取消「用戶可選」。",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "用戶可選分組對所有人可見，已取消「企業專屬」。",
+    "Enterprise groups": "企業專屬分組",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "企業分組 → 客戶看到的名稱的 JSON 對應。只有該分組內的用戶能看到和使用它。",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "分組 {{group}} 不能同時是「用戶可選」和「企業專屬」",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "企業分組名 {{group}} 只能包含字母、數字、底線和連字號",
+    "Group {{group}} cannot be an enterprise group": "分組 {{group}} 不能設為企業專屬"
   }
 }

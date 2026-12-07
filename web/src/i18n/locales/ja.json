@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "チャージ情報の取得に失敗しました",
     "Failed to load the order": "注文の取得に失敗しました",
     "Enterprise exclusive": "法人専用",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "API Key は貴社専用のグループを使用します。チャージや変更は担当者までご連絡ください。"
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "API Key は貴社専用のグループを使用します。チャージや変更は担当者までご連絡ください。",
+    "Enterprise only": "法人専属",
+    "Name the customer sees, e.g. Adradar exclusive": "お客様に表示される名前（例: Adradar 専用）",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "法人専属グループは他のユーザーに表示されないため、「ユーザー選択可」を解除しました。",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "ユーザー選択可のグループは全員に表示されるため、「法人専属」を解除しました。",
+    "Enterprise groups": "法人専属グループ",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "法人グループ → お客様に表示される名前の JSON マップ。グループ内のユーザーだけが表示・利用できます。",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "グループ {{group}} を「ユーザー選択可」と「法人専属」の両方にはできません",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "法人グループ名 {{group}} に使えるのは英字・数字・アンダースコア・ハイフンのみです",
+    "Group {{group}} cannot be an enterprise group": "グループ {{group}} は法人専属にできません"
   }
 }

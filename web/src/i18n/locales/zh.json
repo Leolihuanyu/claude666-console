@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "获取充值信息失败",
     "Failed to load the order": "获取订单失败",
     "Enterprise exclusive": "企业专供",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "您的 API Key 使用企业专属分组。充值和调整请联系您的专属对接人。"
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "您的 API Key 使用企业专属分组。充值和调整请联系您的专属对接人。",
+    "Enterprise only": "企业专属",
+    "Name the customer sees, e.g. Adradar exclusive": "客户看到的名字，如 Adradar 专属",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "企业专属分组对其他用户不可见，已取消「用户可选」。",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "用户可选分组对所有人可见，已取消「企业专属」。",
+    "Enterprise groups": "企业专属分组",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "企业分组 → 客户看到的名字的 JSON 映射。只有该分组内的用户能看到和使用它。",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "分组 {{group}} 不能同时是「用户可选」和「企业专属」",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "企业分组名 {{group}} 只能包含字母、数字、下划线和连字符",
+    "Group {{group}} cannot be an enterprise group": "分组 {{group}} 不能设为企业专属"
   }
 }

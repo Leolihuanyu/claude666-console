@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "Failed to load top-up information",
     "Failed to load the order": "Failed to load the order",
     "Enterprise exclusive": "Enterprise exclusive",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager."
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.",
+    "Enterprise only": "Enterprise only",
+    "Name the customer sees, e.g. Adradar exclusive": "Name the customer sees, e.g. Adradar exclusive",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.",
+    "Enterprise groups": "Enterprise groups",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "Group {{group}} cannot be both user selectable and enterprise exclusive",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens",
+    "Group {{group}} cannot be an enterprise group": "Group {{group}} cannot be an enterprise group"
   }
 }

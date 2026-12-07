@@ -36,7 +36,6 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { useMediaQuery } from '@/hooks'
-import { isEnterpriseGroup } from '@/lib/claude666'
 import { cn } from '@/lib/utils'
 
 import {
@@ -50,6 +49,8 @@ export type ApiKeyGroupOption = {
   label: string
   desc?: string
   ratio?: number | string
+  /** The user's own enterprise group, as `/api/user/self/groups` says */
+  enterprise?: boolean
 }
 
 type ApiKeyGroupComboboxProps = {
@@ -61,8 +62,9 @@ type ApiKeyGroupComboboxProps = {
 }
 
 /**
- * An enterprise group shows the gold mark; a name an admin gave it in
- * GroupSpecialUsableGroup follows, the default "企业专供" is not repeated.
+ * An enterprise group shows the gold mark; the name an admin gave it
+ * (EnterpriseGroups or GroupSpecialUsableGroup) follows, the default
+ * "企业专供" is not repeated.
  */
 function EnterpriseGroupLabel(props: { label: string }) {
   const { t } = useTranslation()
@@ -139,7 +141,7 @@ export function ApiKeyGroupCombobox({
         )}
         <span className='flex min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3'>
           <span className='min-w-0'>
-            {selectedOption && isEnterpriseGroup(selectedOption.value) ? (
+            {selectedOption?.enterprise ? (
               <EnterpriseGroupLabel label={selectedOption.label} />
             ) : (
               <span className='block truncate font-medium'>
@@ -211,7 +213,7 @@ export function ApiKeyGroupCombobox({
                       )}
                     />
                     <span className='min-w-0 flex-1'>
-                      {isEnterpriseGroup(option.value) ? (
+                      {option.enterprise ? (
                         <EnterpriseGroupLabel label={option.label} />
                       ) : (
                         <span className='block truncate font-medium'>

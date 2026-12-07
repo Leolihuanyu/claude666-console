@@ -10,7 +10,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * The champagne-gold "企业专供" mark shown wherever an enterprise group or
- * account appears (see `isEnterpriseGroup` in `@/lib/claude666`).
+ * account appears. Whether a group is one is decided by the server
+ * (`setting.IsEnterpriseGroup`) and read from the API.
  */
 export function EnterpriseBadge(props: { className?: string }) {
   const { t } = useTranslation()
@@ -27,4 +28,9 @@ export function EnterpriseBadge(props: { className?: string }) {
       {t('Enterprise exclusive')}
     </Badge>
   )
+}
+
+/** The badge's icon alone, for option lists and chips. */
+export function EnterpriseGroupIcon() {
+  return <Building2 aria-hidden='true' className='text-gold-deep size-3.5' />
 }

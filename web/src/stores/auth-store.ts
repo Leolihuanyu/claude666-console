@@ -46,6 +46,8 @@ export interface AuthUser {
   inviter_id?: number
   /** Claude服务站: the user is an active partner and sees the partner center */
   is_partner?: boolean
+  /** Claude服务站: the user's group is an enterprise group (server rule) */
+  enterprise_group?: boolean
   github_id?: string
   discord_id?: string
   oidc_id?: string

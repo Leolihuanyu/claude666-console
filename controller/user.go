@@ -518,6 +518,7 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"aff_history_quota": user.AffHistoryQuota,
 		"inviter_id":        user.InviterId,
 		"is_partner":        model.IsActivePartner(user.Id),
+		"enterprise_group":  setting.IsEnterpriseGroup(user.Group),
 		"linux_do_id":       user.LinuxDOId,
 		"setting":           user.Setting,
 		"stripe_customer":   user.StripeCustomer,

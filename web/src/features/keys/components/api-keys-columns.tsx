@@ -48,11 +48,15 @@ import { DataTableRowActions } from './data-table-row-actions'
 type GroupInfo = {
   ratios: Record<string, number | string>
   names: Record<string, string>
+  enterprise: Record<string, boolean>
 }
 
-const EMPTY_GROUP_INFO: GroupInfo = { ratios: {}, names: {} }
+const EMPTY_GROUP_INFO: GroupInfo = { ratios: {}, names: {}, enterprise: {} }
 
-/** Ratios and display names (UserUsableGroups) of the user's groups. */
+/**
+ * Ratios, display names (UserUsableGroups) and enterprise marks of the
+ * user's groups.
+ */
 function useGroupInfo(): GroupInfo {
   const { data } = useQuery({
     queryKey: ['user-groups'],
@@ -62,13 +66,15 @@ function useGroupInfo(): GroupInfo {
       if (!res.success || !res.data) return EMPTY_GROUP_INFO
       const ratios: Record<string, number | string> = {}
       const names: Record<string, string> = {}
+      const enterprise: Record<string, boolean> = {}
       for (const [group, info] of Object.entries(res.data)) {
+        if (info.enterprise) enterprise[group] = true
         if (typeof info.ratio === 'number' || typeof info.ratio === 'string') {
           ratios[group] = info.ratio
         }
         if (info.desc) names[group] = info.desc
       }
-      return { ratios, names }
+      return { ratios, names, enterprise }
     },
   })
 
@@ -167,6 +173,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
               group={group}
               ratio={groupInfo.ratios[group]}
               displayName={groupInfo.names[group]}
+              enterprise={groupInfo.enterprise[group] === true}
               crossGroupRetry={apiKey.cross_group_retry}
               shouldReduceMotion={shouldReduceMotion}
             />

@@ -8044,6 +8044,15 @@
     "Failed to load top-up information": "Не удалось загрузить сведения о пополнении",
     "Failed to load the order": "Не удалось загрузить заказ",
     "Enterprise exclusive": "Корпоративный",
-    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Ваши API-ключи используют выделенную группу вашей компании. Пополнения и изменения — через вашего персонального менеджера."
+    "Your API keys use your dedicated enterprise group. Top-ups and changes go through your account manager.": "Ваши API-ключи используют выделенную группу вашей компании. Пополнения и изменения — через вашего персонального менеджера.",
+    "Enterprise only": "Только для компании",
+    "Name the customer sees, e.g. Adradar exclusive": "Название для клиента, например Adradar эксклюзив",
+    "Enterprise only groups are hidden from other users, so \"User selectable\" was cleared.": "Группы «Только для компании» скрыты от других пользователей, поэтому «Доступно пользователю» снято.",
+    "User selectable groups are visible to everyone, so \"Enterprise only\" was cleared.": "Группы «Доступно пользователю» видны всем, поэтому «Только для компании» снято.",
+    "Enterprise groups": "Корпоративные группы",
+    "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "JSON: корпоративная группа → название для клиента. Видеть и использовать её могут только пользователи этой группы.",
+    "Group {{group}} cannot be both user selectable and enterprise exclusive": "Группа {{group}} не может быть одновременно доступной пользователю и корпоративной",
+    "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Имя корпоративной группы {{group}} может содержать только буквы, цифры, подчёркивания и дефисы",
+    "Group {{group}} cannot be an enterprise group": "Группа {{group}} не может быть корпоративной"
   }
 }
