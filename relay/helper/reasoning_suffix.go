@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/QuantumNous/new-api/constant"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/relayconvert/convmeta"
@@ -34,16 +35,22 @@ func ApplyReasoningModelSuffix(c *gin.Context, info *relaycommon.RelayInfo, outb
 	opts := info.ConvOptions()
 	origin := info.GetOriginModelName()
 	upstream := ""
+	// Gemini channels split thinking-level tails (gemini-4-neon-high) without
+	// the global thinking adapter, which would also turn other aliases into
+	// budgets. A channel whose upstream serves the tailed names itself opts
+	// out with gemini_keep_effort_suffix.
+	geminiEffortTail := false
 	if info.ChannelMeta != nil {
 		upstream = info.UpstreamModelName
+		geminiEffortTail = info.ChannelType == constant.ChannelTypeGemini && !info.ChannelOtherSettings.GeminiKeepEffortSuffix
 	}
-	originParsed, err := parseRequestModelName(origin, opts)
+	originParsed, err := parseRequestModelName(origin, opts, geminiEffortTail)
 	if err != nil {
 		return reasoning.AsClientError(err)
 	}
 	upstreamParsed := originParsed
 	if upstream != origin {
-		upstreamParsed, err = parseRequestModelName(upstream, opts)
+		upstreamParsed, err = parseRequestModelName(upstream, opts, geminiEffortTail)
 		if err != nil {
 			return reasoning.AsClientError(err)
 		}
@@ -121,7 +128,7 @@ func ApplyReasoningModelSuffix(c *gin.Context, info *relaycommon.RelayInfo, outb
 	return nil
 }
 
-func parseRequestModelName(name string, opts *convmeta.Options) (parsedModelModifiers, error) {
+func parseRequestModelName(name string, opts *convmeta.Options, geminiEffortTail bool) (parsedModelModifiers, error) {
 	if opts.ShouldPreserveThinkingSuffix(name) {
 		return parsedModelModifiers{base: name}, nil
 	}
@@ -135,6 +142,9 @@ func parseRequestModelName(name string, opts *convmeta.Options) (parsedModelModi
 	legacyBase, legacyIntent, legacyFound, err := parseHostModelSuffix(parsed.base, opts)
 	if err != nil {
 		return parsedModelModifiers{}, err
+	}
+	if !legacyFound && geminiEffortTail {
+		legacyBase, legacyIntent, legacyFound = reasoning.ParseGeminiEffortTail(parsed.base)
 	}
 	parsed.base = legacyBase
 	if legacyFound && !parsed.hasThinking {

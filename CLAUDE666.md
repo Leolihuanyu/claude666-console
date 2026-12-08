@@ -303,3 +303,23 @@ Changes made in this fork (branch `claude666`):
   badge and ratio), the key list and the pricing-group table. The older
   `enterprise` group is not an enterprise group in this sense and is
   unchanged. Opening an account: `docs/enterprise-onboarding.md`.
+- Gemini thinking-level model names: on a Gemini channel (type 24),
+  `gemini-4-{carbon,neon,hydrogen,argon}-{minimal,low,medium,high,xhigh}` and
+  `gemini-3.8-flash-…` go upstream as the bare ID with
+  `generationConfig.thinkingConfig.thinkingLevel`, on both
+  `/v1beta/models/...:generateContent` and `/v1/chat/completions`
+  (`ParseGeminiEffortTail` in `relaykit/relayconvert/reasoning/suffix.go`,
+  called from `parseRequestModelName` in `relay/helper/reasoning_suffix.go`).
+  This does not need the global Gemini thinking adapter, which would also turn
+  `-thinking` / `-thinking-<n>` / `-none` into budgets; other tails
+  (`-tiered`, `-tts`, `-max`, …) and other channel types are untouched. The
+  capability table (`relaykit/relayconvert/reasoning/gemini.go`) now knows
+  carbon/neon/hydrogen: neon and hydrogen keep `xhigh` (default high), carbon,
+  argon and 3.8 Flash turn `xhigh` into `high` (diagnostic
+  `gemini_level_adjusted`, default medium), and `minimal` becomes `low`
+  everywhere. The level in the name wins over `reasoning_effort` /
+  `thinkingLevel` in the body (`MergeExplicitAndSuffix`). Billing still uses
+  the requested name; the OpenAI-format response's `model` is the bare ID,
+  as with model mapping. A channel whose upstream serves the tailed names
+  itself sets `"gemini_keep_effort_suffix": true` in its settings JSON
+  (no console field) to keep sending them verbatim.

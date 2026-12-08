@@ -140,6 +140,11 @@ type ChannelOtherSettings struct {
 	// rejection. Empty follows the default allow policy. Accepted values:
 	// "", "allow", "safe", "strict".
 	ToolLossPolicy string `json:"tool_loss_policy,omitempty"`
+	// GeminiKeepEffortSuffix sends thinking-level model names such as
+	// gemini-4-neon-high upstream unchanged on a Gemini channel, for upstreams
+	// that serve those names themselves. Unset, the tail moves into
+	// thinkingConfig.thinkingLevel and the bare model ID goes upstream.
+	GeminiKeepEffortSuffix bool `json:"gemini_keep_effort_suffix,omitempty"`
 }
 
 func (s *ChannelOtherSettings) IsOpenRouterEnterprise() bool {

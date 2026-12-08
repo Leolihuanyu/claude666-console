@@ -3,6 +3,7 @@ package reasoning
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -213,6 +214,32 @@ func splitModelNamespace(modelName string) (string, string) {
 func lastModelPathSegment(modelName string) string {
 	_, bare := splitModelNamespace(modelName)
 	return bare
+}
+
+// geminiEffortTailModels are the Gemini model IDs customers address with a
+// thinking-level tail such as gemini-4-neon-high. Google publishes only the
+// bare IDs; the level belongs in generationConfig.thinkingConfig.thinkingLevel.
+var geminiEffortTailModels = []string{
+	"gemini-3.8-flash",
+	"gemini-4-argon",
+	"gemini-4-carbon",
+	"gemini-4-hydrogen",
+	"gemini-4-neon",
+}
+
+// ParseGeminiEffortTail splits a -minimal/-low/-medium/-high/-xhigh tail off
+// the model IDs in geminiEffortTailModels. Unlike ParseGeminiModelSuffix it
+// does not depend on the thinking-adapter toggle and knows no other alias
+// (-thinking, -none, -max), so every other name, including -tiered or -tts
+// variants, comes back unchanged. The intent carries only the effort;
+// RenderGemini maps it onto the levels each model supports.
+func ParseGeminiEffortTail(modelName string) (string, Intent, bool) {
+	prefix, bare := splitModelNamespace(modelName)
+	base, rawEffort, ok := TrimEffortSuffixWithSuffixes(bare, []string{"-xhigh", "-high", "-medium", "-low", "-minimal"})
+	if !ok || !slices.Contains(geminiEffortTailModels, base) {
+		return modelName, Intent{}, false
+	}
+	return prefix + base, Intent{Mode: ModeEnabled, Effort: Effort(rawEffort), Source: SourceSuffix}, true
 }
 
 func TrimGeminiThinkingSuffix(modelName string) (string, bool) {

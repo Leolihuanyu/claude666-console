@@ -607,3 +607,56 @@ func TestApplyReasoningModelSuffixPreservesGpt51CodexMax(t *testing.T) {
 	assert.Nil(t, info.ReasoningConversion)
 	assert.Equal(t, "gpt-5.1-codex-max", hostreasoning.BaseModelName("gpt-5.1-codex-max"))
 }
+
+func TestApplyReasoningModelSuffixGeminiChannelSplitsEffortTail(t *testing.T) {
+	settings := model_setting.GetGeminiSettings()
+	original := settings.ThinkingAdapterEnabled
+	t.Cleanup(func() { settings.ThinkingAdapterEnabled = original })
+	settings.ThinkingAdapterEnabled = false
+
+	tests := []struct {
+		name         string
+		channelType  int
+		keepSuffix   bool
+		origin       string
+		mapped       string
+		wantUpstream string
+		wantEffort   string
+	}{
+		{name: "gemini channel", channelType: constant.ChannelTypeGemini, origin: "gemini-4-neon-high", wantUpstream: "gemini-4-neon", wantEffort: "high"},
+		{name: "gemini channel xhigh", channelType: constant.ChannelTypeGemini, origin: "gemini-4-carbon-xhigh", wantUpstream: "gemini-4-carbon", wantEffort: "xhigh"},
+		{name: "mapped to bare id keeps origin level", channelType: constant.ChannelTypeGemini, origin: "gemini-4-hydrogen-xhigh", mapped: "gemini-4-hydrogen", wantUpstream: "gemini-4-hydrogen", wantEffort: "xhigh"},
+		{name: "non-level tail untouched", channelType: constant.ChannelTypeGemini, origin: "gemini-4-neon-tiered", wantUpstream: "gemini-4-neon-tiered"},
+		{name: "channel opted out", channelType: constant.ChannelTypeGemini, keepSuffix: true, origin: "gemini-4-neon-high", wantUpstream: "gemini-4-neon-high"},
+		{name: "openai channel untouched", channelType: constant.ChannelTypeOpenAI, origin: "gemini-4-neon-high", wantUpstream: "gemini-4-neon-high"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			upstream := tt.origin
+			if tt.mapped != "" {
+				upstream = tt.mapped
+			}
+			req := &dto.GeminiChatRequest{}
+			info := &relaycommon.RelayInfo{
+				OriginModelName: tt.origin,
+				Request:         req,
+				ChannelMeta: &relaycommon.ChannelMeta{
+					ChannelType:          tt.channelType,
+					UpstreamModelName:    upstream,
+					ChannelOtherSettings: dto.ChannelOtherSettings{GeminiKeepEffortSuffix: tt.keepSuffix},
+				},
+			}
+
+			mustApplyReasoningModelSuffix(t, info, req)
+			assert.Equal(t, tt.wantUpstream, info.UpstreamModelName)
+			assert.Equal(t, tt.origin, info.OriginModelName)
+			if tt.wantEffort == "" {
+				assert.Nil(t, info.ReasoningConversion)
+				return
+			}
+			require.NotNil(t, info.ReasoningConversion)
+			assert.Equal(t, "enabled", info.ReasoningConversion.Mode)
+			assert.Equal(t, tt.wantEffort, info.ReasoningConversion.Effort)
+		})
+	}
+}

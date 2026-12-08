@@ -363,3 +363,103 @@ func TestNormalizeGeminiThinkingConfigRewritesNativeConfig(t *testing.T) {
 		})
 	}
 }
+
+// Thinking-level tails customers append to Gemini 4 and 3.8 Flash IDs must
+// reach Google as the bare ID plus the level that model accepts
+// (aistudio.google.com/docs/thinking).
+func TestGeminiEffortTailRendersSupportedThinkingLevel(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		model     string
+		wantBase  string
+		wantLevel string
+		adjusted  bool
+	}{
+		{model: "gemini-4-neon-low", wantBase: "gemini-4-neon", wantLevel: "low"},
+		{model: "gemini-4-neon-medium", wantBase: "gemini-4-neon", wantLevel: "medium"},
+		{model: "gemini-4-neon-high", wantBase: "gemini-4-neon", wantLevel: "high"},
+		{model: "gemini-4-neon-xhigh", wantBase: "gemini-4-neon", wantLevel: "xhigh"},
+		{model: "gemini-4-neon-minimal", wantBase: "gemini-4-neon", wantLevel: "low", adjusted: true},
+		{model: "gemini-4-hydrogen-low", wantBase: "gemini-4-hydrogen", wantLevel: "low"},
+		{model: "gemini-4-hydrogen-medium", wantBase: "gemini-4-hydrogen", wantLevel: "medium"},
+		{model: "gemini-4-hydrogen-high", wantBase: "gemini-4-hydrogen", wantLevel: "high"},
+		{model: "gemini-4-hydrogen-xhigh", wantBase: "gemini-4-hydrogen", wantLevel: "xhigh"},
+		{model: "gemini-4-carbon-low", wantBase: "gemini-4-carbon", wantLevel: "low"},
+		{model: "gemini-4-carbon-medium", wantBase: "gemini-4-carbon", wantLevel: "medium"},
+		{model: "gemini-4-carbon-high", wantBase: "gemini-4-carbon", wantLevel: "high"},
+		{model: "gemini-4-carbon-xhigh", wantBase: "gemini-4-carbon", wantLevel: "high", adjusted: true},
+		{model: "gemini-4-carbon-minimal", wantBase: "gemini-4-carbon", wantLevel: "low", adjusted: true},
+		{model: "gemini-4-argon-low", wantBase: "gemini-4-argon", wantLevel: "low"},
+		{model: "gemini-4-argon-medium", wantBase: "gemini-4-argon", wantLevel: "medium"},
+		{model: "gemini-4-argon-high", wantBase: "gemini-4-argon", wantLevel: "high"},
+		{model: "gemini-4-argon-xhigh", wantBase: "gemini-4-argon", wantLevel: "high", adjusted: true},
+		{model: "gemini-3.8-flash-low", wantBase: "gemini-3.8-flash", wantLevel: "low"},
+		{model: "gemini-3.8-flash-medium", wantBase: "gemini-3.8-flash", wantLevel: "medium"},
+		{model: "gemini-3.8-flash-high", wantBase: "gemini-3.8-flash", wantLevel: "high"},
+		{model: "gemini-3.8-flash-xhigh", wantBase: "gemini-3.8-flash", wantLevel: "high", adjusted: true},
+		{model: "gemini-3.8-flash-minimal", wantBase: "gemini-3.8-flash", wantLevel: "low", adjusted: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.model, func(t *testing.T) {
+			t.Parallel()
+			base, intent, ok := ParseGeminiEffortTail(tt.model)
+			require.True(t, ok)
+			assert.Equal(t, tt.wantBase, base)
+
+			got, err := RenderGemini(base, intent, nil, 0)
+			require.NoError(t, err)
+			require.NotNil(t, got.Config)
+			assert.Equal(t, tt.wantLevel, got.Config.ThinkingLevel)
+			assert.Nil(t, got.Config.ThinkingBudget)
+			assert.Nil(t, got.Config.IncludeThoughts)
+			assert.Equal(t, Effort(tt.wantLevel), got.EffectiveEffort)
+			if tt.adjusted {
+				assert.Equal(t, []string{"gemini_level_adjusted"}, diagnosticCodes(got.Diagnostics))
+			} else {
+				assert.Empty(t, got.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestParseGeminiEffortTailLeavesOtherNamesUnchanged(t *testing.T) {
+	t.Parallel()
+
+	for _, model := range []string{
+		"gemini-4-neon",
+		"gemini-4-neon-tiered",
+		"gemini-4-neon-sonar",
+		"gemini-4-neon-search",
+		"gemini-4-neon-tts",
+		"gemini-4-neon-image",
+		"gemini-4-neon-none",
+		"gemini-4-neon-max",
+		"gemini-4-neon-thinking",
+		"gemini-4-neon-preview-high",
+		"gemini-4-argon-cyber-permissive-high",
+		"gemini-3-pro-preview-high",
+		"claude-opus-5-5-high",
+		"gpt-5.5-high",
+	} {
+		base, intent, ok := ParseGeminiEffortTail(model)
+		assert.False(t, ok, model)
+		assert.Equal(t, model, base)
+		assert.True(t, intent.IsEmpty(), model)
+	}
+}
+
+func TestGeminiFourDefaultEffort(t *testing.T) {
+	t.Parallel()
+
+	for model, want := range map[string]Effort{
+		"gemini-4-neon":     EffortHigh,
+		"gemini-4-hydrogen": EffortHigh,
+		"gemini-4-carbon":   EffortMedium,
+		"gemini-4-argon":    EffortMedium,
+		"gemini-3.8-flash":  EffortMedium,
+	} {
+		got := ResolveGeminiDefault(model, Intent{})
+		assert.Equal(t, want, got.Effort, model)
+	}
+}
