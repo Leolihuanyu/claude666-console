@@ -7,12 +7,14 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/tokenkit"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -755,42 +757,77 @@ func TestGeminiHandlersCountGroundingQueries(t *testing.T) {
 	}
 }
 
-// An upstream stream that ends without usageMetadata and without output is
-// marked free for settlement; output or upstream usage keeps the charge.
-func TestGeminiStreamHandlerMarksEmptyStreamWithoutUsageFree(t *testing.T) {
+// Leading frames without output are held back. A stream that then ends (EOF)
+// without output, finish reason or usage fails with a retryable 502 before
+// anything reaches the client; a finished stream without output or usage is
+// marked free; output or upstream usage keeps the charge.
+func TestGeminiStreamHandlerEmptyStreams(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	oldStreamingTimeout := constant.StreamingTimeout
 	constant.StreamingTimeout = 300
 	t.Cleanup(func() { constant.StreamingTimeout = oldStreamingTimeout })
+	const emptyFrame = `{"candidates":[{"content":{"role":"model","parts":[]}}]}`
 
 	for _, tc := range []struct {
-		name             string
-		body             string
-		free             bool
-		completionTokens bool
+		name      string
+		frames    []string
+		retry     bool
+		free      bool
+		forwarded int
+		output    bool
 	}{
-		{name: "eof without usage or output", body: `data: {"candidates":[{"content":{"role":"model","parts":[]}}]}` + "\n", free: true},
-		{name: "eof without usage with text", body: `data: {"candidates":[{"content":{"role":"model","parts":[{"text":"hello"}]}}]}` + "\n", completionTokens: true},
-		{name: "eof without usage with function call", body: `data: {"candidates":[{"content":{"role":"model","parts":[{"functionCall":{"name":"lookup","args":{"q":"x"}}}]}}]}` + "\n", completionTokens: true},
-		{name: "eof with usage and no output", body: `data: {"candidates":[{"content":{"role":"model","parts":[]}}],"usageMetadata":{"promptTokenCount":12,"totalTokenCount":12}}` + "\n"},
+		{name: "eof after one empty frame retries", frames: []string{emptyFrame}, retry: true},
+		{name: "eof without any frame retries", retry: true},
+		{name: "empty frames then text are all forwarded", frames: []string{emptyFrame, emptyFrame, `{"candidates":[{"content":{"role":"model","parts":[{"text":"hello"}]}}]}`}, forwarded: 3, output: true},
+		{name: "function call is output", frames: []string{`{"candidates":[{"content":{"role":"model","parts":[{"functionCall":{"name":"lookup","args":{"q":"x"}}}]}}]}`}, forwarded: 1, output: true},
+		{name: "finish reason without output or usage is free", frames: []string{emptyFrame, `{"candidates":[{"content":{"role":"model","parts":[]},"finishReason":"STOP"}]}`}, forwarded: 2, free: true},
+		{name: "usage without output keeps the charge", frames: []string{`{"candidates":[{"content":{"role":"model","parts":[]}}],"usageMetadata":{"promptTokenCount":12,"totalTokenCount":12}}`}, forwarded: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c, _ := gin.CreateTestContext(httptest.NewRecorder())
 			c.Request = httptest.NewRequest(http.MethodPost, "/v1/chat/completions", nil)
 			info := &relaycommon.RelayInfo{
 				OriginModelName: "gemini-3-flash-preview",
-				ChannelMeta:     &relaycommon.ChannelMeta{UpstreamModelName: "gemini-3-flash-preview"},
+				StartTime:       time.Now(),
+				ChannelMeta:     &relaycommon.ChannelMeta{ChannelId: 13, UpstreamModelName: "gemini-3-flash-preview"},
 			}
 			info.SetEstimatePromptTokens(20)
-			resp := &http.Response{Body: io.NopCloser(bytes.NewReader([]byte(tc.body)))}
+			var body strings.Builder
+			for _, frame := range tc.frames {
+				body.WriteString("data: " + frame + "\r\n\r\n")
+			}
+			resp := &http.Response{Body: io.NopCloser(strings.NewReader(body.String()))}
+			var forwarded []string
 
-			usage, newAPIError := geminiStreamHandler(c, info, resp, func(_ string, _ *dto.GeminiChatResponse) bool { return true })
+			usage, newAPIError := geminiStreamHandler(c, info, resp, func(data string, _ *dto.GeminiChatResponse) bool {
+				forwarded = append(forwarded, data)
+				return true
+			})
 
+			assert.Equal(t, relaycommon.StreamEndReasonEOF, info.StreamStatus.EndReason)
+			assert.Len(t, forwarded, tc.forwarded)
+			if tc.forwarded > 0 {
+				assert.Equal(t, tc.frames, forwarded, "held frames are forwarded in order")
+			}
+			interruptions, _ := common.GetContextKeyType[[]service.EmptyStreamEvidence](c, constant.ContextKeyEmptyStreamInterruptions)
+			if tc.retry {
+				require.NotNil(t, newAPIError)
+				assert.Nil(t, usage)
+				assert.Equal(t, http.StatusBadGateway, newAPIError.StatusCode)
+				assert.Equal(t, types.ErrorCodeEmptyResponse, newAPIError.GetErrorCode())
+				assert.False(t, types.IsSkipRetryError(newAPIError))
+				require.Len(t, interruptions, 1)
+				assert.Equal(t, 13, interruptions[0].ChannelId)
+				assert.Equal(t, len(tc.frames), interruptions[0].ChunkCount)
+				assert.Equal(t, tc.frames, interruptions[0].LastChunks)
+				assert.False(t, common.GetContextKeyBool(c, constant.ContextKeyLocalCountTokens), "a failed attempt is not settled")
+				return
+			}
 			require.Nil(t, newAPIError)
 			require.NotNil(t, usage)
-			assert.Equal(t, relaycommon.StreamEndReasonEOF, info.StreamStatus.EndReason)
+			assert.Empty(t, interruptions)
 			assert.Equal(t, tc.free, common.GetContextKeyBool(c, constant.ContextKeyEmptyResponseNoCharge))
-			assert.Equal(t, tc.completionTokens, usage.CompletionTokens > 0)
+			assert.Equal(t, tc.output, usage.CompletionTokens > 0)
 		})
 	}
 }

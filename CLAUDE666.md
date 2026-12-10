@@ -363,19 +363,41 @@ Changes made in this fork (branch `claude666`):
   guide lists `scriptNotes`: answer yes when the script asks 「设成默认吗？」
   (the desktop app reads only the default provider), then quit Codex fully
   (⌘Q) and reopen it.
+- Empty Gemini streams are retried on another channel: Gemini 4 channels
+  (types 24: 7, 10, 13, 14) answered 1-20% of OpenAI-format
+  `/v1/chat/completions` stream requests with 200 and then ended the stream
+  with no finish reason, output or usage, often right after the first chunk.
+  `geminiStreamHandler` (`relay/channel/gemini/relay-gemini.go`, used by the
+  Chat, Claude, Responses and native Gemini streams) now holds back leading
+  frames that carry nothing for the client (no text, thought, function call,
+  image, finish reason, usage or prompt feedback) and forwards them in order
+  once one does. If upstream ends the stream (EOF) before that, only headers
+  and keep-alive pings have reached the client, so the attempt returns a
+  retryable 502 `empty_response`: the normal retry loop (`RetryTimes`) picks
+  another channel, the attempt is not settled, and when retries run out the
+  client gets that error (JSON, or an SSE error event once the stream
+  started) and the pre-consumed quota is refunded. Timeouts, client
+  disconnects and streams that already forwarded a frame are not retried.
+  Evidence for the upstream provider: each such attempt adds
+  `service.EmptyStreamEvidence` (channel ID, retry index, chunk count, first
+  chunk and end times in ms since the request started, the last 1-2 raw
+  upstream chunks masked and cut to 1KB each) to the request; it is written
+  to `other.admin_info.empty_stream_interrupted` on the attempt's error log
+  and on the consume log of a later successful attempt, and to a server log
+  warning.
 - Empty streams without usage are free: when upstream ends a stream normally
-  (`done` or EOF) without reporting usage and without any output (no text,
-  reasoning, tool call or image), the request settles at quota 0, the whole
-  pre-consumed quota is refunded, and the consume log is still written with
-  the estimated prompt tokens and `other.admin_info.empty_response_no_charge`
-  = true. Reconciling 2026-12-10 on Gemini channel 13 (OpenAI-compatible
-  requests converted to Gemini) with the upstream `/v1/usage` found 538
-  fewer upstream requests than our 539 zero-output ones, so upstream neither
-  records nor bills them; before this they were charged the local prompt
-  estimate (`billing-usage-gemini-estimated`). Stream handlers mark the case
-  with `service.MarkEmptyStreamNoCharge` (Gemini chat/native/Responses streams
-  through `geminiStreamHandler`, OpenAI chat streams in `OaiStreamHandler`,
-  Claude streams in `HandleStreamFinalResponse` when `message_start` carried no
+  (`done`, or EOF with a finish reason on Gemini) without reporting usage and
+  without any output (no text, reasoning, tool call or image), the request
+  settles at quota 0, the whole pre-consumed quota is refunded, and the
+  consume log is still written with the estimated prompt tokens and
+  `other.admin_info.empty_response_no_charge` = true. Reconciling 2026-12-10
+  on Gemini channel 13 with the upstream `/v1/usage` found 538 fewer upstream
+  requests than our 539 zero-output ones, so upstream neither records nor
+  bills them; before this they were charged the local prompt estimate
+  (`billing-usage-gemini-estimated`). Stream handlers mark the case with
+  `service.MarkEmptyStreamNoCharge` (Gemini streams through
+  `geminiStreamHandler`, OpenAI chat streams in `OaiStreamHandler`, Claude
+  streams in `HandleStreamFinalResponse` when `message_start` carried no
   input usage); `PostTextConsumeQuota` waives only when the settled output is
   0 and there is no tool surcharge. Client disconnects, timeouts and scanner
   errors keep the estimate, and any output keeps the existing estimated

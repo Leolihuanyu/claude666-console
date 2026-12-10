@@ -89,6 +89,9 @@ func AppendRelayLogAdminInfo(ctx *gin.Context, relayInfo *relaycommon.RelayInfo,
 	if common.GetContextKeyBool(ctx, constant.ContextKeyLocalCountTokens) {
 		other.SetAdmin("local_count_tokens", true)
 	}
+	if interruptions, ok := common.GetContextKeyType[[]EmptyStreamEvidence](ctx, constant.ContextKeyEmptyStreamInterruptions); ok && len(interruptions) > 0 {
+		other.SetAdmin("empty_stream_interrupted", interruptions)
+	}
 
 	AppendChannelAffinityAdminInfo(ctx, other)
 	if events := RequestPolicy(ctx).Events(); len(events) > 0 {

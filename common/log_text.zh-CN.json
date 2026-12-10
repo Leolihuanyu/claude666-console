@@ -832,6 +832,7 @@
   "upstream model update task done: checked_channels=%d changed_channels=%d detected_add_models=%d detected_remove_models=%d failed_channels=%d auto_added_models=%d": "上游模型更新检查完成: checked_channels=%d changed_channels=%d detected_add_models=%d detected_remove_models=%d failed_channels=%d auto_added_models=%d",
   "upstream model update task query failed: %v": "上游模型更新检查: 查询渠道失败: %v",
   "upstream response body: %s": "上游响应体: %s",
+  "upstream stream ended without output, finish reason or usage: channel #%d, chunks %d, first chunk %dms, end %dms, last chunks %v": "上游流在没有输出、finishReason 和用量时结束：渠道 #%d，数据块 %d，首包 %dms，结束 %dms，最后的数据块 %v",
   "usage extracted from second last SSE: PromptTokens=%d, CompletionTokens=%d, TotalTokens=%d, InputTokens=%d, OutputTokens=%d": "从倒数第二条 SSE 数据中取得用量: PromptTokens=%d, CompletionTokens=%d, TotalTokens=%d, InputTokens=%d, OutputTokens=%d",
   "user %d has enough quota, trusted without pre-consume (funding=%s)": "用户 %d 额度充足, 信任且不需要预扣费 (funding=%s)",
   "user %d has no bark url, skip sending bark": "用户 %d 没有填写 Bark 推送地址，未发送 Bark 通知",

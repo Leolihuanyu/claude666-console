@@ -63,6 +63,9 @@ const (
 	// ContextKeyEmptyResponseNoCharge is set by stream handlers through
 	// service.MarkEmptyStreamNoCharge; settlement then charges nothing.
 	ContextKeyEmptyResponseNoCharge ContextKey = "empty_response_no_charge"
+	// ContextKeyEmptyStreamInterruptions holds the []service.EmptyStreamEvidence
+	// of attempts whose upstream stream ended before any output.
+	ContextKeyEmptyStreamInterruptions ContextKey = "empty_stream_interruptions"
 
 	ContextKeySystemPromptOverride ContextKey = "system_prompt_override"
 

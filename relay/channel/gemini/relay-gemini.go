@@ -201,6 +201,19 @@ func handleFinalStream(c *gin.Context, info *relaycommon.RelayInfo, resp *dto.Ch
 	return nil
 }
 
+// geminiPendingFrame is an upstream frame held back from the client until the
+// stream produces output, a finish reason or usage.
+type geminiPendingFrame struct {
+	data     string
+	response dto.GeminiChatResponse
+}
+
+// geminiStreamHandler holds back leading frames that carry nothing for the
+// client. If upstream then ends the stream (EOF) with no output, finish reason
+// or usage, nothing has reached the client except headers and keep-alive
+// pings, so the attempt fails with a retryable 502: the relay retries another
+// channel and this attempt is not billed. Gemini 4 channels returned such
+// streams on 1-20% of OpenAI-format stream requests in early 2026-12.
 func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Response, callback func(data string, geminiResponse *dto.GeminiChatResponse) bool) (*dto.Usage, *types.NewAPIError) {
 	var usage = &dto.Usage{}
 	var imageCount int
@@ -209,8 +222,35 @@ func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 	var accumulatedUsageMetadata *dto.GeminiUsageMetadata
 	var grounding geminiGroundingCounter
 	responseText := strings.Builder{}
+	var forwarding bool
+	var pending []geminiPendingFrame
+	var chunkCount int
+	var firstChunkAt time.Time
+	var lastChunks []string
+
+	forward := func(data string, geminiResponse *dto.GeminiChatResponse, sr *helper.StreamResult) bool {
+		if callback(data, geminiResponse) {
+			return true
+		}
+		if isGeminiDownstreamStop(c, info) {
+			sr.Stop(nil)
+			return false
+		}
+		streamErr = errors.New("Gemini stream callback stopped")
+		sr.Stop(streamErr)
+		return false
+	}
 
 	helper.StreamScannerHandler(c, resp, info, func(data string, sr *helper.StreamResult) {
+		chunkCount++
+		if firstChunkAt.IsZero() {
+			firstChunkAt = time.Now()
+		}
+		lastChunks = append(lastChunks, data)
+		if len(lastChunks) > 2 {
+			lastChunks = lastChunks[len(lastChunks)-2:]
+		}
+
 		var geminiResponse dto.GeminiChatResponse
 		if err := common.UnmarshalJsonStr(data, &geminiResponse); err != nil {
 			streamErr = fmt.Errorf("unmarshal Gemini stream response: %w", err)
@@ -218,6 +258,7 @@ func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 			return
 		}
 
+		frameHasOutput := geminiResponse.PromptFeedback != nil
 		if len(geminiResponse.Candidates) == 0 && geminiResponse.PromptFeedback != nil && geminiResponse.PromptFeedback.BlockReason != nil {
 			info.PerformanceBusinessRejection = true
 			common.SetContextKey(c, constant.ContextKeyAdminRejectReason, fmt.Sprintf("gemini_block_reason=%s", *geminiResponse.PromptFeedback.BlockReason))
@@ -232,6 +273,7 @@ func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 				info.PerformanceBusinessRejection = true
 			}
 			info.StreamStatus.MarkCompleted()
+			frameHasOutput = true
 		}
 
 		// Commit on every frame so a client abort keeps the queries seen so far.
@@ -244,10 +286,14 @@ func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 			for _, part := range candidate.Content.Parts {
 				if part.InlineData != nil && part.InlineData.MimeType != "" {
 					imageCount++
+					frameHasOutput = true
 				}
 			}
 		}
-		responseText.WriteString(geminiResponseUsageText(&geminiResponse))
+		if text := geminiResponseUsageText(&geminiResponse); text != "" {
+			responseText.WriteString(text)
+			frameHasOutput = true
+		}
 
 		// 更新使用量统计
 		if metadata := geminiResponse.GetUsageMetadata(); dto.HasGeminiUsageMetadataTokens(metadata) {
@@ -255,18 +301,43 @@ func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 			mappedUsage := buildUsageFromGeminiMetadata(accumulatedUsageMetadata, info.GetEstimatePromptTokens())
 			*usage = mappedUsage
 			hasBillableUsageMetadata = true
+			frameHasOutput = true
 		}
 
-		if !callback(data, &geminiResponse) {
-			if isGeminiDownstreamStop(c, info) {
-				sr.Stop(nil)
-				return
-			}
-			streamErr = errors.New("Gemini stream callback stopped")
-			sr.Stop(streamErr)
+		if !forwarding && !frameHasOutput {
+			pending = append(pending, geminiPendingFrame{data: data, response: geminiResponse})
+			return
 		}
+		if !forwarding {
+			forwarding = true
+			for i := range pending {
+				if !forward(pending[i].data, &pending[i].response, sr) {
+					return
+				}
+			}
+			pending = nil
+		}
+		forward(data, &geminiResponse, sr)
 	})
 	info.StreamStatus.RequireTerminal()
+
+	if !forwarding && streamErr == nil && info.StreamStatus.EndReason == relaycommon.StreamEndReasonEOF {
+		evidence := service.EmptyStreamEvidence{ChunkCount: chunkCount, EndMs: time.Since(info.StartTime).Milliseconds(), LastChunks: lastChunks}
+		if !firstChunkAt.IsZero() {
+			evidence.FirstChunkMs = firstChunkAt.Sub(info.StartTime).Milliseconds()
+		}
+		service.RecordEmptyStreamInterruption(c, info, evidence)
+		return nil, types.NewOpenAIError(errors.New("upstream stream ended before any output, finish reason or usage"), types.ErrorCodeEmptyResponse, http.StatusBadGateway)
+	}
+	if !forwarding && !isGeminiDownstreamStop(c, info) {
+		// Timeouts and other early ends keep their previous behavior: the
+		// client receives the frames that arrived.
+		for i := range pending {
+			if !callback(pending[i].data, &pending[i].response) {
+				break
+			}
+		}
+	}
 
 	if !hasBillableUsageMetadata {
 		if info.ReceivedResponseCount > 0 {
