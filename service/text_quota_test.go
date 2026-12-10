@@ -1705,3 +1705,73 @@ func TestPostTextConsumeQuotaLogsMissingUsageAsStructuredContent(t *testing.T) {
 		map[string]any{"key": "Upstream returned no usage, so nothing was charged (possibly an upstream timeout)"},
 	}, other["content_parts"])
 }
+
+// A stream that upstream ended without usage and without output is settled
+// at zero and the whole reservation returns to the wallet; any output, a
+// client disconnect, or upstream usage keeps the normal charge.
+func TestPostTextConsumeQuotaEmptyStreamWithoutUsageIsFree(t *testing.T) {
+	const startingQuota, reservation = 1_000_000, 5000
+	estimatedPromptOnly := &dto.Usage{PromptTokens: 1000, TotalTokens: 1000}
+	for index, tc := range []struct {
+		name       string
+		endReason  relaycommon.StreamEndReason
+		hasOutput  bool
+		localCount bool
+		usage      *dto.Usage
+		want       int
+		free       bool
+	}{
+		{name: "eof without usage or output is free", endReason: relaycommon.StreamEndReasonEOF, localCount: true, usage: estimatedPromptOnly, free: true},
+		{name: "done without usage or output is free", endReason: relaycommon.StreamEndReasonDone, localCount: true, usage: estimatedPromptOnly, free: true},
+		{name: "eof without usage but with output keeps the estimate", endReason: relaycommon.StreamEndReasonEOF, hasOutput: true, localCount: true,
+			usage: &dto.Usage{PromptTokens: 1000, CompletionTokens: 100, TotalTokens: 1100}, want: 1100},
+		{name: "client disconnect keeps the prompt estimate", endReason: relaycommon.StreamEndReasonClientGone, localCount: true, usage: estimatedPromptOnly, want: 1000},
+		{name: "upstream usage keeps its charge", endReason: relaycommon.StreamEndReasonEOF, hasOutput: true,
+			usage: &dto.Usage{PromptTokens: 1000, CompletionTokens: 100, TotalTokens: 1100}, want: 1100},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			truncate(t)
+			userID, channelID, tokenID := 70+index, 70+index, 70+index
+			seedUser(t, userID, startingQuota)
+			seedChannel(t, channelID)
+			seedToken(t, tokenID, userID, fmt.Sprintf("empty-stream-%d", index), startingQuota)
+			gin.SetMode(gin.TestMode)
+			ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
+			ctx.Request = httptest.NewRequest("POST", "/v1/chat/completions", nil)
+			info := &relaycommon.RelayInfo{
+				UserId: userID, TokenId: tokenID, TokenKey: fmt.Sprintf("empty-stream-%d", index),
+				OriginModelName: "gemini-empty-stream", UsingGroup: "default", UserGroup: "default",
+				UserSetting: dto.UserSetting{BillingPreference: "wallet_only"}, ForcePreConsume: true,
+				StartTime: time.Now(), IsStream: true, RelayFormat: types.RelayFormatOpenAI,
+				ChannelMeta:  &relaycommon.ChannelMeta{ChannelId: channelID},
+				PriceData:    hosttypes.PriceData{ModelRatio: 1, CompletionRatio: 1, GroupRatioInfo: hosttypes.GroupRatioInfo{GroupRatio: 1}},
+				StreamStatus: relaycommon.NewStreamStatus(),
+			}
+			info.StreamStatus.SetEndReason(tc.endReason, nil)
+			require.Nil(t, PreConsumeBilling(ctx, reservation, info))
+			if tc.localCount {
+				common.SetContextKey(ctx, constant.ContextKeyLocalCountTokens, true)
+			}
+			MarkEmptyStreamNoCharge(ctx, info, tc.hasOutput)
+
+			PostTextConsumeQuota(ctx, info, tc.usage, nil)
+
+			log := getLastLog(t)
+			require.NotNil(t, log)
+			assert.Equal(t, tc.want, log.Quota)
+			assert.Equal(t, tc.usage.PromptTokens, log.PromptTokens)
+			quota, err := model.GetUserQuota(userID, true)
+			require.NoError(t, err)
+			assert.Equal(t, startingQuota-tc.want, quota)
+			var other map[string]any
+			require.NoError(t, common.UnmarshalJsonStr(log.Other, &other))
+			adminInfo, ok := other["admin_info"].(map[string]any)
+			require.True(t, ok)
+			if tc.free {
+				assert.Equal(t, true, adminInfo["empty_response_no_charge"])
+			} else {
+				assert.NotContains(t, adminInfo, "empty_response_no_charge")
+			}
+		})
+	}
+}

@@ -455,7 +455,14 @@ func PostTextConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, us
 		extraContent = append(extraContent, common.NewMessage("Audio input cost {{quota}}", map[string]any{"quota": logger.FormatQuota(common.QuotaFromDecimal(q))}))
 	}
 
-	if !summary.hasBillableUsage() {
+	// Re-checked here so a handler mark can never waive billed output or a
+	// tool surcharge.
+	emptyResponseNoCharge := common.GetContextKeyBool(ctx, constant.ContextKeyEmptyResponseNoCharge) &&
+		summary.CompletionTokens == 0 && len(summary.ToolSurchargeItems) == 0 && summary.ToolCallSurchargeQuota.IsZero()
+	if emptyResponseNoCharge {
+		summary.Quota = 0
+		logger.LogInfo(ctx, common.LogText("upstream finished the stream without usage or output, so nothing was charged, pre-consumed quota %d", relayInfo.FinalPreConsumedQuota))
+	} else if !summary.hasBillableUsage() {
 		extraContent = append(extraContent, common.NewMessage("Upstream returned no usage, so nothing was charged (possibly an upstream timeout)"))
 		logger.LogError(ctx, common.LogText("total tokens is 0, cannot consume quota, userId %d, channelId %d, tokenId %d, model %s， pre-consumed quota %d", relayInfo.UserId, relayInfo.ChannelId, relayInfo.TokenId, summary.ModelName, relayInfo.FinalPreConsumedQuota))
 	} else {
@@ -491,6 +498,9 @@ func PostTextConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, us
 		other = GenerateTextOtherInfo(ctx, relayInfo, summary.ModelRatio, summary.GroupRatio, summary.CompletionRatio, summary.CacheTokens, summary.CacheRatio, summary.ModelPrice, relayInfo.PriceData.GroupRatioInfo.GroupSpecialRatio)
 	}
 	appendUsageBillingPathForLog(other, common.GetContextKeyBool(ctx, constant.ContextKeyLocalCountTokens), originUsage)
+	if emptyResponseNoCharge {
+		other.SetAdmin("empty_response_no_charge", true)
+	}
 	if adminRejectReason != "" {
 		other.SetAdmin("reject_reason", adminRejectReason)
 	}

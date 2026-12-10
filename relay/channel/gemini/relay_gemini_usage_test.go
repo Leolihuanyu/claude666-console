@@ -754,3 +754,43 @@ func TestGeminiHandlersCountGroundingQueries(t *testing.T) {
 		})
 	}
 }
+
+// An upstream stream that ends without usageMetadata and without output is
+// marked free for settlement; output or upstream usage keeps the charge.
+func TestGeminiStreamHandlerMarksEmptyStreamWithoutUsageFree(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	oldStreamingTimeout := constant.StreamingTimeout
+	constant.StreamingTimeout = 300
+	t.Cleanup(func() { constant.StreamingTimeout = oldStreamingTimeout })
+
+	for _, tc := range []struct {
+		name             string
+		body             string
+		free             bool
+		completionTokens bool
+	}{
+		{name: "eof without usage or output", body: `data: {"candidates":[{"content":{"role":"model","parts":[]}}]}` + "\n", free: true},
+		{name: "eof without usage with text", body: `data: {"candidates":[{"content":{"role":"model","parts":[{"text":"hello"}]}}]}` + "\n", completionTokens: true},
+		{name: "eof without usage with function call", body: `data: {"candidates":[{"content":{"role":"model","parts":[{"functionCall":{"name":"lookup","args":{"q":"x"}}}]}}]}` + "\n", completionTokens: true},
+		{name: "eof with usage and no output", body: `data: {"candidates":[{"content":{"role":"model","parts":[]}}],"usageMetadata":{"promptTokenCount":12,"totalTokenCount":12}}` + "\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			c.Request = httptest.NewRequest(http.MethodPost, "/v1/chat/completions", nil)
+			info := &relaycommon.RelayInfo{
+				OriginModelName: "gemini-3-flash-preview",
+				ChannelMeta:     &relaycommon.ChannelMeta{UpstreamModelName: "gemini-3-flash-preview"},
+			}
+			info.SetEstimatePromptTokens(20)
+			resp := &http.Response{Body: io.NopCloser(bytes.NewReader([]byte(tc.body)))}
+
+			usage, newAPIError := geminiStreamHandler(c, info, resp, func(_ string, _ *dto.GeminiChatResponse) bool { return true })
+
+			require.Nil(t, newAPIError)
+			require.NotNil(t, usage)
+			assert.Equal(t, relaycommon.StreamEndReasonEOF, info.StreamStatus.EndReason)
+			assert.Equal(t, tc.free, common.GetContextKeyBool(c, constant.ContextKeyEmptyResponseNoCharge))
+			assert.Equal(t, tc.completionTokens, usage.CompletionTokens > 0)
+		})
+	}
+}

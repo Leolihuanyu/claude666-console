@@ -30,17 +30,20 @@ func TestClaudeStreamFinalUsageEstimatesOnlyUncountedUsage(t *testing.T) {
 		name, startUsage, deltaUsage, stopReason string // no deltaUsage: the stream broke before message_delta
 		streamText                               bool
 		wantInput, wantOutput                    int
-		wantLocalCount                           bool
+		wantLocalCount, wantFree                 bool
 	}{
 		{name: "cache-only refusal keeps zeros", startUsage: `{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":20000,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":20000}}`, deltaUsage: `{"output_tokens":0}`, stopReason: "refusal"},
 		{name: "broken stream keeps cache-only input", startUsage: `{"input_tokens":0,"output_tokens":1,"cache_read_input_tokens":50000}`, streamText: true, wantOutput: 2, wantLocalCount: true},
 		{name: "zeros after streamed text are estimated", startUsage: `{"input_tokens":0,"output_tokens":0}`, deltaUsage: `{"output_tokens":0}`, stopReason: "end_turn", streamText: true, wantInput: 1200, wantOutput: 2, wantLocalCount: true},
+		// Upstream sent no usage and no content before EOF: settled at zero.
+		{name: "empty stream without usage is free", startUsage: `{"input_tokens":0,"output_tokens":0}`, wantInput: 1200, wantLocalCount: true, wantFree: true},
 		{name: "zero delta input keeps start input", startUsage: `{"input_tokens":1000,"output_tokens":1}`, deltaUsage: `{"input_tokens":0,"output_tokens":50}`, stopReason: "end_turn", streamText: true, wantInput: 1000, wantOutput: 50},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c, _ := gin.CreateTestContext(httptest.NewRecorder())
 			c.Request = httptest.NewRequest(http.MethodPost, "/v1/messages", nil)
-			info := &relaycommon.RelayInfo{RelayFormat: types.RelayFormatClaude, ChannelMeta: &relaycommon.ChannelMeta{UpstreamModelName: "claude-opus-4-8"}}
+			info := &relaycommon.RelayInfo{RelayFormat: types.RelayFormatClaude, ChannelMeta: &relaycommon.ChannelMeta{UpstreamModelName: "claude-opus-4-8"}, StreamStatus: relaycommon.NewStreamStatus()}
+			info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonEOF, nil)
 			info.SetEstimatePromptTokens(1200)
 			state := &ClaudeResponseInfo{Usage: &dto.Usage{}}
 			start := fmt.Sprintf(`{"type":"message_start","message":{"id":"msg_1","model":"claude-opus-4-8","usage":%s}}`, tc.startUsage)
@@ -57,6 +60,7 @@ func TestClaudeStreamFinalUsageEstimatesOnlyUncountedUsage(t *testing.T) {
 			assert.Equal(t, tc.wantInput, state.Usage.PromptTokens)
 			assert.Equal(t, tc.wantOutput, state.Usage.CompletionTokens)
 			assert.Equal(t, tc.wantLocalCount, common.GetContextKeyBool(c, constant.ContextKeyLocalCountTokens))
+			assert.Equal(t, tc.wantFree, common.GetContextKeyBool(c, constant.ContextKeyEmptyResponseNoCharge))
 			canonical, ok := state.Usage.BillingUsage.CanonicalUsage()
 			require.True(t, ok)
 			assert.Equal(t, tc.wantInput, canonical.PromptTokens, "settlement must bill the same input")

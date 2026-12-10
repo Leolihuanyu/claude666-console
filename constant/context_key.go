@@ -60,6 +60,9 @@ const (
 	ContextKeyUserName    ContextKey = "username"
 
 	ContextKeyLocalCountTokens ContextKey = "local_count_tokens"
+	// ContextKeyEmptyResponseNoCharge is set by stream handlers through
+	// service.MarkEmptyStreamNoCharge; settlement then charges nothing.
+	ContextKeyEmptyResponseNoCharge ContextKey = "empty_response_no_charge"
 
 	ContextKeySystemPromptOverride ContextKey = "system_prompt_override"
 

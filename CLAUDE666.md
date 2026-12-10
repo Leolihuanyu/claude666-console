@@ -363,3 +363,23 @@ Changes made in this fork (branch `claude666`):
   guide lists `scriptNotes`: answer yes when the script asks 「设成默认吗？」
   (the desktop app reads only the default provider), then quit Codex fully
   (⌘Q) and reopen it.
+- Empty streams without usage are free: when upstream ends a stream normally
+  (`done` or EOF) without reporting usage and without any output (no text,
+  reasoning, tool call or image), the request settles at quota 0, the whole
+  pre-consumed quota is refunded, and the consume log is still written with
+  the estimated prompt tokens and `other.admin_info.empty_response_no_charge`
+  = true. Reconciling 2026-12-10 on Gemini channel 13 (OpenAI-compatible
+  requests converted to Gemini) with the upstream `/v1/usage` found 538
+  fewer upstream requests than our 539 zero-output ones, so upstream neither
+  records nor bills them; before this they were charged the local prompt
+  estimate (`billing-usage-gemini-estimated`). Stream handlers mark the case
+  with `service.MarkEmptyStreamNoCharge` (Gemini chat/native/Responses streams
+  through `geminiStreamHandler`, OpenAI chat streams in `OaiStreamHandler`,
+  Claude streams in `HandleStreamFinalResponse` when `message_start` carried no
+  input usage); `PostTextConsumeQuota` waives only when the settled output is
+  0 and there is no tool surcharge. Client disconnects, timeouts and scanner
+  errors keep the estimate, and any output keeps the existing estimated
+  billing. Native Responses streams (`ResponsesUsageAccumulator`, which bills
+  the prompt once `response.created` arrived), Responses→Chat streams
+  (`chat_via_responses.go`), Chat→Responses streams (`responses_via_chat.go`)
+  and non-stream handlers are unchanged.
