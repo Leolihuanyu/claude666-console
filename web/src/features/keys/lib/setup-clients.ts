@@ -128,6 +128,8 @@ export interface SetupClient {
   modelFamily?: ModelFamily
   imports?: SetupImportAction[]
   importSteps?: string[]
+  /** Notes shown under the setup script, for answers the script asks this client about. */
+  scriptNotes?: string[]
   /** Manual steps: the whole guide for `manual`, the collapsed fallback for `script` and `import`. */
   manual?: ManualGuide
   alternatives?: { text: string; clientIds?: string[] }
@@ -210,6 +212,12 @@ export const SETUP_CLIENTS: SetupClient[] = [
     keywords: ['openai', 'gpt'],
     summary: 'Command line, IDE extension and desktop app',
     modelFamily: 'gpt',
+    // The desktop app reads only the default provider of ~/.codex/config.toml
+    // and loads it at launch (setup.sh 2026.12.10-1, tested with Codex 0.171).
+    scriptNotes: [
+      'To use the Codex desktop app, answer yes when the script asks whether to make it the default.',
+      'After setup, quit Codex completely (⌘Q on Mac) and open it again.',
+    ],
     manual: {
       fields: [
         { label: 'base_url', literal: true, value: { kind: 'url', url: 'v1' } },

@@ -340,3 +340,26 @@ Changes made in this fork (branch `claude666`):
   as with model mapping. A channel whose upstream serves the tailed names
   itself sets `"gemini_keep_effort_suffix": true` in its settings JSON
   (no console field) to keep sending them verbatim.
+- Responses stream lifecycle (branch `bugfix/responses-stream-events`):
+  Codex printed `ERROR … OutputTextDelta without active item` once per turn
+  on the gpt group. The gpt channels (type 1) pass `/v1/responses` through
+  (`OaiResponsesStreamHandler`), and the aimover upstream sends a keep-alive
+  disguised as `response.output_text.delta` (`"item_id":"SSE-Keep-Alive"`,
+  `"SSE-Keep-Alive":true`, empty delta) before `response.created`.
+  `isUpstreamResponsesKeepAlive` (`relay/channel/openai/relay_responses.go`)
+  drops it there and in the Responses→Chat/Claude/Gemini handlers
+  (`chat_via_responses.go`); the relay's own `: PING` comments keep idle
+  connections open. The Chat→Responses converter used by Claude, Gemini and
+  chat-only upstreams (`relaykit/relayconvert/internal/oai_chat/to_oai_responses_stream_resp.go`)
+  now follows the OpenAI order under `EmitSequenceNumber` (all host paths):
+  `response.in_progress` after `response.created`, `content_part.added` /
+  `content_part.done` around the message text, and the open message or
+  reasoning item is closed before another item is added (reasoning → message
+  → function calls). `responses_stream_order_test.go` checks the lifecycle
+  for chat, Claude and Gemini streams.
+- Setup wizard, GPT keys: a key in the `gpt` group, or one whose models are
+  all `gpt-` (`isGptOnlyKey` in `setup-links.ts`), gets "This key is in the GPT
+  group. Choose Codex." with a button above the app grid. The Codex script
+  guide lists `scriptNotes`: answer yes when the script asks 「设成默认吗？」
+  (the desktop app reads only the default provider), then quit Codex fully
+  (⌘Q) and reopen it.

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
@@ -77,6 +78,9 @@ func OaiResponsesStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp
 	accumulator := service.NewResponsesUsageAccumulator(info)
 
 	helper.StreamScannerHandler(c, resp, info, func(data string, sr *helper.StreamResult) {
+		if isUpstreamResponsesKeepAlive(data) {
+			return
+		}
 
 		// 检查当前数据是否包含 completed 状态和 usage 信息
 		var streamResponse dto.ResponsesStreamResponse
@@ -102,6 +106,20 @@ func OaiResponsesStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp
 	common.SetContextKey(c, constant.ContextKeyResponseStreamStatus, info.StreamStatus)
 	info.StreamStatus.RequireTerminal()
 	return accumulator.Finish(), nil
+}
+
+// isUpstreamResponsesKeepAlive reports a keep-alive placeholder that some
+// upstream gateways (seen on aimover, 2026-12) send before response.created:
+// {"type":"response.output_text.delta","item_id":"SSE-Keep-Alive","delta":"",
+// "SSE-Keep-Alive":true}. It is a text delta for an item that was never
+// added, so Codex logs "OutputTextDelta without active item" for it and
+// converters would treat it as output. It carries nothing; the relay's own
+// ": PING" comments keep idle client connections open instead.
+func isUpstreamResponsesKeepAlive(data string) bool {
+	if !strings.Contains(data, "SSE-Keep-Alive") {
+		return false
+	}
+	return ojson.Get(data, "SSE-Keep-Alive").Bool() || ojson.Get(data, "item_id").Str == "SSE-Keep-Alive"
 }
 
 func rewriteSGLangResponsesCreatedAt(info *relaycommon.RelayInfo, payload []byte, path string, createdAt dto.IntValue) []byte {

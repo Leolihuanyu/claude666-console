@@ -183,11 +183,16 @@ func (s *ChatToResponsesStreamState) StartHostedTool(start HostedToolStreamStart
 		tool.Output.ServerLabel = start.ServerLabel
 		tool.Output.Arguments = arguments
 	}
+	events := s.ensureCreated()
+	if s.EmitSequenceNumber {
+		status := s.outputStatus()
+		events = append(events, s.closeText(status)...)
+		events = append(events, s.closeReasoning(status)...)
+	}
 	outputIndex := s.nextHostedIndex(start.ID)
 	tool.OutputIndex = outputIndex
 	s.hostedByID[start.ID] = tool
 
-	events := s.ensureCreated()
 	addedItem := cloneHostedOutput(&tool.Output)
 	if start.Type == "mcp_call" {
 		addedItem.Arguments = json.RawMessage(`""`)
@@ -378,10 +383,17 @@ func (s *ChatToResponsesStreamState) ensureCreated() []ChatToResponsesStreamEven
 		return nil
 	}
 	s.sentCreated = true
-	return []ChatToResponsesStreamEvent{s.event(responsesEventCreated, dto.ResponsesStreamResponse{
+	events := []ChatToResponsesStreamEvent{s.event(responsesEventCreated, dto.ResponsesStreamResponse{
 		Type:     responsesEventCreated,
 		Response: s.createdResponse(),
 	})}
+	if s.EmitSequenceNumber {
+		events = append(events, s.event(responsesEventInProgress, dto.ResponsesStreamResponse{
+			Type:     responsesEventInProgress,
+			Response: s.createdResponse(),
+		}))
+	}
+	return events
 }
 
 func FinalizeChatCompletionsStreamToResponses(state *ChatToResponsesStreamState) []ChatToResponsesStreamEvent {
@@ -431,22 +443,52 @@ func (s *ChatToResponsesStreamState) startText() []ChatToResponsesStreamEvent {
 		s.text.Reset()
 		s.annotations = nil
 	}
-	if !s.textStarted {
-		s.textStarted = true
-		s.textOutputIndex = s.nextIndex(chatToResponsesOutputRef{Kind: "message", Segment: s.textSegment})
-		return []ChatToResponsesStreamEvent{s.event(responsesEventOutputItemAdded, dto.ResponsesStreamResponse{
-			Type:        responsesEventOutputItemAdded,
-			OutputIndex: intPtr(s.textOutputIndex),
-			Item: &dto.ResponsesOutput{
-				Type:    responsesOutputTypeMessage,
-				ID:      s.messageID(),
-				Status:  "in_progress",
-				Role:    "assistant",
-				Content: []dto.ResponsesOutputContent{},
-			},
-		})}
+	if s.textStarted {
+		return nil
 	}
-	return nil
+	var events []ChatToResponsesStreamEvent
+	if s.EmitSequenceNumber {
+		events = s.closeReasoning(s.outputStatus())
+	}
+	s.textStarted = true
+	s.textOutputIndex = s.nextIndex(chatToResponsesOutputRef{Kind: "message", Segment: s.textSegment})
+	events = append(events, s.event(responsesEventOutputItemAdded, dto.ResponsesStreamResponse{
+		Type:        responsesEventOutputItemAdded,
+		OutputIndex: intPtr(s.textOutputIndex),
+		Item: &dto.ResponsesOutput{
+			Type:    responsesOutputTypeMessage,
+			ID:      s.messageID(),
+			Status:  "in_progress",
+			Role:    "assistant",
+			Content: []dto.ResponsesOutputContent{},
+		},
+	}))
+	if s.EmitSequenceNumber {
+		events = append(events, s.event(responsesEventContentPartAdded, dto.ResponsesStreamResponse{
+			Type:         responsesEventContentPartAdded,
+			OutputIndex:  intPtr(s.textOutputIndex),
+			ContentIndex: intPtr(0),
+			ItemID:       s.messageID(),
+			Part:         s.outputTextPart(),
+		}))
+	}
+	return events
+}
+
+// outputTextPart is the message's single output_text part as carried by
+// response.content_part.added / .done.
+func (s *ChatToResponsesStreamState) outputTextPart() *dto.ResponsesReasoningSummaryPart {
+	annotations := []byte(`[]`)
+	if len(s.annotations) > 0 {
+		if encoded, err := kitutil.Marshal(s.annotations); err == nil {
+			annotations = encoded
+		}
+	}
+	return &dto.ResponsesReasoningSummaryPart{
+		Type:        "output_text",
+		Text:        s.text.String(),
+		Annotations: annotations,
+	}
 }
 
 func (s *ChatToResponsesStreamState) appendAnnotationDelta(raw []byte) ([]ChatToResponsesStreamEvent, error) {
@@ -483,6 +525,9 @@ func (s *ChatToResponsesStreamState) appendReasoningDelta(delta string) []ChatTo
 		s.reasoning.Reset()
 	}
 	if !s.reasoningStarted {
+		if s.EmitSequenceNumber {
+			events = append(events, s.closeText(s.outputStatus())...)
+		}
 		s.reasoningStarted = true
 		s.reasoningIndex = s.nextIndex(chatToResponsesOutputRef{Kind: "reasoning", Segment: s.reasoningSegment})
 		events = append(events, s.event(responsesEventOutputItemAdded, dto.ResponsesStreamResponse{
@@ -559,7 +604,7 @@ func (s *ChatToResponsesStreamState) appendToolCallDelta(toolCall dto.ToolCallRe
 	// A nameless call is invalid Responses output, so hold it back until a
 	// valid name arrives. Announcement also determines whether it is custom.
 	if !tool.Announced && tool.Name != "" {
-		events = append(events, s.announceTool(tool))
+		events = append(events, s.announceTool(tool)...)
 		delta = tool.Arguments.String()
 	}
 	if tool.Announced {
@@ -579,8 +624,16 @@ func (s *ChatToResponsesStreamState) appendToolCallDelta(toolCall dto.ToolCallRe
 }
 
 // announceTool also allocates the output index, so a held tool never ends up
-// behind items that were added to the stream before it.
-func (s *ChatToResponsesStreamState) announceTool(tool *chatToResponsesStreamTool) ChatToResponsesStreamEvent {
+// behind items that were added to the stream before it. Under the current wire
+// contract it first closes the open text or reasoning item, as OpenAI never
+// adds an item while a message or reasoning item is still streaming.
+func (s *ChatToResponsesStreamState) announceTool(tool *chatToResponsesStreamTool) []ChatToResponsesStreamEvent {
+	var events []ChatToResponsesStreamEvent
+	if s.EmitSequenceNumber {
+		status := s.outputStatus()
+		events = append(events, s.closeText(status)...)
+		events = append(events, s.closeReasoning(status)...)
+	}
 	tool.Announced = true
 	tool.OutputIndex = s.nextIndex(chatToResponsesOutputRef{Kind: "tool", ToolIndex: tool.ChatIndex})
 	tool.Custom = s.Tools.IsCustomTool(tool.Name)
@@ -599,72 +652,21 @@ func (s *ChatToResponsesStreamState) announceTool(tool *chatToResponsesStreamToo
 		item.Arguments = nil
 		item.Input = []byte(`""`)
 	}
-	return s.event(responsesEventOutputItemAdded, dto.ResponsesStreamResponse{
+	return append(events, s.event(responsesEventOutputItemAdded, dto.ResponsesStreamResponse{
 		Type:        responsesEventOutputItemAdded,
 		OutputIndex: intPtr(tool.OutputIndex),
 		ItemID:      tool.ItemID,
 		Item:        item,
-	})
+	}))
 }
 
 func (s *ChatToResponsesStreamState) doneDeltaEvents() []ChatToResponsesStreamEvent {
 	events := make([]ChatToResponsesStreamEvent, 0)
 	status := s.outputStatus()
-	if s.textStarted && !s.textDone {
-		s.textDone = true
-		textDone := dto.ResponsesStreamResponse{
-			Type:         "response.output_text.done",
-			OutputIndex:  intPtr(s.textOutputIndex),
-			ContentIndex: intPtr(0),
-			ItemID:       s.messageID(),
-		}
-		if s.EmitSequenceNumber {
-			textDone.Text = kitutil.GetPointer(s.text.String())
-		}
-		events = append(events, s.event("response.output_text.done", textDone))
-		closedMessage := s.messageOutput(status)
-		events = append(events, s.event(responsesEventOutputItemDone, dto.ResponsesStreamResponse{
-			Type:        responsesEventOutputItemDone,
-			OutputIndex: intPtr(s.textOutputIndex),
-			Item:        closedMessage,
-		}))
-		s.closedMessages = append(s.closedMessages, *closedMessage)
-	}
-	if s.reasoningStarted && !s.reasoningDone {
-		s.reasoningDone = true
-		reasoningDone := dto.ResponsesStreamResponse{
-			Type:         responsesEventReasoningSummaryDone,
-			OutputIndex:  intPtr(s.reasoningIndex),
-			SummaryIndex: intPtr(0),
-			ItemID:       s.reasoningID(),
-			Part: &dto.ResponsesReasoningSummaryPart{
-				Type: "summary_text",
-				Text: s.reasoning.String(),
-			},
-		}
-		if s.EmitSequenceNumber {
-			reasoningDone.Text = kitutil.GetPointer(s.reasoning.String())
-			reasoningDone.Part = nil
-		}
-		events = append(events, s.event(responsesEventReasoningSummaryDone, reasoningDone))
-		events = append(events, s.event(responsesEventReasoningSummaryPartDone, dto.ResponsesStreamResponse{
-			Type:         responsesEventReasoningSummaryPartDone,
-			OutputIndex:  intPtr(s.reasoningIndex),
-			SummaryIndex: intPtr(0),
-			ItemID:       s.reasoningID(),
-			Part: &dto.ResponsesReasoningSummaryPart{
-				Type: "summary_text",
-				Text: s.reasoning.String(),
-			},
-		}))
-		closedReasoning := s.reasoningOutput(status)
-		events = append(events, s.event(responsesEventOutputItemDone, dto.ResponsesStreamResponse{
-			Type:        responsesEventOutputItemDone,
-			OutputIndex: intPtr(s.reasoningIndex),
-			Item:        closedReasoning,
-		}))
-		s.closedReasonings = append(s.closedReasonings, *closedReasoning)
-	}
+	// Under the current wire contract starting one of these items closes the
+	// other, so at most one is still open here.
+	events = append(events, s.closeText(status)...)
+	events = append(events, s.closeReasoning(status)...)
 	for _, tool := range s.sortedTools() {
 		if tool.Done {
 			continue
@@ -674,7 +676,7 @@ func (s *ChatToResponsesStreamState) doneDeltaEvents() []ChatToResponsesStreamEv
 			if tool.Name == "" {
 				continue
 			}
-			events = append(events, s.announceTool(tool))
+			events = append(events, s.announceTool(tool)...)
 			if !tool.Custom && tool.Arguments.Len() > 0 {
 				events = append(events, s.event(responsesEventFunctionArgsDelta, dto.ResponsesStreamResponse{
 					Type:        responsesEventFunctionArgsDelta,
@@ -751,6 +753,83 @@ func (s *ChatToResponsesStreamState) doneDeltaEvents() []ChatToResponsesStreamEv
 			Item:        cloneHostedOutput(&tool.Output),
 		}))
 	}
+	return events
+}
+
+// closeText finishes the open message item, if any: output_text.done,
+// content_part.done (current wire contract) and output_item.done.
+func (s *ChatToResponsesStreamState) closeText(status string) []ChatToResponsesStreamEvent {
+	if !s.textStarted || s.textDone {
+		return nil
+	}
+	s.textDone = true
+	textDone := dto.ResponsesStreamResponse{
+		Type:         "response.output_text.done",
+		OutputIndex:  intPtr(s.textOutputIndex),
+		ContentIndex: intPtr(0),
+		ItemID:       s.messageID(),
+	}
+	if s.EmitSequenceNumber {
+		textDone.Text = kitutil.GetPointer(s.text.String())
+	}
+	events := []ChatToResponsesStreamEvent{s.event("response.output_text.done", textDone)}
+	if s.EmitSequenceNumber {
+		events = append(events, s.event(responsesEventContentPartDone, dto.ResponsesStreamResponse{
+			Type:         responsesEventContentPartDone,
+			OutputIndex:  intPtr(s.textOutputIndex),
+			ContentIndex: intPtr(0),
+			ItemID:       s.messageID(),
+			Part:         s.outputTextPart(),
+		}))
+	}
+	closedMessage := s.messageOutput(status)
+	events = append(events, s.event(responsesEventOutputItemDone, dto.ResponsesStreamResponse{
+		Type:        responsesEventOutputItemDone,
+		OutputIndex: intPtr(s.textOutputIndex),
+		Item:        closedMessage,
+	}))
+	s.closedMessages = append(s.closedMessages, *closedMessage)
+	return events
+}
+
+// closeReasoning finishes the open reasoning item, if any.
+func (s *ChatToResponsesStreamState) closeReasoning(status string) []ChatToResponsesStreamEvent {
+	if !s.reasoningStarted || s.reasoningDone {
+		return nil
+	}
+	s.reasoningDone = true
+	reasoningDone := dto.ResponsesStreamResponse{
+		Type:         responsesEventReasoningSummaryDone,
+		OutputIndex:  intPtr(s.reasoningIndex),
+		SummaryIndex: intPtr(0),
+		ItemID:       s.reasoningID(),
+		Part: &dto.ResponsesReasoningSummaryPart{
+			Type: "summary_text",
+			Text: s.reasoning.String(),
+		},
+	}
+	if s.EmitSequenceNumber {
+		reasoningDone.Text = kitutil.GetPointer(s.reasoning.String())
+		reasoningDone.Part = nil
+	}
+	events := []ChatToResponsesStreamEvent{s.event(responsesEventReasoningSummaryDone, reasoningDone)}
+	events = append(events, s.event(responsesEventReasoningSummaryPartDone, dto.ResponsesStreamResponse{
+		Type:         responsesEventReasoningSummaryPartDone,
+		OutputIndex:  intPtr(s.reasoningIndex),
+		SummaryIndex: intPtr(0),
+		ItemID:       s.reasoningID(),
+		Part: &dto.ResponsesReasoningSummaryPart{
+			Type: "summary_text",
+			Text: s.reasoning.String(),
+		},
+	}))
+	closedReasoning := s.reasoningOutput(status)
+	events = append(events, s.event(responsesEventOutputItemDone, dto.ResponsesStreamResponse{
+		Type:        responsesEventOutputItemDone,
+		OutputIndex: intPtr(s.reasoningIndex),
+		Item:        closedReasoning,
+	}))
+	s.closedReasonings = append(s.closedReasonings, *closedReasoning)
 	return events
 }
 

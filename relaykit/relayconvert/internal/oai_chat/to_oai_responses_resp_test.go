@@ -432,6 +432,7 @@ func TestChatCompletionsStreamToResponsesRestoresCustomToolCalls(t *testing.T) {
 	}
 	assert.Equal(t, []string{
 		responsesEventCreated,
+		responsesEventInProgress,
 		responsesEventOutputItemAdded,
 		responsesEventOutputItemAdded,
 		responsesEventFunctionArgsDelta,
@@ -443,15 +444,15 @@ func TestChatCompletionsStreamToResponsesRestoresCustomToolCalls(t *testing.T) {
 		responsesEventCompleted,
 	}, types)
 
-	added, err := kitutil.Marshal(events[1].Payload.Item)
+	added, err := kitutil.Marshal(events[2].Payload.Item)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"type":"custom_tool_call","id":"call_exec","status":"in_progress","call_id":"call_exec","name":"exec","input":""}`, string(added))
-	assert.Equal(t, `echo "hi"`, events[4].Payload.Delta)
-	assert.Equal(t, "call_exec", events[4].Payload.ItemID)
-	require.NotNil(t, events[5].Payload.Input)
-	assert.Equal(t, `echo "hi"`, *events[5].Payload.Input)
-	assert.Equal(t, responsesOutputTypeCustomToolCall, events[6].Payload.Item.Type)
-	assert.Equal(t, `"echo \"hi\""`, string(events[6].Payload.Item.Input))
+	assert.Equal(t, `echo "hi"`, events[5].Payload.Delta)
+	assert.Equal(t, "call_exec", events[5].Payload.ItemID)
+	require.NotNil(t, events[6].Payload.Input)
+	assert.Equal(t, `echo "hi"`, *events[6].Payload.Input)
+	assert.Equal(t, responsesOutputTypeCustomToolCall, events[7].Payload.Item.Type)
+	assert.Equal(t, `"echo \"hi\""`, string(events[7].Payload.Item.Input))
 
 	output := events[len(events)-1].Payload.Response.Output
 	require.Len(t, output, 2)

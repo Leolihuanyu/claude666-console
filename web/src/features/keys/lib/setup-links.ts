@@ -55,6 +55,21 @@ export function pickSetupModel(models: string[], family?: ModelFamily): string {
   return models[0] ?? DEFAULT_SETUP_MODEL
 }
 
+/** Group whose channels serve only GPT models (`GPT满血`). */
+export const GPT_GROUP = 'gpt'
+
+/**
+ * Whether the key reaches GPT models only: it is in the GPT group, or every
+ * model it may call is a `gpt-` model. Such a key belongs in Codex.
+ */
+export function isGptOnlyKey(
+  token: { group?: string | null },
+  models: string[]
+): boolean {
+  if (token.group === GPT_GROUP) return true
+  return models.length > 0 && models.every((m) => m.startsWith('gpt-'))
+}
+
 /** Models the key may call: its own limit list when set, else every model of the user. */
 export function tokenModels(
   token: { model_limits_enabled: boolean; model_limits?: string | null },

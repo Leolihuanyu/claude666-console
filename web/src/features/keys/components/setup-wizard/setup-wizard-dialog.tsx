@@ -17,7 +17,11 @@ import { getUserModels } from '@/lib/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import type { SetupClient, SetupContext } from '../../lib/setup-clients'
-import { pickSetupModel, tokenModels } from '../../lib/setup-links'
+import {
+  isGptOnlyKey,
+  pickSetupModel,
+  tokenModels,
+} from '../../lib/setup-links'
 import type { ApiKey } from '../../types'
 import { ClientGuide } from './client-guide'
 import { ClientPicker } from './client-picker'
@@ -101,7 +105,12 @@ export function SetupWizardDialog(props: SetupWizardDialogProps) {
       bodyClassName='space-y-4'
     >
       {client === null ? (
-        <ClientPicker onSelect={setClient} />
+        <ClientPicker
+          onSelect={setClient}
+          gptOnlyKey={
+            props.token !== null && isGptOnlyKey(props.token, models)
+          }
+        />
       ) : (
         <div className='space-y-4'>
           <Button

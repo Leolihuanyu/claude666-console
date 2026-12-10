@@ -582,6 +582,9 @@ type ResponsesOutputContent struct {
 type ResponsesReasoningSummaryPart struct {
 	Type string `json:"type"`
 	Text string `json:"text"`
+	// Annotations is set only on output_text parts of response.content_part.*
+	// stream events, where the OpenAI wire format always carries the array.
+	Annotations json.RawMessage `json:"annotations,omitempty"`
 }
 
 const (

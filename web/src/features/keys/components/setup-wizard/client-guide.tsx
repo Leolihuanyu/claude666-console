@@ -7,6 +7,7 @@ import {
   Download,
   ExternalLink,
   FlaskConical,
+  Info,
   Terminal,
   TriangleAlert,
 } from 'lucide-react'
@@ -80,7 +81,9 @@ export function ClientGuide(props: ClientGuideProps) {
         </div>
       </div>
 
-      {client.tier === 'script' && <ScriptPanel ctx={props.ctx} />}
+      {client.tier === 'script' && (
+        <ScriptPanel ctx={props.ctx} notes={client.scriptNotes} />
+      )}
       {client.tier === 'import' && (
         <ImportPanel client={client} ctx={props.ctx} />
       )}
@@ -112,7 +115,7 @@ export function ClientGuide(props: ClientGuideProps) {
   )
 }
 
-function ScriptPanel(props: { ctx: SetupContext }) {
+function ScriptPanel(props: { ctx: SetupContext; notes?: string[] }) {
   const { t } = useTranslation()
   const isWindows =
     typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent)
@@ -199,6 +202,20 @@ function ScriptPanel(props: { ctx: SetupContext }) {
           )}
         </p>
       </div>
+
+      {props.notes && props.notes.length > 0 && (
+        <Alert>
+          <Info aria-hidden='true' />
+          <AlertTitle>{t('Before you start')}</AlertTitle>
+          <AlertDescription>
+            <ul className='list-disc space-y-1 ps-4'>
+              {props.notes.map((note) => (
+                <li key={note}>{t(note)}</li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Button
         variant='link'

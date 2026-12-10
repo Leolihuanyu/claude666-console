@@ -51,13 +51,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function renderWizard() {
+function renderWizard(token: ApiKey = TOKEN) {
   render(
     <QueryClientProvider client={queryClient}>
       <SetupWizardDialog
         open
         onOpenChange={vi.fn()}
-        token={TOKEN}
+        token={token}
         tokenKey={FULL_KEY}
       />
     </QueryClientProvider>
@@ -163,6 +163,44 @@ describe('setup wizard', () => {
     expect(String(assign.mock.calls[0][0])).toMatch(
       /^cherrystudio:\/\/providers\/api-keys\?v=1&data=/
     )
+  })
+
+  it('steers a GPT group key to Codex and explains the desktop app steps', async () => {
+    renderWizard({ ...TOKEN, group: 'gpt', model_limits_enabled: false })
+    const user = userEvent.setup()
+
+    expect(
+      screen.getByText('This key is in the GPT group. Choose Codex.')
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Choose Codex' }))
+
+    expect(screen.getByRole('heading', { name: 'Codex' })).toBeVisible()
+    expect(
+      screen.getByText('Command line, IDE extension and desktop app')
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        'To use the Codex desktop app, answer yes when the script asks whether to make it the default.'
+      )
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        'After setup, quit Codex completely (⌘Q on Mac) and open it again.'
+      )
+    ).toBeVisible()
+  })
+
+  it('does not steer keys that also reach Claude models', async () => {
+    renderWizard()
+    const user = userEvent.setup()
+
+    expect(
+      screen.queryByText('This key is in the GPT group. Choose Codex.')
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Claude Code' }))
+    expect(
+      screen.queryByText(/answer yes when the script asks/)
+    ).not.toBeInTheDocument()
   })
 
   it('labels the Windows script as beta and points to the manual setup', async () => {
