@@ -469,6 +469,63 @@ func TestOaiResponsesStreamHandlerDoesNotCountPartialImageEvent(t *testing.T) {
 	assert.Equal(t, 0, info.ResponsesUsageInfo.BuiltInTools[dto.BuildInToolImageGeneration].CallCount)
 }
 
+// An upstream keep-alive disguised as a text delta for an item that was never
+// added (observed from aimover before response.created) made Codex print
+// "OutputTextDelta without active item" on every turn; it must not reach the
+// client, while the real lifecycle and usage pass through unchanged.
+func TestOaiResponsesStreamHandlerDropsUpstreamKeepAlive(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	oldTimeout := constant.StreamingTimeout
+	constant.StreamingTimeout = 30
+	t.Cleanup(func() { constant.StreamingTimeout = oldTimeout })
+
+	upstream := "event: response.output_text.delta\n" +
+		`data: {"type":"response.output_text.delta","item_id":"SSE-Keep-Alive","output_index":0,"content_index":0,"delta":"","SSE-Keep-Alive":true}` + "\n\n" +
+		`data: {"type":"response.created","sequence_number":0,"response":{"id":"resp_1","status":"in_progress","output":[]}}` + "\n\n" +
+		`data: {"type":"response.in_progress","sequence_number":1,"response":{"id":"resp_1","status":"in_progress","output":[]}}` + "\n\n" +
+		`data: {"type":"response.output_item.added","sequence_number":2,"output_index":0,"item":{"id":"msg_1","type":"message","status":"in_progress","role":"assistant","content":[]}}` + "\n\n" +
+		`data: {"type":"response.content_part.added","sequence_number":3,"item_id":"msg_1","output_index":0,"content_index":0,"part":{"type":"output_text","text":"","annotations":[]}}` + "\n\n" +
+		`data: {"type":"response.output_text.delta","sequence_number":4,"item_id":"msg_1","output_index":0,"content_index":0,"delta":"hi"}` + "\n\n" +
+		`data: {"type":"response.completed","sequence_number":5,"response":{"id":"resp_1","status":"completed","output":[],"usage":{"input_tokens":3,"output_tokens":1,"total_tokens":4}}}` + "\n\n"
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+	info := &relaycommon.RelayInfo{
+		OriginModelName: "gpt-6.2-sol",
+		DisablePing:     true,
+		ChannelMeta:     &relaycommon.ChannelMeta{UpstreamModelName: "gpt-6.2-sol"},
+	}
+	resp := &http.Response{
+		StatusCode: http.StatusOK,
+		Body:       io.NopCloser(strings.NewReader(upstream)),
+		Header:     http.Header{"Content-Type": []string{"text/event-stream"}},
+	}
+
+	usage, apiErr := OaiResponsesStreamHandler(c, info, resp)
+	require.Nil(t, apiErr)
+	require.NotNil(t, usage)
+	assert.Equal(t, 3, usage.PromptTokens)
+	assert.Equal(t, 1, usage.CompletionTokens)
+
+	body := w.Body.String()
+	assert.NotContains(t, body, "SSE-Keep-Alive")
+	var gotTypes []string
+	for line := range strings.SplitSeq(body, "\n") {
+		if eventType, ok := strings.CutPrefix(line, "event: "); ok {
+			gotTypes = append(gotTypes, eventType)
+		}
+	}
+	assert.Equal(t, []string{
+		"response.created",
+		"response.in_progress",
+		"response.output_item.added",
+		"response.content_part.added",
+		"response.output_text.delta",
+		"response.completed",
+	}, gotTypes)
+}
+
 // The 12h cache-write split reaches billing from JSON, stream and compaction
 // responses. The usage is the OpenAI prompt caching guide example.
 func TestOaiResponsesHandlersKeepCacheWriteTTLSplit(t *testing.T) {

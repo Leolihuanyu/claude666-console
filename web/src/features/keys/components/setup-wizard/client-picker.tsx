@@ -2,11 +2,18 @@
 Claude服务站 changes to new-api, distributed under the same
 GNU Affero General Public License v3.0 (see LICENSE and NOTICE).
 */
-import { Search } from 'lucide-react'
+import { Info, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '@/components/empty-state'
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
@@ -31,6 +38,8 @@ export function SetupClientIcon(props: { client: SetupClient; size: number }) {
 
 interface ClientPickerProps {
   onSelect: (client: SetupClient) => void
+  /** The key reaches GPT models only, so Codex is the app to pick. */
+  gptOnlyKey?: boolean
 }
 
 /** "What do you use?" grid of clients, grouped by category, with search. */
@@ -47,8 +56,27 @@ export function ClientPicker(props: ClientPickerProps) {
     )
   })
 
+  const codex = SETUP_CLIENTS.find((client) => client.id === 'codex')
+
   return (
     <div className='space-y-4'>
+      {props.gptOnlyKey && codex && (
+        <Alert>
+          <Info aria-hidden='true' />
+          <AlertTitle>{t('This key is in the GPT group. Choose Codex.')}</AlertTitle>
+          <AlertDescription>
+            {t(
+              'GPT models are meant for Codex (command line, IDE extension and desktop app).'
+            )}
+          </AlertDescription>
+          <AlertAction>
+            <Button size='sm' onClick={() => props.onSelect(codex)}>
+              {t('Choose Codex')}
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
+
       <div className='space-y-2'>
         <p className='text-base font-medium'>{t('What do you use?')}</p>
         <div className='relative'>

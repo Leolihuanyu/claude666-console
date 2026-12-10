@@ -15,6 +15,7 @@ import {
   buildChatboxUrl,
   buildCherryStudioUrl,
   buildNextChatUrl,
+  isGptOnlyKey,
   maskKey,
   SETUP_SCRIPT,
   pickSetupModel,
@@ -87,6 +88,23 @@ describe('tokenModels', () => {
     expect(
       tokenModels({ model_limits_enabled: false, model_limits: 'a' }, ['x'])
     ).toEqual(['x'])
+  })
+})
+
+describe('isGptOnlyKey', () => {
+  it('flags keys of the GPT group whatever their model list', () => {
+    expect(isGptOnlyKey({ group: 'gpt' }, [])).toBe(true)
+    expect(isGptOnlyKey({ group: 'gpt' }, ['claude-sonnet-5-5'])).toBe(true)
+  })
+
+  it('flags keys of other groups only when every model is a GPT model', () => {
+    expect(isGptOnlyKey({ group: '' }, ['gpt-6.2-sol', 'gpt-6-luna'])).toBe(
+      true
+    )
+    expect(
+      isGptOnlyKey({ group: 'default' }, ['gpt-6.2-sol', 'claude-opus-5-5'])
+    ).toBe(false)
+    expect(isGptOnlyKey({ group: null }, [])).toBe(false)
   })
 })
 
