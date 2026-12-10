@@ -92,6 +92,41 @@ func TestSumUserUsageAppliesFilterAndDefaultsToConsumeAndError(t *testing.T) {
 	assert.Equal(t, ConsoleUsageSummary{Requests: 1, Failed: 1}, failed)
 }
 
+func TestSumUserUsageByHourAddsUpToSummary(t *testing.T) {
+	truncateTables(t)
+	const hour = int64(1_800_000_000) // a whole UTC hour
+	insertConsoleLog(t, 7, LogTypeConsume, "claude-sonnet-4-5", hour+10, 100, 50, 300, `{"claude":true,"cache_tokens":900}`)
+	insertConsoleLog(t, 7, LogTypeError, "gpt-5", hour+3599, 0, 0, 0, ``)
+	insertConsoleLog(t, 7, LogTypeConsume, "gpt-5", hour+7200+5, 1000, 20, 200, `{"cache_tokens":400}`)
+	insertConsoleLog(t, 7, LogTypeTopup, "", hour+20, 0, 0, 5000, ``)           // not usage
+	insertConsoleLog(t, 8, LogTypeConsume, "gpt-5", hour+30, 999, 999, 999, ``) // someone else
+
+	filter := LogFilter{StartTimestamp: hour}
+	hours, err := SumUserUsageByHour(7, filter, 0)
+	require.NoError(t, err)
+	assert.Equal(t, []ConsoleUsageHour{
+		{Start: hour, Requests: 2, InputTokens: 1000, OutputTokens: 50, Quota: 300},
+		{Start: hour + 7200, Requests: 1, InputTokens: 1000, OutputTokens: 20, Quota: 200},
+	}, hours, "empty hours are left out; Anthropic cache reads count as input")
+
+	summary, err := SumUserUsage(7, filter)
+	require.NoError(t, err)
+	var total ConsoleUsageHour
+	for _, h := range hours {
+		total.Requests += h.Requests
+		total.InputTokens += h.InputTokens
+		total.OutputTokens += h.OutputTokens
+		total.Quota += h.Quota
+	}
+	assert.Equal(t, ConsoleUsageHour{Requests: summary.Requests, InputTokens: summary.InputTokens,
+		OutputTokens: summary.OutputTokens, Quota: summary.Quota}, total)
+
+	// UTC+5:30: local hours start at half past the UTC hour.
+	shifted, err := SumUserUsageByHour(7, filter, 1800)
+	require.NoError(t, err)
+	assert.Equal(t, []int64{hour - 1800, hour + 1800, hour + 5400}, []int64{shifted[0].Start, shifted[1].Start, shifted[2].Start})
+}
+
 func TestBuildConsoleServiceStatus(t *testing.T) {
 	truncateTables(t)
 	const since = int64(1_800_000_000)
@@ -216,6 +251,9 @@ func TestConsoleQueriesDatabaseMatrix(t *testing.T) {
 			summary, err := SumUserUsage(7, LogFilter{StartTimestamp: start, TokenName: "laptop", Group: ""})
 			require.NoError(t, err)
 			assert.Equal(t, ConsoleUsageSummary{Requests: 3, Failed: 1, InputTokens: 2000, OutputTokens: 70, CacheReadTokens: 1300, Quota: 500}, summary)
+			hours, err := SumUserUsageByHour(7, LogFilter{StartTimestamp: start}, 1800)
+			require.NoError(t, err)
+			assert.Equal(t, []ConsoleUsageHour{{Start: start - 1800, Requests: 3, InputTokens: 2000, OutputTokens: 70, Quota: 500}}, hours)
 			listed, total, err := GetUserLogs(7, LogFilter{StartTimestamp: start, Types: []int{LogTypeConsume, LogTypeError}}, 0, 10)
 			require.NoError(t, err)
 			assert.Equal(t, int64(3), total)

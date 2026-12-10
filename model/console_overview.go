@@ -256,6 +256,81 @@ func SumUserUsage(userId int, filter LogFilter) (ConsoleUsageSummary, error) {
 	return summary, nil
 }
 
+// ConsoleUsageHour is one hour of a user's usage: Start is the Unix time the
+// hour begins, InputTokens counts cache tokens as ConsoleUsageSummary does.
+type ConsoleUsageHour struct {
+	Start        int64 `json:"start"`
+	Requests     int64 `json:"requests"`
+	InputTokens  int64 `json:"input_tokens"`
+	OutputTokens int64 `json:"output_tokens"`
+	Quota        int64 `json:"quota"`
+}
+
+// SumUserUsageByHour splits SumUserUsage into hours, oldest first; hours
+// without logs are left out. An hour starts where (created_at + offset) is a
+// multiple of 3600, so offset (0–3599) aligns hours to a time zone whose
+// offset is not whole hours. Cache tokens come from the same newest
+// consoleScanLimit consume logs as in SumUserUsage, so the hours always add up
+// to its totals.
+func SumUserUsageByHour(userId int, filter LogFilter, offset int64) ([]ConsoleUsageHour, error) {
+	if filter.Type == LogTypeUnknown && len(filter.Types) == 0 {
+		filter.Types = []int{LogTypeConsume, LogTypeError}
+	}
+	tx, err := filter.apply(LOG_DB.Table("logs").Where("logs.user_id = ?", userId))
+	if err != nil {
+		return nil, err
+	}
+	// Integer modulo works alike on SQLite, MySQL, PostgreSQL and ClickHouse,
+	// where division and FLOOR do not. Aliases differ from column names
+	// because ClickHouse resolves an alias before the column it shadows.
+	var rows []struct {
+		Bucket        int64
+		Requests      int64
+		PromptSum     int64
+		CompletionSum int64
+		QuotaSum      int64
+	}
+	err = tx.Select("logs.created_at - ((logs.created_at + ?) % 3600) AS bucket, count(*) AS requests, "+
+		"COALESCE(sum(logs.prompt_tokens), 0) AS prompt_sum, COALESCE(sum(logs.completion_tokens), 0) AS completion_sum, "+
+		"COALESCE(sum(logs.quota), 0) AS quota_sum", offset).
+		Group("bucket").Order("bucket").Scan(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	hours := make([]ConsoleUsageHour, len(rows))
+	index := make(map[int64]int, len(rows))
+	for i, row := range rows {
+		hours[i] = ConsoleUsageHour{
+			Start: row.Bucket, Requests: row.Requests, InputTokens: row.PromptSum,
+			OutputTokens: row.CompletionSum, Quota: row.QuotaSum,
+		}
+		index[row.Bucket] = i
+	}
+
+	if tx, err = filter.apply(LOG_DB.Table("logs").Where("logs.user_id = ?", userId)); err != nil {
+		return nil, err
+	}
+	var consumed []struct {
+		CreatedAt    int64
+		PromptTokens int
+		Other        string
+	}
+	if err := tx.Where("logs.type = ?", LogTypeConsume).Select("created_at, prompt_tokens, other").
+		Order("logs.id desc").Limit(consoleScanLimit).Find(&consumed).Error; err != nil {
+		return nil, err
+	}
+	for _, row := range consumed {
+		cache := parseConsoleLogOther(row.Other).inputTokensWithCache(row.PromptTokens) - row.PromptTokens
+		if cache == 0 {
+			continue
+		}
+		if i, ok := index[row.CreatedAt-(row.CreatedAt+offset)%3600]; ok {
+			hours[i].InputTokens += int64(cache)
+		}
+	}
+	return hours, nil
+}
+
 // GetUserTotalPaid sums the money of a user's successful top-ups over all
 // time (CNY for Alipay/Epay orders). Balance-paid subscriptions move no money
 // and are left out, as in the first top-up check of RechargeAlipay.

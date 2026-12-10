@@ -69,6 +69,15 @@ export interface ServiceStatus {
 }
 
 /** GET /api/log/self/summary */
+/** One hour of `/api/log/self/hours`; `start` is the Unix time it begins. */
+export interface UsageHour {
+  start: number
+  requests: number
+  input_tokens: number
+  output_tokens: number
+  quota: number
+}
+
 export interface UsageSummary {
   requests: number
   failed: number

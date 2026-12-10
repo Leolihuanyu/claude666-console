@@ -39,6 +39,7 @@ import {
 } from '@/features/usage-logs/data/schema'
 import { downloadCsv, toCsvLine } from '@/features/usage-logs/lib/export'
 import { parseLogOther } from '@/features/usage-logs/lib/format'
+import { useStatus } from '@/hooks/use-status'
 import { api, getUserModels } from '@/lib/api'
 import { handleServerError } from '@/lib/handle-server-error'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -46,12 +47,21 @@ import { cn } from '@/lib/utils'
 
 import { consoleQueryKeys, getUsageSummary } from './api'
 import { BillingDetailDialog } from './components/billing-detail-dialog'
+import { CustomRangeDialog } from './components/custom-range-dialog'
 import { FilterSelect } from './components/filter-select'
 import { Kpi, Panel } from './components/panel'
+import { UsageChart } from './components/usage-chart'
 import { LOG_TYPE_ERROR, usageCsvHeader, usageCsvRow } from './lib/usage-csv'
+import {
+  type CustomRange,
+  customRangeLabel,
+  customRangeTimestamps,
+  DEFAULT_MAX_RANGE_DAYS,
+  presetRangeStart,
+  type UsagePreset,
+} from './lib/usage-range'
 import { useConsoleFormat } from './lib/use-console-format'
 
-type RangeKey = 'today' | '7d' | '30d' | 'month'
 type StatusKey = 'all' | 'success' | 'failed'
 
 const PAGE_SIZE = 20
@@ -59,14 +69,6 @@ const EXPORT_PAGE_SIZE = 100
 /** Rows an export reads at most; the server stops counting at 10,000 too. */
 const EXPORT_LIMIT = 10_000
 const ALL = '__all'
-
-function rangeStart(range: RangeKey): number {
-  const now = dayjs()
-  if (range === 'today') return now.startOf('day').unix()
-  if (range === '7d') return now.subtract(6, 'day').startOf('day').unix()
-  if (range === '30d') return now.subtract(29, 'day').startOf('day').unix()
-  return now.startOf('month').unix()
-}
 
 interface LogPage {
   items: UsageLog[]
@@ -93,7 +95,10 @@ async function getUsageLogs(params: Record<string, unknown>): Promise<LogPage> {
 export function ConsoleUsagePage() {
   const { t } = useTranslation()
   const format = useConsoleFormat()
-  const [range, setRange] = useState<RangeKey>('7d')
+  const siteStatus = useStatus().status
+  const maxRangeDays = siteStatus?.log_max_range_days || DEFAULT_MAX_RANGE_DAYS
+  const [range, setRange] = useState<UsagePreset | CustomRange>('7d')
+  const [customOpen, setCustomOpen] = useState(false)
   const [model, setModel] = useState(ALL)
   const [keyName, setKeyName] = useState(ALL)
   const [status, setStatus] = useState<StatusKey>('all')
@@ -102,10 +107,13 @@ export function ConsoleUsagePage() {
   const [exporting, setExporting] = useState(false)
 
   const filterParams = useMemo(() => {
-    const params: Record<string, unknown> = {
-      start_timestamp: rangeStart(range),
-      end_timestamp: dayjs().add(1, 'hour').unix(),
-    }
+    const params: Record<string, unknown> =
+      typeof range === 'string'
+        ? {
+            start_timestamp: presetRangeStart(range, new Date()),
+            end_timestamp: dayjs().add(1, 'hour').unix(),
+          }
+        : customRangeTimestamps(range)
     if (model !== ALL) params.model_name = model
     if (keyName !== ALL) params.token_name = keyName
     if (status === 'success') params.type = 2
@@ -297,13 +305,26 @@ export function ConsoleUsagePage() {
           <div className='grid grid-cols-2 gap-2 sm:flex sm:flex-wrap'>
             <FilterSelect
               label={t('Time range')}
-              value={range}
-              onChange={resetPage((v: string) => setRange(v as RangeKey))}
+              value={typeof range === 'string' ? range : 'custom'}
+              valueLabel={
+                typeof range === 'string' ? undefined : customRangeLabel(range)
+              }
+              onChange={(v: string) => {
+                // The custom range applies only once the dialog confirms it,
+                // so cancelling keeps the range in effect.
+                if (v === 'custom') {
+                  setCustomOpen(true)
+                  return
+                }
+                setRange(v as UsagePreset)
+                setPage(1)
+              }}
               options={[
                 { value: 'today', label: t('Today') },
                 { value: '7d', label: t('Last 7 days') },
                 { value: '30d', label: t('Last 30 days') },
                 { value: 'month', label: t('Month to date') },
+                { value: 'custom', label: t('Custom…') },
               ]}
             />
             <FilterSelect
@@ -379,6 +400,18 @@ export function ConsoleUsagePage() {
               unit={format.unit}
             />
           </div>
+
+          <UsageChart
+            params={filterParams}
+            start={Number(filterParams.start_timestamp)}
+            end={Math.min(Number(filterParams.end_timestamp), dayjs().unix())}
+            rangeKey={
+              typeof range === 'string'
+                ? range
+                : `${range.start.getTime()}-${range.end.getTime()}`
+            }
+            format={format}
+          />
 
           {logsQuery.isError ? (
             <ErrorState onRetry={() => void logsQuery.refetch()} />
@@ -482,6 +515,25 @@ export function ConsoleUsagePage() {
             ) : null}
           </div>
         </div>
+        <CustomRangeDialog
+          open={customOpen}
+          onOpenChange={setCustomOpen}
+          initial={
+            typeof range === 'string'
+              ? {
+                  start: dayjs
+                    .unix(Number(filterParams.start_timestamp))
+                    .toDate(),
+                  end: new Date(),
+                }
+              : range
+          }
+          maxDays={maxRangeDays}
+          onApply={(next) => {
+            setRange(next)
+            setPage(1)
+          }}
+        />
         <BillingDetailDialog
           log={selected}
           onOpenChange={(open) => !open && setSelected(null)}

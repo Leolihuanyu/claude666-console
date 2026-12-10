@@ -8053,6 +8053,19 @@
     "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "JSON: корпоративная группа → название для клиента. Видеть и использовать её могут только пользователи этой группы.",
     "Group {{group}} cannot be both user selectable and enterprise exclusive": "Группа {{group}} не может быть одновременно доступной пользователю и корпоративной",
     "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Имя корпоративной группы {{group}} может содержать только буквы, цифры, подчёркивания и дефисы",
-    "Group {{group}} cannot be an enterprise group": "Группа {{group}} не может быть корпоративной"
+    "Group {{group}} cannot be an enterprise group": "Группа {{group}} не может быть корпоративной",
+    "Custom…": "Свой период…",
+    "Custom time range": "Произвольный период",
+    "The end time cannot be in the future": "Время окончания не может быть в будущем",
+    "Times are in your local time zone. The range can be up to {{days}} days.": "Время указано в вашем часовом поясе. Период — не более {{days}} дн.",
+    "By hour": "По часам",
+    "By day": "По дням",
+    "By week": "По неделям",
+    "Usage trend": "Динамика использования",
+    "Metric": "Показатель",
+    "Granularity": "Шаг",
+    "Spent ({{unit}})": "Потрачено ({{unit}})",
+    "The hourly view covers ranges of up to {{days}} days.": "Почасовой вид доступен для периодов до {{days}} дн.",
+    "Invalid time zone offset": "Недопустимое смещение часового пояса"
   }
 }

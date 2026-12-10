@@ -20,7 +20,12 @@ import { api } from '@/lib/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import type { TopUpResult } from './lib/first-topup'
-import type { ConsoleOverview, ServiceStatus, UsageSummary } from './types'
+import type {
+  ConsoleOverview,
+  ServiceStatus,
+  UsageHour,
+  UsageSummary,
+} from './types'
 
 type ApiResponse<T> = {
   success: boolean
@@ -33,6 +38,8 @@ export const consoleQueryKeys = {
   serviceStatus: ['console', 'service-status'] as const,
   usageSummary: (params: Record<string, unknown>) =>
     ['console', 'usage-summary', params] as const,
+  usageHours: (params: Record<string, unknown>) =>
+    ['console', 'usage-hours', params] as const,
 }
 
 export async function getConsoleOverview(): Promise<ConsoleOverview> {
@@ -57,6 +64,16 @@ export async function getUsageSummary(
     { params }
   )
   return requireServerSuccess(res.data).data as UsageSummary
+}
+
+/** The caller's usage per hour, same filters as `getUsageSummary`. */
+export async function getUsageHours(
+  params: Record<string, unknown>
+): Promise<UsageHour[]> {
+  const res = await api.get<ApiResponse<UsageHour[]>>('/api/log/self/hours', {
+    params,
+  })
+  return (requireServerSuccess(res.data).data as UsageHour[] | null) ?? []
 }
 
 /** One of the user's own orders; another user's order reads as not_found. */

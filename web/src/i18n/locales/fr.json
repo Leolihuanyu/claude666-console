@@ -8053,6 +8053,19 @@
     "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "Table JSON groupe entreprise → nom affiché au client. Seuls les utilisateurs du groupe peuvent le voir ou l'utiliser.",
     "Group {{group}} cannot be both user selectable and enterprise exclusive": "Le groupe {{group}} ne peut pas être à la fois sélectionnable et réservé entreprise",
     "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Le nom de groupe entreprise {{group}} ne peut contenir que des lettres, chiffres, tirets bas et tirets",
-    "Group {{group}} cannot be an enterprise group": "Le groupe {{group}} ne peut pas être un groupe entreprise"
+    "Group {{group}} cannot be an enterprise group": "Le groupe {{group}} ne peut pas être un groupe entreprise",
+    "Custom…": "Personnalisé…",
+    "Custom time range": "Période personnalisée",
+    "The end time cannot be in the future": "La fin ne peut pas être dans le futur",
+    "Times are in your local time zone. The range can be up to {{days}} days.": "Heures dans votre fuseau horaire. La période peut atteindre {{days}} jours.",
+    "By hour": "Par heure",
+    "By day": "Par jour",
+    "By week": "Par semaine",
+    "Usage trend": "Tendance d’utilisation",
+    "Metric": "Indicateur",
+    "Granularity": "Granularité",
+    "Spent ({{unit}})": "Dépensé ({{unit}})",
+    "The hourly view covers ranges of up to {{days}} days.": "La vue par heure couvre des périodes de {{days}} jours au plus.",
+    "Invalid time zone offset": "Décalage de fuseau horaire invalide"
   }
 }

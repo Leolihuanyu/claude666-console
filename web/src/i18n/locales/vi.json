@@ -8053,6 +8053,19 @@
     "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "Bản đồ JSON nhóm doanh nghiệp → tên khách hàng nhìn thấy. Chỉ người dùng trong nhóm mới thấy và dùng được.",
     "Group {{group}} cannot be both user selectable and enterprise exclusive": "Nhóm {{group}} không thể vừa cho người dùng chọn vừa riêng doanh nghiệp",
     "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Tên nhóm doanh nghiệp {{group}} chỉ được chứa chữ cái, chữ số, gạch dưới và gạch nối",
-    "Group {{group}} cannot be an enterprise group": "Nhóm {{group}} không thể là nhóm doanh nghiệp"
+    "Group {{group}} cannot be an enterprise group": "Nhóm {{group}} không thể là nhóm doanh nghiệp",
+    "Custom…": "Tùy chỉnh…",
+    "Custom time range": "Khoảng thời gian tùy chỉnh",
+    "The end time cannot be in the future": "Thời gian kết thúc không thể ở tương lai",
+    "Times are in your local time zone. The range can be up to {{days}} days.": "Thời gian theo múi giờ của bạn. Khoảng tối đa {{days}} ngày.",
+    "By hour": "Theo giờ",
+    "By day": "Theo ngày",
+    "By week": "Theo tuần",
+    "Usage trend": "Xu hướng sử dụng",
+    "Metric": "Chỉ số",
+    "Granularity": "Đơn vị thống kê",
+    "Spent ({{unit}})": "Đã chi ({{unit}})",
+    "The hourly view covers ranges of up to {{days}} days.": "Chế độ theo giờ áp dụng cho khoảng tối đa {{days}} ngày.",
+    "Invalid time zone offset": "Độ lệch múi giờ không hợp lệ"
   }
 }

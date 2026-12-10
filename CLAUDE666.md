@@ -229,6 +229,23 @@ Changes made in this fork (branch `claude666`):
   from the newest 20,000 rows). `/api/log/self` also takes `types=2,5`.
   `model/console_overview.go`, `controller/console_overview.go`; access-token
   scopes `usage:read`. Failure counts rely on error logs being enabled.
+- Usage page time range: besides the presets (browser-local days) the select
+  has 自定义…, a dialog with start and end to the minute in local time
+  (`components/custom-range-dialog.tsx`, rules in `lib/usage-range.ts`): end
+  not before start, not after now, and no longer than the status'
+  `log_max_range_days` (365 by default), checked as `limitLogTimeRange` does.
+  The end minute counts whole (`end_timestamp` = :59). Cards, table, chart and
+  CSV all use the same parameters.
+- Usage chart between the cards and the table (`components/usage-chart.tsx`,
+  VChart): spend (default), requests, input or output tokens per hour, day or
+  week, zero-filled. `GET /api/log/self/hours` (`SumUserUsageByHour`, same
+  filters and range limit as `/summary`, `usage:read`) groups by hour with
+  `created_at - ((created_at + offset) % 3600)`; `offset` (0–3599) is the
+  sub-hour part of the browser's UTC offset. Input tokens add cache tokens
+  from the same newest 20,000 rows as `/summary`, so the hours add up to the
+  cards. Days and weeks (Monday start) are added up from hours in the browser.
+  Ranges up to 7 days open by hour, up to 180 by day, longer by week; hours
+  stop at 31 days, weeks need more than 14.
 - `top_ups.bonus_quota` (new column, default 0): the bonus credited with an
   Alipay top-up (first top-up, referral invitee and partner tier bonuses), set
   in `RechargeAlipay`; older orders read 0. Shown as "+N 赠送" in the records.

@@ -38,6 +38,8 @@ export function FilterSelect(props: {
   options: FilterOption[]
   onChange: (value: string) => void
   className?: string
+  /** Shown in the trigger instead of the selected option's label. */
+  valueLabel?: string
 }) {
   return (
     <Select
@@ -49,7 +51,7 @@ export function FilterSelect(props: {
         aria-label={props.label}
         className={cn('bg-card h-9 min-w-0 sm:w-auto', props.className)}
       >
-        <SelectValue />
+        <SelectValue className='truncate'>{props.valueLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         <SelectGroup>

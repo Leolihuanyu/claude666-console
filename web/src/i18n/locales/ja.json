@@ -8053,6 +8053,19 @@
     "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "法人グループ → お客様に表示される名前の JSON マップ。グループ内のユーザーだけが表示・利用できます。",
     "Group {{group}} cannot be both user selectable and enterprise exclusive": "グループ {{group}} を「ユーザー選択可」と「法人専属」の両方にはできません",
     "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "法人グループ名 {{group}} に使えるのは英字・数字・アンダースコア・ハイフンのみです",
-    "Group {{group}} cannot be an enterprise group": "グループ {{group}} は法人専属にできません"
+    "Group {{group}} cannot be an enterprise group": "グループ {{group}} は法人専属にできません",
+    "Custom…": "カスタム…",
+    "Custom time range": "カスタム期間",
+    "The end time cannot be in the future": "終了日時に未来の時刻は指定できません",
+    "Times are in your local time zone. The range can be up to {{days}} days.": "時刻はお使いのタイムゾーンで計算されます。最長 {{days}} 日まで指定できます。",
+    "By hour": "時間別",
+    "By day": "日別",
+    "By week": "週別",
+    "Usage trend": "利用量の推移",
+    "Metric": "指標",
+    "Granularity": "集計単位",
+    "Spent ({{unit}})": "消費（{{unit}}）",
+    "The hourly view covers ranges of up to {{days}} days.": "時間別表示は {{days}} 日以内の期間で利用できます。",
+    "Invalid time zone offset": "タイムゾーンのオフセットが無効です"
   }
 }

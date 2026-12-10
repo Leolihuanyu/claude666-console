@@ -8053,6 +8053,19 @@
     "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "企业分组 → 客户看到的名字的 JSON 映射。只有该分组内的用户能看到和使用它。",
     "Group {{group}} cannot be both user selectable and enterprise exclusive": "分组 {{group}} 不能同时是「用户可选」和「企业专属」",
     "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "企业分组名 {{group}} 只能包含字母、数字、下划线和连字符",
-    "Group {{group}} cannot be an enterprise group": "分组 {{group}} 不能设为企业专属"
+    "Group {{group}} cannot be an enterprise group": "分组 {{group}} 不能设为企业专属",
+    "Custom…": "自定义…",
+    "Custom time range": "自定义时间范围",
+    "The end time cannot be in the future": "结束时间不能晚于当前时间",
+    "Times are in your local time zone. The range can be up to {{days}} days.": "按您所在时区计算，最长可选 {{days}} 天。",
+    "By hour": "按小时",
+    "By day": "按天",
+    "By week": "按周",
+    "Usage trend": "用量趋势",
+    "Metric": "指标",
+    "Granularity": "统计单位",
+    "Spent ({{unit}})": "消耗（{{unit}}）",
+    "The hourly view covers ranges of up to {{days}} days.": "按小时最多可查看 {{days}} 天的区间。",
+    "Invalid time zone offset": "时区偏移无效"
   }
 }

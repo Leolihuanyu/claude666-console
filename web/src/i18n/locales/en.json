@@ -8053,6 +8053,19 @@
     "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.": "JSON map of enterprise group → name its customer sees. Only users in the group can see or use it.",
     "Group {{group}} cannot be both user selectable and enterprise exclusive": "Group {{group}} cannot be both user selectable and enterprise exclusive",
     "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens": "Enterprise group name {{group}} may only contain letters, digits, underscores and hyphens",
-    "Group {{group}} cannot be an enterprise group": "Group {{group}} cannot be an enterprise group"
+    "Group {{group}} cannot be an enterprise group": "Group {{group}} cannot be an enterprise group",
+    "Custom…": "Custom…",
+    "Custom time range": "Custom time range",
+    "The end time cannot be in the future": "The end time cannot be in the future",
+    "Times are in your local time zone. The range can be up to {{days}} days.": "Times are in your local time zone. The range can be up to {{days}} days.",
+    "By hour": "By hour",
+    "By day": "By day",
+    "By week": "By week",
+    "Usage trend": "Usage trend",
+    "Metric": "Metric",
+    "Granularity": "Granularity",
+    "Spent ({{unit}})": "Spent ({{unit}})",
+    "The hourly view covers ranges of up to {{days}} days.": "The hourly view covers ranges of up to {{days}} days.",
+    "Invalid time zone offset": "Invalid time zone offset"
   }
 }

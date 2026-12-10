@@ -5,6 +5,7 @@ package controller
 
 import (
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
@@ -139,4 +140,31 @@ func GetUserUsageSummary(c *gin.Context) {
 		return
 	}
 	common.ApiSuccess(c, summary)
+}
+
+// GetUserUsageHours splits GetUserUsageSummary into hours for the usage chart.
+// Query parameter offset (seconds, 0–3599) aligns hours to the browser's time
+// zone when its offset is not whole hours; days and weeks are added up from
+// hours in the browser so they follow its daylight saving changes.
+func GetUserUsageHours(c *gin.Context) {
+	offset, err := strconv.ParseInt(c.DefaultQuery("offset", "0"), 10, 64)
+	if err != nil || offset < 0 || offset >= 3600 {
+		common.ApiErrorT(c, "Invalid time zone offset")
+		return
+	}
+	filter := logFilterFromQuery(c, false)
+	if c.GetInt("role") < common.RoleAdminUser {
+		startTimestamp, err := limitLogTimeRange(filter.StartTimestamp, filter.EndTimestamp)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		filter.StartTimestamp = startTimestamp
+	}
+	hours, err := model.SumUserUsageByHour(c.GetInt("id"), filter, offset)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccess(c, hours)
 }
