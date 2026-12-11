@@ -22,6 +22,7 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import type { TopUpResult } from './lib/first-topup'
 import type {
   ConsoleOverview,
+  ConsoleTopUpRecord,
   ServiceStatus,
   UsageHour,
   UsageSummary,
@@ -47,6 +48,18 @@ export async function getConsoleOverview(): Promise<ConsoleOverview> {
     '/api/user/console/overview'
   )
   return requireServerSuccess(res.data).data as ConsoleOverview
+}
+
+/** The caller's top-up orders and redeemed codes, newest first. */
+export async function getConsoleTopUps(
+  page: number,
+  pageSize: number
+): Promise<{ items: ConsoleTopUpRecord[]; total: number }> {
+  const res = await api.get<
+    ApiResponse<{ items: ConsoleTopUpRecord[] | null; total: number }>
+  >('/api/user/console/topups', { params: { p: page, page_size: pageSize } })
+  const data = requireServerSuccess(res.data).data
+  return { items: data?.items ?? [], total: data?.total ?? 0 }
 }
 
 export async function getServiceStatus(): Promise<ServiceStatus> {

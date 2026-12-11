@@ -439,3 +439,37 @@ Changes made in this fork (branch `claude666`):
   to 钱包与账单 under it), and a four-question FAQ (where the code is, finding
   it again via the shop's 订单查询, failed redemption, invoices → support).
   `Button` gained a `brand` variant (ink text on gold) and an `xl` size.
+- Redeemed codes in 钱包与账单 (branch `feature/redeem-records`): the top-up
+  records come from `GET /api/user/console/topups` (`GetUserTopUpRecords`,
+  `model/topup_records.go`, access-token scope `wallet:read`), which merges
+  the user's `top_ups` and the codes they redeemed (`redemptions` with
+  `used_user_id`, status used, read Unscoped so a code deleted after use
+  still shows) at read time, newest first by completion (else creation)
+  time, both within the existing 30-day records window, paginated together.
+  A code named `catfk-…` (`CardRedemptionPrefix`, sold in the 云猫 card
+  shop) shows as 云猫充值卡 paid at face value (quota / `QuotaPerUnit`, 1 元 =
+  1 积分); other codes show as 兑换码 with 已付 「—」. The order number is the
+  key's first six characters plus `******`, never the full key. Codes are
+  not written to `top_ups`, so first top-up bonuses, referral rewards,
+  partner commission and `/api/user/topup/info`'s partner offer, which all
+  read `top_ups`, are unchanged (`TestRedeemedCardKeepsFirstTopUpEligibility`).
+  No migration. `/api/user/console/overview` adds `total_card_paid` (CNY)
+  and `total_redeemed_credits` (积分) beside `total_paid`, which keeps its
+  meaning; 累计充值 shows `total_paid + total_card_paid` and names other codes
+  apart (「（另含兑换码 N 积分）」). The old `/api/user/topup/self` is unchanged.
+- Customer-visible top-up logs keep Chinese text in the `content` column
+  (`common.Message.WithLogText`, used by `setContent`): redemption
+  (「使用云猫充值卡充值 50 积分，卡密 xxxxxx******」 / 「使用兑换码充值 …，兑换码 …」;
+  the code ID stays in `content_parts` params), Alipay with its first
+  top-up / referral / partner bonus variants, the inviter's referral reward,
+  Epay and admin-completed orders, and admin quota changes
+  (「管理员增加额度 / 扣减额度 …」, 「管理员将额度从 A 调整为 B」). `content_parts`
+  keep their English keys, so the console still renders them in the
+  viewer's language; the zh translations use the same wording. Existing
+  rows are not rewritten.
+- 云猫充值 card values show only the value (「20 积分」), no ¥ price line; the
+  cards are centred and taller instead.
+- The header brand no longer shows the version label (「未知版本」) for anyone:
+  `SystemUpdateAction presentation='version'` was removed from the app and
+  public headers and `SystemBrand` lost its version line. Admins check for
+  updates in the maintenance settings.

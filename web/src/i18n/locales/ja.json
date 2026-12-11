@@ -8089,7 +8089,6 @@
     "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.": "ショップで支払ってカードコードを受け取り、このページで引き換えるとすぐに反映されます。",
     "Buy in the card shop": "カードショップで購入",
     "Click a value to buy it in the card shop": "金額をクリックするとショップで購入できます",
-    "Buy a {{amount}} {{unit}} card for ¥{{price}}": "{{amount}} {{unit}} のカードを ¥{{price}} で購入",
     "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).": "「カードショップで購入」または金額をクリックして支払います（1 元 = 1 クレジット）。",
     "After payment the shop shows the card code (redemption code); copy it.": "支払い後、ショップにカードコード（引き換えコード）が表示されるのでコピーします。",
     "Paste the card code into the redeem box and click Redeem; the credits arrive right away.": "カードコードを引き換え欄に貼り付けて「引き換え」をクリックすると、すぐに反映されます。",
@@ -8102,6 +8101,11 @@
     "What if the redemption fails?": "引き換えに失敗したら？",
     "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.": "コードが欠けていないか、余分な空白がないか確認してください。各コードは 1 回のみ使えます。それでも失敗する場合は注文番号を添えてサポートへご連絡ください。",
     "Can I get an invoice?": "領収書・請求書は発行できますか？",
-    "Yes. Contact support for invoices, bank transfers or contracts.": "はい。請求書、銀行振込、契約はサポートへご連絡ください。"
+    "Yes. Contact support for invoices, bank transfers or contracts.": "はい。請求書、銀行振込、契約はサポートへご連絡ください。",
+    "Yunmao top-up card": "Yunmao チャージカード",
+    "(plus {{amount}} {{unit}} from redemption codes)": "（ほかに引き換えコード {{amount}} {{unit}}）",
+    "Buy a {{amount}} {{unit}} card": "{{amount}} {{unit}} のカードを購入",
+    "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Yunmao チャージカードで {{quota}} をチャージ、コード {{code}}",
+    "Topped up {{quota}} with redemption code {{code}}": "引き換えコード {{code}} で {{quota}} をチャージ"
   }
 }

@@ -49,6 +49,32 @@ export interface ConsoleOverview {
   today_date: string
   /** Money of all successful top-ups, all time (CNY). */
   total_paid: number
+  /** Face value of redeemed 云猫 card codes, all time (CNY). */
+  total_card_paid?: number
+  /** Credit of other redeemed codes, all time (quota units). */
+  total_redeemed_credits?: number
+}
+
+/**
+ * One line of 钱包与账单's top-up records (GET /api/user/console/topups): a
+ * top-up order or a redeemed code.
+ */
+export interface ConsoleTopUpRecord {
+  /** `t<order id>` or `r<code id>`. */
+  id: string
+  /** Order number, or the redeemed code's first characters, masked. */
+  trade_no: string
+  /** `alipay` and the other gateways, `card` (云猫 card) or `redemption`. */
+  payment_method: string
+  /** CNY paid; null for a code that is not a card. */
+  money: number | null
+  /** Credit in quota units, without the bonus. */
+  amount: number
+  /** Bonus credited with the order, in quota. */
+  bonus_quota: number
+  status: 'success' | 'pending' | 'expired' | string
+  create_time: number
+  complete_time: number
 }
 
 export type ServiceState = 'ok' | 'degraded' | 'unknown'

@@ -4,6 +4,7 @@ import (
 	"os"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/glebarez/sqlite"
@@ -206,13 +207,13 @@ func TestConsoleQueriesDatabaseMatrix(t *testing.T) {
 			common.SetDatabaseTypes(common.DatabaseType(dialect), common.DatabaseType(dialect))
 			initCol()
 			t.Cleanup(func() {
-				assert.NoError(t, db.Migrator().DropTable(&Log{}, &TopUp{}, &QuotaData{}))
+				assert.NoError(t, db.Migrator().DropTable(&Log{}, &TopUp{}, &QuotaData{}, &Redemption{}))
 				DB, LOG_DB = previousDB, previousLogDB
 				common.SetDatabaseTypes(previousMain, previousLog)
 				initCol()
 				assert.NoError(t, sqlDB.Close())
 			})
-			require.NoError(t, db.Migrator().DropTable(&Log{}, &TopUp{}, &QuotaData{}))
+			require.NoError(t, db.Migrator().DropTable(&Log{}, &TopUp{}, &QuotaData{}, &Redemption{}))
 
 			// Upgrade: a released top_ups table with an order, then the new
 			// schema twice (AutoMigrate must be idempotent).
@@ -237,6 +238,25 @@ func TestConsoleQueriesDatabaseMatrix(t *testing.T) {
 			paid, err := GetUserTotalPaid(7)
 			require.NoError(t, err)
 			assert.InDelta(t, 200.0, paid, 1e-9, "successful money top-ups only")
+
+			// Redeemed codes merged into the top-up records and their totals.
+			require.NoError(t, db.AutoMigrate(&Redemption{}))
+			now := time.Now().Unix()
+			require.NoError(t, db.Model(&TopUp{}).Where("user_id = ?", 7).Updates(map[string]any{"create_time": now - 100}).Error)
+			require.NoError(t, db.Create(&Redemption{Name: "catfk-50-20261211", Key: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", Status: common.RedemptionCodeStatusUsed, Quota: 50 * int(common.QuotaPerUnit), RedeemedTime: now, UsedUserId: 7}).Error)
+			gift := &Redemption{Name: "gift", Key: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", Status: common.RedemptionCodeStatusUsed, Quota: 5 * int(common.QuotaPerUnit), RedeemedTime: now - 50, UsedUserId: 7}
+			require.NoError(t, db.Create(gift).Error)
+			require.NoError(t, db.Delete(gift).Error)
+			records, recordTotal, err := GetUserTopUpRecords(7, &common.PageInfo{Page: 1, PageSize: 2})
+			require.NoError(t, err)
+			assert.EqualValues(t, 6, recordTotal)
+			require.Len(t, records, 2)
+			assert.Equal(t, TopUpRecordMethodCard, records[0].PaymentMethod)
+			assert.Equal(t, "aaaaaa******", records[0].TradeNo)
+			assert.Equal(t, TopUpRecordMethodRedemption, records[1].PaymentMethod)
+			redeemed, err := GetUserRedeemedTotals(7)
+			require.NoError(t, err)
+			assert.Equal(t, UserRedeemedTotals{CardPaid: 50, OtherCredits: 5}, redeemed)
 
 			const start = int64(1_800_000_000)
 			insertConsoleLog(t, 7, LogTypeConsume, "claude-sonnet-4-5", start+10, 100, 50, 300, `{"claude":true,"cache_tokens":900,"frt":1500}`)

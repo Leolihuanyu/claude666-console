@@ -77,8 +77,8 @@ func (o *LogOther) MergePublic(values map[string]any) {
 }
 
 // setContent stores structured content under content_parts, which the web
-// console renders in the viewer's language, and returns the English text kept
-// in the content column for exports and API callers.
+// console renders in the viewer's language, and returns the text kept in the
+// content column for exports and API callers: a part's LogText, else English.
 func (o *LogOther) setContent(parts []*common.Message) string {
 	if len(parts) == 0 {
 		return ""
@@ -86,6 +86,10 @@ func (o *LogOther) setContent(parts []*common.Message) string {
 	o.SetPublic(logOtherContentPartsKey, parts)
 	texts := make([]string, 0, len(parts))
 	for _, part := range parts {
+		if part.LogText != "" {
+			texts = append(texts, part.LogText)
+			continue
+		}
 		texts = append(texts, part.Error())
 	}
 	return strings.Join(texts, ", ")

@@ -219,21 +219,22 @@ func RechargeAlipay(tradeNo string, paidAmount string, bonus AlipayBonus, caller
 	var message *common.Message
 	switch {
 	case partnerQuota > 0 && bonusQuota+referral.InviteeQuota > 0:
-		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}", params)
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}} and other bonuses {{extra}}, payment amount: {{amount}}", params).WithLogText("支付宝充值成功，到账 {{quota}}（含合作方首充福利 {{partner}}、其他赠送 {{extra}}），支付金额 {{amount}}")
 	case partnerQuota > 0:
-		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}", params)
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including partner first top-up bonus {{partner}}, payment amount: {{amount}}", params).WithLogText("支付宝充值成功，到账 {{quota}}（含合作方首充福利 {{partner}}），支付金额 {{amount}}")
 	case bonusQuota > 0 && referral.InviteeQuota > 0:
-		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including first top-up bonus {{bonus}} and referral bonus {{referral}}, payment amount: {{amount}}", params)
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including first top-up bonus {{bonus}} and referral bonus {{referral}}, payment amount: {{amount}}", params).WithLogText("支付宝充值成功，到账 {{quota}}（含首充赠送 {{bonus}}、邀请奖励 {{referral}}），支付金额 {{amount}}")
 	case bonusQuota > 0:
-		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including first top-up bonus {{bonus}}, payment amount: {{amount}}", params)
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including first top-up bonus {{bonus}}, payment amount: {{amount}}", params).WithLogText("支付宝充值成功，到账 {{quota}}（含首充赠送 {{bonus}}），支付金额 {{amount}}")
 	case referral.InviteeQuota > 0:
-		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including referral bonus {{referral}}, payment amount: {{amount}}", params)
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}} including referral bonus {{referral}}, payment amount: {{amount}}", params).WithLogText("支付宝充值成功，到账 {{quota}}（含邀请奖励 {{referral}}），支付金额 {{amount}}")
 	default:
-		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", params)
+		message = common.NewMessage("{{provider}} top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}", params).WithLogText("支付宝充值成功，到账 {{quota}}，支付金额 {{amount}}")
 	}
 	RecordTopupLog(topUp.UserId, message, callerIp, topUp.PaymentMethod, PaymentProviderAlipay)
 	if referral.InviterQuota > 0 {
-		RecordLog(referral.InviterId, LogTypeSystem, common.NewMessage("Bonus for an invited user's first top-up {{quota}}", map[string]any{"quota": logger.FormatQuota(referral.InviterQuota)}))
+		RecordLog(referral.InviterId, LogTypeSystem, common.NewMessage("Bonus for an invited user's first top-up {{quota}}", map[string]any{"quota": logger.FormatQuota(referral.InviterQuota)}).
+			WithLogText("邀请的用户完成首次充值，获得邀请奖励 {{quota}}"))
 	}
 	return false, nil
 }

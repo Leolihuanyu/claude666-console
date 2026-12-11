@@ -239,27 +239,18 @@ export function ConsoleCardTopupPage() {
                   href={shopUrl}
                   target='_blank'
                   rel='noopener noreferrer'
-                  aria-label={t(
-                    'Buy a {{amount}} {{unit}} card for ¥{{price}}',
-                    {
-                      amount: format.integer(value),
-                      unit: format.unit,
-                      price: format.integer(value),
-                    }
-                  )}
-                  className='bg-card ring-foreground/10 hover:ring-gold focus-visible:ring-gold flex h-full flex-col gap-1 rounded-xl px-3.5 py-3 ring-1 transition-shadow outline-none hover:ring-2 focus-visible:ring-2 sm:px-4 sm:py-4'
+                  aria-label={t('Buy a {{amount}} {{unit}} card', {
+                    amount: format.integer(value),
+                    unit: format.unit,
+                  })}
+                  className='bg-card ring-foreground/10 hover:ring-gold focus-visible:ring-gold flex h-full items-baseline justify-center rounded-xl px-3.5 py-5 ring-1 transition-shadow outline-none hover:ring-2 focus-visible:ring-2 sm:px-4 sm:py-6'
                 >
-                  <span>
-                    <span className='num text-2xl leading-none font-light tracking-tight'>
-                      {format.integer(value)}
-                    </span>
-                    <small className='text-muted-foreground ms-1 text-xs'>
-                      {format.unit}
-                    </small>
+                  <span className='num text-[28px] leading-none font-light tracking-tight'>
+                    {format.integer(value)}
                   </span>
-                  <span className='text-gold-deep num text-sm'>
-                    ¥{format.integer(value)}
-                  </span>
+                  <small className='text-muted-foreground ms-1 text-xs'>
+                    {format.unit}
+                  </small>
                 </a>
               </li>
             ))}

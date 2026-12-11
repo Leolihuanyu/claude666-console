@@ -17,11 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { getUserBillingHistory } from '@/features/wallet/api'
 import {
   useAffiliate,
   usePayment,
@@ -31,7 +30,7 @@ import {
 import type { TopupInfo } from '@/features/wallet/types'
 import { getSelf } from '@/lib/api'
 
-import { getConsoleOverview } from '../api'
+import { getConsoleOverview, getConsoleTopUps } from '../api'
 import { ConsoleBillingPage } from '../billing'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -47,11 +46,11 @@ vi.mock('@/features/wallet/hooks', () => ({
   usePayment: vi.fn(),
   useAffiliate: vi.fn(),
 }))
-vi.mock('@/features/wallet/api', () => ({ getUserBillingHistory: vi.fn() }))
 vi.mock('@/lib/api', () => ({ getSelf: vi.fn() }))
 vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   getConsoleOverview: vi.fn(),
+  getConsoleTopUps: vi.fn(),
 }))
 vi.mock('@/hooks/use-status', () => ({ useStatus: () => ({ status: {} }) }))
 vi.mock('@/hooks/use-system-config', () => ({
@@ -101,10 +100,7 @@ beforeEach(() => {
     success: true,
     data: { quota: 0, used_quota: 0, aff_quota: 0 },
   } as Awaited<ReturnType<typeof getSelf>>)
-  vi.mocked(getUserBillingHistory).mockResolvedValue({
-    success: true,
-    data: { items: [], total: 0 },
-  } as unknown as Awaited<ReturnType<typeof getUserBillingHistory>>)
+  vi.mocked(getConsoleTopUps).mockResolvedValue({ items: [], total: 0 })
   vi.mocked(getConsoleOverview).mockResolvedValue({
     total_paid: 0,
   } as Awaited<ReturnType<typeof getConsoleOverview>>)
@@ -143,4 +139,84 @@ it('while top-up info loads neither the amount card nor the Top up button shows'
 
   expect(screen.queryByText('Choose an amount')).toBeNull()
   expect(screen.queryByRole('link', { name: 'Top up' })).toBeNull()
+})
+
+it('top-up records list redeemed codes beside Alipay orders, with a card paid at face value and a gift without a price', async () => {
+  setTopupInfo({ enable_online_topup: false })
+  vi.mocked(getConsoleTopUps).mockResolvedValue({
+    total: 3,
+    items: [
+      {
+        id: 'r12',
+        trade_no: 'c0ffee******',
+        payment_method: 'redemption',
+        money: null,
+        amount: 5,
+        bonus_quota: 0,
+        status: 'success',
+        create_time: 1_797_000_300,
+        complete_time: 1_797_000_300,
+      },
+      {
+        id: 't3',
+        trade_no: 'ALI202612110001',
+        payment_method: 'alipay',
+        money: 100,
+        amount: 100,
+        bonus_quota: 15_000_000,
+        status: 'success',
+        create_time: 1_797_000_100,
+        complete_time: 1_797_000_200,
+      },
+      {
+        id: 'r11',
+        trade_no: 'a1b2c3******',
+        payment_method: 'card',
+        money: 50,
+        amount: 50,
+        bonus_quota: 0,
+        status: 'success',
+        create_time: 1_797_000_000,
+        complete_time: 1_797_000_000,
+      },
+    ],
+  })
+  renderPage()
+
+  await screen.findByText('a1b2c3******')
+  const [gift, alipay, card] = screen.getAllByRole('row').slice(1)
+  expect(within(gift).getByText('Redemption code')).toBeInTheDocument()
+  expect(within(gift).getByText('—')).toBeInTheDocument()
+  expect(within(gift).getByText('Credited')).toBeInTheDocument()
+  expect(within(alipay).getByText('Alipay')).toBeInTheDocument()
+  expect(within(card).getByText('Yunmao top-up card')).toBeInTheDocument()
+  expect(within(card).getByText('a1b2c3******')).toBeInTheDocument()
+  expect(within(card).getByText(/50\.00/)).toBeInTheDocument()
+})
+
+it('total paid adds 云猫 cards to money top-ups and names other codes apart', async () => {
+  setTopupInfo({ enable_online_topup: false })
+  vi.mocked(getConsoleOverview).mockResolvedValue({
+    total_paid: 100,
+    total_card_paid: 50,
+    total_redeemed_credits: 5,
+  } as Awaited<ReturnType<typeof getConsoleOverview>>)
+  renderPage()
+
+  const line = (await screen.findByText(/150\.00/)).closest('p')
+  expect(line?.textContent).toMatch(/Total paid/)
+  expect(line?.textContent).toMatch(/plus 5 .* from redemption codes/)
+})
+
+it('total paid names no redemption credit when only cards and Alipay were used', async () => {
+  setTopupInfo({ enable_online_topup: false })
+  vi.mocked(getConsoleOverview).mockResolvedValue({
+    total_paid: 0,
+    total_card_paid: 50,
+    total_redeemed_credits: 0,
+  } as Awaited<ReturnType<typeof getConsoleOverview>>)
+  renderPage()
+
+  const line = (await screen.findByText(/50\.00/)).closest('p')
+  expect(line?.textContent).not.toMatch(/redemption codes/)
 })

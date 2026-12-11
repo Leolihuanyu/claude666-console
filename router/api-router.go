@@ -125,6 +125,7 @@ func SetApiRouter(router *gin.Engine) {
 				// Claude服务站 customer console overview and service status
 				selfRoute.GET("/console/overview", controller.GetConsoleOverview)
 				selfRoute.GET("/console/service-status", controller.GetConsoleServiceStatus)
+				selfRoute.GET("/console/topups", controller.GetConsoleTopUpRecords)
 				selfRoute.GET("/topup/info", controller.GetTopUpInfo)
 				selfRoute.GET("/topup/self", controller.GetUserTopUps)
 				selfRoute.GET("/topup/result", controller.GetSelfTopUpResult)

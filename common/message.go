@@ -15,6 +15,11 @@ import (
 type Message struct {
 	Key    string         `json:"key"`
 	Params map[string]any `json:"params,omitempty"`
+	// LogText, when set, is what a log keeps in its content column instead of
+	// the English rendering. Claude服务站 stores customer-visible top-up logs
+	// in Chinese, because exports and API callers read that column as is;
+	// the console still renders Key in the viewer's language.
+	LogText string `json:"-"`
 }
 
 func NewMessage(key string, params ...map[string]any) *Message {
@@ -25,18 +30,29 @@ func NewMessage(key string, params ...map[string]any) *Message {
 	return message
 }
 
+// WithLogText sets LogText to template, which uses the same {{name}}
+// placeholders as Key, filled from Params. It returns m.
+func (m *Message) WithLogText(template string) *Message {
+	m.LogText = m.render(template)
+	return m
+}
+
 // Error renders the English text, so a Message can be returned as an error and
 // reach the web console through ApiError.
 func (m *Message) Error() string {
+	return m.render(m.Key)
+}
+
+func (m *Message) render(template string) string {
 	if len(m.Params) == 0 {
-		return m.Key
+		return template
 	}
 	// One pass over the key, so a value that contains "{{name}}" stays as is.
 	pairs := make([]string, 0, len(m.Params)*2)
 	for name, value := range m.Params {
 		pairs = append(pairs, "{{"+name+"}}", fmt.Sprint(value))
 	}
-	return strings.NewReplacer(pairs...).Replace(m.Key)
+	return strings.NewReplacer(pairs...).Replace(template)
 }
 
 // Fields returns the response fields the web console translates. Callers put

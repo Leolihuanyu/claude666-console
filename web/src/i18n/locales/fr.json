@@ -8089,7 +8089,6 @@
     "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.": "Payez dans la boutique, recevez un code de carte et échangez-le sur cette page. Les crédits arrivent aussitôt.",
     "Buy in the card shop": "Acheter dans la boutique de cartes",
     "Click a value to buy it in the card shop": "Cliquez sur un montant pour l’acheter dans la boutique",
-    "Buy a {{amount}} {{unit}} card for ¥{{price}}": "Acheter une carte de {{amount}} {{unit}} pour ¥{{price}}",
     "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).": "Cliquez sur « Acheter dans la boutique de cartes » ou sur un montant, puis payez (¥1 = 1 crédit).",
     "After payment the shop shows the card code (redemption code); copy it.": "Après le paiement, la boutique affiche le code de la carte (code d’échange) ; copiez-le.",
     "Paste the card code into the redeem box and click Redeem; the credits arrive right away.": "Collez le code dans le champ d’échange et cliquez sur Échanger ; les crédits arrivent aussitôt.",
@@ -8102,6 +8101,11 @@
     "What if the redemption fails?": "Que faire si l’échange échoue ?",
     "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.": "Vérifiez que le code est complet, sans espaces en trop ; chaque code ne sert qu’une fois. Si cela échoue encore, contactez le support avec votre numéro de commande.",
     "Can I get an invoice?": "Puis-je obtenir une facture ?",
-    "Yes. Contact support for invoices, bank transfers or contracts.": "Oui. Contactez le support pour les factures, virements bancaires ou contrats."
+    "Yes. Contact support for invoices, bank transfers or contracts.": "Oui. Contactez le support pour les factures, virements bancaires ou contrats.",
+    "Yunmao top-up card": "Carte de recharge Yunmao",
+    "(plus {{amount}} {{unit}} from redemption codes)": "(plus {{amount}} {{unit}} via des codes d'échange)",
+    "Buy a {{amount}} {{unit}} card": "Acheter une carte de {{amount}} {{unit}}",
+    "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Recharge de {{quota}} avec une carte Yunmao, code {{code}}",
+    "Topped up {{quota}} with redemption code {{code}}": "Recharge de {{quota}} avec le code d'échange {{code}}"
   }
 }

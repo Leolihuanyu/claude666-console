@@ -34,6 +34,11 @@ type consoleOverviewResponse struct {
 	// TotalPaid is every successful money top-up, all time (the top-up list
 	// only reaches back a limited window).
 	TotalPaid float64 `json:"total_paid"`
+	// TotalCardPaid is the face value (CNY) of redeemed 云猫 card codes and
+	// TotalRedeemedCredits the credit (quota units) of other redeemed codes,
+	// all time. Display only, beside TotalPaid, which keeps its meaning.
+	TotalCardPaid        float64 `json:"total_card_paid"`
+	TotalRedeemedCredits float64 `json:"total_redeemed_credits"`
 }
 
 // consoleHistoryDays reaches back past the start of the previous month, which
@@ -58,6 +63,11 @@ func GetConsoleOverview(c *gin.Context) {
 		return
 	}
 	totalPaid, err := model.GetUserTotalPaid(userId)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	redeemed, err := model.GetUserRedeemedTotals(userId)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -108,7 +118,24 @@ func GetConsoleOverview(c *gin.Context) {
 		Daily:     daily,
 		TodayDate: dayStart.Format("2006-01-02"),
 		TotalPaid: totalPaid,
+
+		TotalCardPaid:        redeemed.CardPaid,
+		TotalRedeemedCredits: redeemed.OtherCredits,
 	})
+}
+
+// GetConsoleTopUpRecords lists the caller's top-up orders and redeemed codes
+// together, newest first, for the records on 钱包与账单.
+func GetConsoleTopUpRecords(c *gin.Context) {
+	pageInfo := common.GetPageQuery(c)
+	records, total, err := model.GetUserTopUpRecords(c.GetInt("id"), pageInfo)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	pageInfo.SetTotal(int(total))
+	pageInfo.SetItems(records)
+	common.ApiSuccess(c, pageInfo)
 }
 
 // GetConsoleServiceStatus returns the recent health of each model family,

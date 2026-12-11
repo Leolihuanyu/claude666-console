@@ -8089,7 +8089,6 @@
     "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.": "Оплатите в магазине, получите код карты и активируйте его на этой странице. Кредиты зачисляются сразу.",
     "Buy in the card shop": "Купить в магазине карт",
     "Click a value to buy it in the card shop": "Нажмите на номинал, чтобы купить его в магазине",
-    "Buy a {{amount}} {{unit}} card for ¥{{price}}": "Купить карту на {{amount}} {{unit}} за ¥{{price}}",
     "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).": "Нажмите «Купить в магазине карт» или номинал и оплатите (¥1 = 1 кредит).",
     "After payment the shop shows the card code (redemption code); copy it.": "После оплаты магазин покажет код карты (код активации); скопируйте его.",
     "Paste the card code into the redeem box and click Redeem; the credits arrive right away.": "Вставьте код в поле активации и нажмите «Активировать»; кредиты зачисляются сразу.",
@@ -8102,6 +8101,11 @@
     "What if the redemption fails?": "Что делать, если активация не прошла?",
     "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.": "Проверьте, что код полный и без лишних пробелов; каждый код действует один раз. Если ошибка повторяется, напишите в поддержку с номером заказа.",
     "Can I get an invoice?": "Можно получить счёт?",
-    "Yes. Contact support for invoices, bank transfers or contracts.": "Да. По счетам, банковским переводам и договорам обращайтесь в поддержку."
+    "Yes. Contact support for invoices, bank transfers or contracts.": "Да. По счетам, банковским переводам и договорам обращайтесь в поддержку.",
+    "Yunmao top-up card": "Карта пополнения Yunmao",
+    "(plus {{amount}} {{unit}} from redemption codes)": "(плюс {{amount}} {{unit}} по кодам погашения)",
+    "Buy a {{amount}} {{unit}} card": "Купить карту на {{amount}} {{unit}}",
+    "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Пополнение на {{quota}} картой Yunmao, код {{code}}",
+    "Topped up {{quota}} with redemption code {{code}}": "Пополнение на {{quota}} кодом погашения {{code}}"
   }
 }

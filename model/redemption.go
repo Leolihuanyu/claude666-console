@@ -3,6 +3,7 @@ package model
 import (
 	"errors"
 	"strconv"
+	"strings"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
@@ -181,7 +182,14 @@ func Redeem(key string, userId int) (quota int, err error) {
 		return 0, ErrRedeemFailed
 	}
 	syncCreditUserQuotaCache(userId, redemption.Quota, common.LogText("redemption"))
-	RecordLog(userId, LogTypeTopup, common.NewMessage("Topped up {{quota}} with a redemption code, code ID {{id}}", map[string]any{"quota": logger.FormatQuota(redemption.Quota), "id": redemption.Id}))
+	params := map[string]any{"quota": logger.FormatQuota(redemption.Quota), "code": maskRedemptionKey(redemption.Key), "id": redemption.Id}
+	if strings.HasPrefix(redemption.Name, CardRedemptionPrefix) {
+		RecordLog(userId, LogTypeTopup, common.NewMessage("Topped up {{quota}} with a Yunmao top-up card, code {{code}}", params).
+			WithLogText("使用云猫充值卡充值 {{quota}}，卡密 {{code}}"))
+	} else {
+		RecordLog(userId, LogTypeTopup, common.NewMessage("Topped up {{quota}} with redemption code {{code}}", params).
+			WithLogText("使用兑换码充值 {{quota}}，兑换码 {{code}}"))
+	}
 	return redemption.Quota, nil
 }
 

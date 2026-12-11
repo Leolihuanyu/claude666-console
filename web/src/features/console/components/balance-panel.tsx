@@ -27,6 +27,7 @@ import { CONTACT_URL } from '@/lib/claude666'
 import { cn } from '@/lib/utils'
 
 import { useConsoleFormat } from '../lib/use-console-format'
+import type { ConsoleOverview } from '../types'
 import { Panel } from './panel'
 
 /**
@@ -40,8 +41,13 @@ export function BalancePanel(props: {
   /** Quota units; null while loading. */
   balance: number | null
   usedQuota: number
-  /** CNY; undefined while loading. */
-  totalPaid: number | undefined
+  /** Top-up totals from the console overview; undefined while loading. */
+  totals:
+    | Pick<
+        ConsoleOverview,
+        'total_paid' | 'total_card_paid' | 'total_redeemed_credits'
+      >
+    | undefined
   showTopUp: boolean
   redemption?: {
     code: string
@@ -58,6 +64,9 @@ export function BalancePanel(props: {
       currency: 'CNY',
     }).format(value)
   const redemption = props.redemption
+  // Money paid is money top-ups plus 云猫 cards at face value; other codes
+  // are credit, not money, so they are named apart instead of added as ¥.
+  const redeemedCredits = props.totals?.total_redeemed_credits ?? 0
 
   return (
     <Panel
@@ -94,8 +103,21 @@ export function BalancePanel(props: {
         <p className='text-muted-foreground text-xs'>
           {t('Total paid')}{' '}
           <span className='num'>
-            {props.totalPaid == null ? '—' : cny(props.totalPaid)}
+            {props.totals == null
+              ? '—'
+              : cny(
+                  props.totals.total_paid + (props.totals.total_card_paid ?? 0)
+                )}
           </span>
+          {redeemedCredits > 0 ? (
+            <>
+              {' '}
+              {t('(plus {{amount}} {{unit}} from redemption codes)', {
+                amount: format.integer(redeemedCredits),
+                unit: format.unit,
+              })}
+            </>
+          ) : null}
           {' · '}
           {t('Total spent')}{' '}
           <span className='num'>{format.amount(props.usedQuota)}</span>

@@ -84,6 +84,7 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"GET /api/user/partner/self":                   accessTokenScopeRule("wallet:read"),
 	"GET /api/user/console/overview":               accessTokenScopeRule("usage:read"),
 	"GET /api/user/console/service-status":         accessTokenScopeRule("usage:read"),
+	"GET /api/user/console/topups":                 accessTokenScopeRule("wallet:read"),
 	"GET /api/user/topup/info":                     accessTokenScopeRule("wallet:read"),
 	"GET /api/user/topup/self":                     accessTokenScopeRule("wallet:read"),
 	"GET /api/user/topup/result":                   accessTokenScopeRule("wallet:read"),

@@ -37,7 +37,6 @@ import { SectionPageLayout } from '@/components/layout'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { getUserBillingHistory } from '@/features/wallet/api'
 import { PaymentConfirmDialog } from '@/features/wallet/components/dialogs/payment-confirm-dialog'
 import { DEFAULT_DISCOUNT_RATE } from '@/features/wallet/constants'
 import {
@@ -51,24 +50,21 @@ import {
   getPaymentIcon,
   getPriceTierDiscount,
 } from '@/features/wallet/lib'
-import type {
-  PaymentMethod,
-  TopupRecord,
-  UserWalletData,
-} from '@/features/wallet/types'
+import type { PaymentMethod, UserWalletData } from '@/features/wallet/types'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
-import { consoleQueryKeys, getConsoleOverview } from './api'
+import { consoleQueryKeys, getConsoleOverview, getConsoleTopUps } from './api'
 import { BalancePanel } from './components/balance-panel'
 import { Panel } from './components/panel'
 import { ReferralSection } from './components/referral-section'
 import { creditedOf, partnerTierBonus } from './lib/first-topup'
 import { useConsoleFormat } from './lib/use-console-format'
 import { usePaymentReturn } from './lib/use-payment-return'
+import type { ConsoleTopUpRecord } from './types'
 
 /** Tiers shown until the server's amount options load (the site's FAQ list). */
 const DEFAULT_TIERS = [20, 50, 100, 200, 500, 1000]
@@ -128,9 +124,7 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
   })
   const recordsQuery = useQuery({
     queryKey: ['console', 'topups', page],
-    queryFn: async () =>
-      requireServerSuccess(await getUserBillingHistory(page, RECORDS_PAGE_SIZE))
-        .data,
+    queryFn: () => getConsoleTopUps(page, RECORDS_PAGE_SIZE),
     placeholderData: keepPreviousData,
   })
   // Totals for all time; the top-up list only reaches back a limited window.
@@ -234,7 +228,12 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
       currency: 'CNY',
     }).format(value)
 
-  const columns: StaticDataTableColumn<TopupRecord>[] = [
+  const credits = (value: number) =>
+    new Intl.NumberFormat(format.locale, { maximumFractionDigits: 2 }).format(
+      value
+    )
+
+  const columns: StaticDataTableColumn<ConsoleTopUpRecord>[] = [
     {
       id: 'time',
       header: t('Time'),
@@ -251,15 +250,20 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
     {
       id: 'method',
       header: t('Payment method'),
-      cell: (r) =>
-        r.payment_method === 'alipay' ? t('Alipay') : r.payment_method,
+      cell: (r) => {
+        if (r.payment_method === 'alipay') return t('Alipay')
+        if (r.payment_method === 'card') return t('Yunmao top-up card')
+        if (r.payment_method === 'redemption') return t('Redemption code')
+        return r.payment_method
+      },
     },
     {
       id: 'money',
       header: t('Paid'),
       className: 'text-end',
       cellClassName: 'num text-end',
-      cell: (r) => cny(r.money),
+      // A redemption code that is not a card paid no known money.
+      cell: (r) => (r.money == null ? '—' : cny(r.money)),
     },
     {
       id: 'credits',
@@ -268,7 +272,7 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
       cellClassName: 'num text-end whitespace-nowrap',
       cell: (r) => (
         <>
-          {format.integer(r.amount * rate)}
+          {credits(r.amount * rate)}
           {r.bonus_quota ? (
             <span className='bg-gold-soft text-gold-deep ms-1.5 rounded-[5px] px-1.5 py-px font-sans text-[11.5px]'>
               {t('+{{amount}} bonus', { amount: format.amount(r.bonus_quota) })}
@@ -478,7 +482,7 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
                 selfQuery.isPending ? null : (selfQuery.data?.quota ?? 0)
               }
               usedQuota={selfQuery.data?.used_quota ?? 0}
-              totalPaid={overviewQuery.data?.total_paid}
+              totals={overviewQuery.data}
               showTopUp={!topupLoading && !canTopUp}
               redemption={
                 topupInfo?.enable_redemption !== false

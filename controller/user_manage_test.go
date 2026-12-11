@@ -15,6 +15,7 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/i18n"
+	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/relaykit/dto"
@@ -239,17 +240,21 @@ func createQuotaTestOperator(t *testing.T, db *gorm.DB, role int) model.User {
 }
 
 func TestManageUserQuotaRecordsTopupAndAudit(t *testing.T) {
+	// The content the customer sees is Chinese (Claude服务站).
+	quotaOverrideContent := func(to int) string {
+		return "管理员将额度从 " + logger.FormatQuota(1000) + " 调整为 " + logger.FormatQuota(to)
+	}
 	for _, tc := range []struct {
 		name, mode, action, content string
 		value, wantQuota            int
 	}{
-		{"add", "add", "user.quota_add", "Increased user quota by 500", 500, 1500},
-		{"subtract", "subtract", "user.quota_subtract", "Decreased user quota by 500", 500, 500},
-		{"override_up", "override", "user.quota_override", "Overrode user quota from 1000 to 1500", 1500, 1500},
-		{"override_down", "override", "user.quota_override", "Overrode user quota from 1000 to 500", 500, 500},
-		{"override_unchanged", "override", "user.quota_override", "Overrode user quota from 1000 to 1000", 1000, 1000},
-		{"override_zero", "override", "user.quota_override", "Overrode user quota from 1000 to 0", 0, 0},
-		{"override_negative", "override", "user.quota_override", "Overrode user quota from 1000 to -1", -1, -1},
+		{"add", "add", "user.quota_add", "管理员增加额度 " + logger.FormatQuota(500), 500, 1500},
+		{"subtract", "subtract", "user.quota_subtract", "管理员扣减额度 " + logger.FormatQuota(500), 500, 500},
+		{"override_up", "override", "user.quota_override", quotaOverrideContent(1500), 1500, 1500},
+		{"override_down", "override", "user.quota_override", quotaOverrideContent(500), 500, 500},
+		{"override_unchanged", "override", "user.quota_override", quotaOverrideContent(1000), 1000, 1000},
+		{"override_zero", "override", "user.quota_override", quotaOverrideContent(0), 0, 0},
+		{"override_negative", "override", "user.quota_override", quotaOverrideContent(-1), -1, -1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			db := setupManageUserTestDB(t)

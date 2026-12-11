@@ -8089,7 +8089,6 @@
     "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.": "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.",
     "Buy in the card shop": "Buy in the card shop",
     "Click a value to buy it in the card shop": "Click a value to buy it in the card shop",
-    "Buy a {{amount}} {{unit}} card for ¥{{price}}": "Buy a {{amount}} {{unit}} card for ¥{{price}}",
     "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).": "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).",
     "After payment the shop shows the card code (redemption code); copy it.": "After payment the shop shows the card code (redemption code); copy it.",
     "Paste the card code into the redeem box and click Redeem; the credits arrive right away.": "Paste the card code into the redeem box and click Redeem; the credits arrive right away.",
@@ -8102,6 +8101,11 @@
     "What if the redemption fails?": "What if the redemption fails?",
     "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.": "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.",
     "Can I get an invoice?": "Can I get an invoice?",
-    "Yes. Contact support for invoices, bank transfers or contracts.": "Yes. Contact support for invoices, bank transfers or contracts."
+    "Yes. Contact support for invoices, bank transfers or contracts.": "Yes. Contact support for invoices, bank transfers or contracts.",
+    "Yunmao top-up card": "Yunmao top-up card",
+    "(plus {{amount}} {{unit}} from redemption codes)": "(plus {{amount}} {{unit}} from redemption codes)",
+    "Buy a {{amount}} {{unit}} card": "Buy a {{amount}} {{unit}} card",
+    "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Topped up {{quota}} with a Yunmao top-up card, code {{code}}",
+    "Topped up {{quota}} with redemption code {{code}}": "Topped up {{quota}} with redemption code {{code}}"
   }
 }

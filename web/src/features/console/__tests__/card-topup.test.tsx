@@ -103,7 +103,7 @@ it('with a shop link the main button opens the configured shop in a new tab', ()
   expect(shop).toHaveAttribute('target', '_blank')
 })
 
-it('every card value is a link to the shop that names its price', () => {
+it('every card value is a link to the shop that shows the value without a price', () => {
   setTopupInfo({ topup_link: SHOP })
   renderPage()
 
@@ -114,9 +114,9 @@ it('every card value is a link to the shop that names its price', () => {
     expect(link).toHaveAttribute('href', SHOP)
     expect(link).toHaveAttribute('target', '_blank')
   }
-  expect(
-    values.getByRole('link', { name: /Buy a 2,?000 .* card for ¥2,?000/ })
-  ).toBeVisible()
+  const largest = values.getByRole('link', { name: /Buy a 2,?000 .* card$/ })
+  expect(largest).toBeVisible()
+  expect(largest).not.toHaveTextContent('¥')
 })
 
 it('the FAQ answers where to find a lost code and points invoices to support', () => {

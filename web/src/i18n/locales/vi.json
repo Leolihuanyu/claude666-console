@@ -8089,7 +8089,6 @@
     "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.": "Thanh toán trong cửa hàng, nhận mã thẻ và đổi trên trang này. Tín dụng vào ngay.",
     "Buy in the card shop": "Mua trong cửa hàng thẻ",
     "Click a value to buy it in the card shop": "Nhấn vào mệnh giá để mua trong cửa hàng",
-    "Buy a {{amount}} {{unit}} card for ¥{{price}}": "Mua thẻ {{amount}} {{unit}} với giá ¥{{price}}",
     "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).": "Nhấn “Mua trong cửa hàng thẻ” hoặc một mệnh giá, rồi thanh toán (¥1 = 1 tín dụng).",
     "After payment the shop shows the card code (redemption code); copy it.": "Sau khi thanh toán, cửa hàng hiển thị mã thẻ (mã đổi); hãy sao chép.",
     "Paste the card code into the redeem box and click Redeem; the credits arrive right away.": "Dán mã thẻ vào ô đổi và nhấn Đổi; tín dụng vào ngay.",
@@ -8102,6 +8101,11 @@
     "What if the redemption fails?": "Đổi mã thất bại thì sao?",
     "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.": "Kiểm tra mã đầy đủ, không có khoảng trắng thừa; mỗi mã chỉ dùng một lần. Nếu vẫn lỗi, hãy liên hệ hỗ trợ kèm mã đơn hàng.",
     "Can I get an invoice?": "Có xuất hóa đơn được không?",
-    "Yes. Contact support for invoices, bank transfers or contracts.": "Có. Liên hệ hỗ trợ để xuất hóa đơn, chuyển khoản hoặc ký hợp đồng."
+    "Yes. Contact support for invoices, bank transfers or contracts.": "Có. Liên hệ hỗ trợ để xuất hóa đơn, chuyển khoản hoặc ký hợp đồng.",
+    "Yunmao top-up card": "Thẻ nạp Yunmao",
+    "(plus {{amount}} {{unit}} from redemption codes)": "(thêm {{amount}} {{unit}} từ mã đổi thưởng)",
+    "Buy a {{amount}} {{unit}} card": "Mua thẻ {{amount}} {{unit}}",
+    "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Nạp {{quota}} bằng thẻ nạp Yunmao, mã {{code}}",
+    "Topped up {{quota}} with redemption code {{code}}": "Nạp {{quota}} bằng mã đổi thưởng {{code}}"
   }
 }

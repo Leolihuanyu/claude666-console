@@ -8089,7 +8089,6 @@
     "Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.": "在商店付款取得卡密，回到本頁兌換，積分立即到帳。",
     "Buy in the card shop": "去儲值卡商店購買",
     "Click a value to buy it in the card shop": "點擊面額即可前往商店購買",
-    "Buy a {{amount}} {{unit}} card for ¥{{price}}": "購買 {{amount}} {{unit}} 儲值卡，¥{{price}}",
     "Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).": "點「去儲值卡商店購買」或任一面額，下單付款（1 元 = 1 積分）。",
     "After payment the shop shows the card code (redemption code); copy it.": "付款後頁面會顯示卡密（兌換碼），複製它。",
     "Paste the card code into the redeem box and click Redeem; the credits arrive right away.": "把卡密貼到兌換框，點「兌換額度」，積分立即到帳。",
@@ -8102,6 +8101,11 @@
     "What if the redemption fails?": "兌換失敗怎麼辦？",
     "Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.": "請確認卡密完整、沒有多餘空格；每個卡密只能兌換一次。仍然失敗請帶上訂單號聯絡客服。",
     "Can I get an invoice?": "可以開發票嗎？",
-    "Yes. Contact support for invoices, bank transfers or contracts.": "可以。開票、對公轉帳或簽合約請聯絡客服。"
+    "Yes. Contact support for invoices, bank transfers or contracts.": "可以。開票、對公轉帳或簽合約請聯絡客服。",
+    "Yunmao top-up card": "雲貓儲值卡",
+    "(plus {{amount}} {{unit}} from redemption codes)": "（另含兌換碼 {{amount}} {{unit}}）",
+    "Buy a {{amount}} {{unit}} card": "購買 {{amount}} {{unit}} 儲值卡",
+    "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "使用雲貓儲值卡儲值 {{quota}}，卡密 {{code}}",
+    "Topped up {{quota}} with redemption code {{code}}": "使用兌換碼儲值 {{quota}}，兌換碼 {{code}}"
   }
 }
