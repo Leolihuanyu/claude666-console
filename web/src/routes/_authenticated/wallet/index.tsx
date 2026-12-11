@@ -25,7 +25,7 @@ const walletSearchSchema = z.object({
 })
 
 // Claude服务站: upstream's wallet is replaced by the customer top-up page
-// (充值与账单), which also holds the referral program. Old links, including
+// (钱包与账单), which also holds the referral program. Old links, including
 // /api/alipay/return's ?paid=<trade_no>, land there.
 export const Route = createFileRoute('/_authenticated/wallet/')({
   validateSearch: walletSearchSchema,

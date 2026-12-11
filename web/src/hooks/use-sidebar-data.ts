@@ -85,7 +85,7 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             icon: ChartNoAxesColumn,
           },
           {
-            title: t('Top-up & billing'),
+            title: t('Wallet & billing'),
             url: '/billing',
             icon: CreditCard,
           },

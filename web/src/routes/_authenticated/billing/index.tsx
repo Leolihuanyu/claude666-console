@@ -26,7 +26,7 @@ const billingSearchSchema = z.object({
   paid: z.string().max(255).optional(),
 })
 
-// Claude服务站: customer top-up and billing (sidebar 充值与账单).
+// Claude服务站: customer top-up and billing (sidebar 钱包与账单).
 export const Route = createFileRoute('/_authenticated/billing/')({
   component: RouteComponent,
   validateSearch: billingSearchSchema,

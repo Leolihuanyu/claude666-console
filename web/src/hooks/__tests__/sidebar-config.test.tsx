@@ -135,7 +135,7 @@ describe('security sidebar visibility', () => {
         .find((group) => group.id === id)
         ?.items.map((item) => item.title)
     expect(titlesOf('general')).toEqual(
-      expect.arrayContaining(['Top-up & billing', 'Yunmao top-up'])
+      expect.arrayContaining(['Wallet & billing', 'Yunmao top-up'])
     )
     expect(titlesOf('tools')).not.toContain('Wallet')
     expect(titlesOf('partner')).toEqual(['Partner Center'])

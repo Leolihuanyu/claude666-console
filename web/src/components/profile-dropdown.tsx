@@ -123,7 +123,7 @@ export function ProfileDropdown() {
           {isWalletVisible && (
             <DropdownMenuItem onClick={() => navigate({ to: '/billing' })}>
               <CreditCard className='size-4' />
-              {t('Top-up & billing')}
+              {t('Wallet & billing')}
             </DropdownMenuItem>
           )}
 

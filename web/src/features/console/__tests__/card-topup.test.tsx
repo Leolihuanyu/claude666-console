@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { useRedemption, useTopupInfo } from '@/features/wallet/hooks'
@@ -28,6 +29,12 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import { ConsoleCardTopupPage } from '../card-topup'
 
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: (props: { to: string; children?: ReactNode }) => (
+    <a href={props.to}>{props.children}</a>
+  ),
+}))
 vi.mock('@/features/wallet/hooks', () => ({
   useTopupInfo: vi.fn(),
   useRedemption: vi.fn(),
@@ -84,18 +91,42 @@ it('with redemption turned off the page is closed even with a shop link', () => 
   renderPage()
 
   expect(screen.getByText('Card top-up is not open yet')).toBeInTheDocument()
-  expect(screen.queryByText('Go to the card shop')).toBeNull()
+  expect(screen.queryByText('Buy in the card shop')).toBeNull()
 })
 
-it('with a shop link step 1 opens the configured shop in a new tab', () => {
+it('with a shop link the main button opens the configured shop in a new tab', () => {
   setTopupInfo({ topup_link: SHOP })
   renderPage()
 
-  const shop = screen.getByRole('button', { name: /Go to the card shop/ })
+  const shop = screen.getByRole('button', { name: /Buy in the card shop/ })
   expect(shop).toHaveAttribute('href', SHOP)
   expect(shop).toHaveAttribute('target', '_blank')
+})
+
+it('every card value is a link to the shop that names its price', () => {
+  setTopupInfo({ topup_link: SHOP })
+  renderPage()
+
   const values = within(screen.getByRole('list', { name: 'Card values' }))
-  expect(values.getAllByRole('listitem')).toHaveLength(7)
+  const links = values.getAllByRole('link')
+  expect(links).toHaveLength(7)
+  for (const link of links) {
+    expect(link).toHaveAttribute('href', SHOP)
+    expect(link).toHaveAttribute('target', '_blank')
+  }
+  expect(
+    values.getByRole('link', { name: /Buy a 2,?000 .* card for ¥2,?000/ })
+  ).toBeVisible()
+})
+
+it('the FAQ answers where to find a lost code and points invoices to support', () => {
+  setTopupInfo({ topup_link: SHOP })
+  renderPage()
+
+  expect(
+    screen.getByText('I closed the page. How do I get the code back?')
+  ).toBeInTheDocument()
+  expect(screen.getByText('Can I get an invoice?')).toBeInTheDocument()
 })
 
 it('redeem stays disabled until a code is pasted', () => {
@@ -119,7 +150,9 @@ it('submitting a pasted code redeems it trimmed and clears the field', async () 
 
 it('a successful redemption updates the balance shown in the sidebar', async () => {
   setTopupInfo({ topup_link: SHOP })
-  useAuthStore.getState().auth.setUser({ id: 2, username: 'alice', role: 1, quota: 0 })
+  useAuthStore
+    .getState()
+    .auth.setUser({ id: 2, username: 'alice', role: 1, quota: 0 })
   renderPage()
   vi.mocked(getSelf).mockResolvedValue({
     success: true,

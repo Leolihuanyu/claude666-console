@@ -17,7 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, KeyRound, ShoppingCart, Store, Ticket } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ExternalLink, ShoppingCart, Store } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -36,39 +37,12 @@ import { consoleQueryKeys } from './api'
 import { Panel } from './components/panel'
 import { useConsoleFormat } from './lib/use-console-format'
 
-/** A numbered step card; the three stack on narrow screens. */
-function StepCard(props: {
-  step: number
-  icon: ReactNode
-  title: string
-  description: string
-  children?: ReactNode
-}) {
-  return (
-    <Panel className='h-full' bodyClassName='flex h-full flex-col gap-3'>
-      <div className='flex items-center gap-2.5'>
-        <span className='bg-gold-soft text-gold-deep num flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium'>
-          {props.step}
-        </span>
-        <span aria-hidden='true' className='text-gold-deep [&>svg]:size-4'>
-          {props.icon}
-        </span>
-        <h2 className='text-foreground text-[15px] font-medium'>
-          {props.title}
-        </h2>
-      </div>
-      <p className='text-muted-foreground text-[13px] leading-relaxed'>
-        {props.description}
-      </p>
-      {props.children}
-    </Panel>
-  )
-}
-
 /**
  * Claude服务站 card top-up (sidebar 云猫充值): customers buy a redemption code
- * in the shop at `TopUpLink` and redeem it here. Without that link, or while
- * redemption is off, the page only points to support.
+ * in the shop at `TopUpLink` and redeem it here. The page leads with the shop
+ * button and the card values (each opens the shop), then the steps beside
+ * the redeem box, then a short FAQ. Without that link, or while redemption is
+ * off, it only points to support.
  */
 export function ConsoleCardTopupPage() {
   const { t } = useTranslation()
@@ -94,7 +68,10 @@ export function ConsoleCardTopupPage() {
     await queryClient.invalidateQueries({ queryKey: ['console'] })
     await queryClient.invalidateQueries({ queryKey: consoleQueryKeys.overview })
     // The sidebar shows the balance from the signed-in user, not the query.
-    const fresh = queryClient.getQueryData<{ quota: number }>(['console', 'self'])
+    const fresh = queryClient.getQueryData<{ quota: number }>([
+      'console',
+      'self',
+    ])
     const { auth } = useAuthStore.getState()
     if (fresh && auth.user) auth.setUser({ ...auth.user, quota: fresh.quota })
   }
@@ -104,15 +81,79 @@ export function ConsoleCardTopupPage() {
       href={CONTACT_URL}
       target='_blank'
       rel='noopener noreferrer'
-      className='text-gold-deep hover:underline'
+      className='text-gold-deep whitespace-nowrap hover:underline'
     >
       {t('Add our support WeChat →')}
     </a>
   )
+  const shopLink = (
+    <a href={shopUrl} target='_blank' rel='noopener noreferrer' />
+  )
+
+  const steps = [
+    {
+      title: t('Buy a top-up card'),
+      description: t(
+        'Click “Buy in the card shop” or a card value, then pay (¥1 = 1 credit).'
+      ),
+    },
+    {
+      title: t('Get the card code'),
+      description: t(
+        'After payment the shop shows the card code (redemption code); copy it.'
+      ),
+    },
+    {
+      title: t('Redeem it'),
+      description: t(
+        'Paste the card code into the redeem box and click Redeem; the credits arrive right away.'
+      ),
+    },
+  ]
+  const faqs: { question: string; answer: ReactNode }[] = [
+    {
+      question: t('Where do I find the card code?'),
+      answer: t(
+        'The shop shows it on the page right after payment; copy it from there.'
+      ),
+    },
+    {
+      question: t('I closed the page. How do I get the code back?'),
+      answer: t(
+        'Open the card shop and use “Order lookup” with the contact or order number you paid with.'
+      ),
+    },
+    {
+      question: t('What if the redemption fails?'),
+      answer: (
+        <>
+          {t(
+            'Check that the code is complete with no extra spaces; each code works only once. If it still fails, contact support with your order number.'
+          )}{' '}
+          {supportLink}
+        </>
+      ),
+    },
+    {
+      question: t('Can I get an invoice?'),
+      answer: (
+        <>
+          {t('Yes. Contact support for invoices, bank transfers or contracts.')}{' '}
+          {supportLink}
+        </>
+      ),
+    },
+  ]
 
   let content: ReactNode
   if (loading) {
-    content = <Skeleton className='h-56 w-full' />
+    content = (
+      <div className='flex flex-col gap-4'>
+        <Skeleton className='h-32 w-full rounded-xl' />
+        <Skeleton className='h-24 w-full rounded-xl' />
+        <Skeleton className='h-56 w-full rounded-xl' />
+      </div>
+    )
   } else if (!open) {
     content = (
       <Panel>
@@ -125,7 +166,11 @@ export function ConsoleCardTopupPage() {
               variant='outline'
               size='sm'
               render={
-                <a href={CONTACT_URL} target='_blank' rel='noopener noreferrer' />
+                <a
+                  href={CONTACT_URL}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                />
               }
             >
               {t('Contact support')}
@@ -136,80 +181,147 @@ export function ConsoleCardTopupPage() {
     )
   } else {
     content = (
-      <div className='flex flex-col gap-4'>
-        <ol className='grid gap-4 md:grid-cols-3'>
-          <li>
-            <StepCard
-              step={1}
-              icon={<ShoppingCart />}
-              title={t('Buy a top-up card')}
-              description={t(
-                'Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).'
+      <div className='flex flex-col gap-5'>
+        <Panel
+          className='ring-gold/30 bg-gold-soft/30 px-5 py-6 sm:px-7'
+          bodyClassName='flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8'
+        >
+          <div className='flex min-w-0 flex-col gap-2'>
+            <h2 className='text-foreground text-lg font-medium'>
+              {t('Buy credits in the card shop')}
+            </h2>
+            <p className='text-muted-foreground text-[13px] leading-relaxed'>
+              {t(
+                'Pay in the shop, get a card code, and redeem it on this page. The credits arrive right away.'
               )}
-            >
-              <ul
-                aria-label={t('Card values')}
-                className='flex flex-wrap gap-1.5'
-              >
-                {CARD_FACE_VALUES.map((value) => (
-                  <li
-                    key={value}
-                    className='bg-muted num rounded-md px-2 py-0.5 text-xs'
-                  >
+            </p>
+            <p className='text-muted-foreground mt-1 text-[13px]'>
+              {t('Current balance')}{' '}
+              {selfQuery.isPending ? (
+                '—'
+              ) : (
+                <span className='num text-foreground text-xl font-light'>
+                  {format.amount(selfQuery.data?.quota ?? 0)}
+                </span>
+              )}{' '}
+              {format.unit}
+            </p>
+          </div>
+          <Button
+            variant='brand'
+            size='xl'
+            className='h-12 w-full px-7 text-base md:w-auto'
+            render={shopLink}
+          >
+            <ShoppingCart data-icon='inline-start' />
+            {t('Buy in the card shop')}
+            <ExternalLink data-icon='inline-end' className='size-4' />
+          </Button>
+        </Panel>
+
+        <section className='flex flex-col gap-2.5'>
+          <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
+            <h2 className='text-muted-foreground text-[13px] font-medium'>
+              {t('Card values')}
+            </h2>
+            <p className='text-muted-foreground text-xs'>
+              {t('Click a value to buy it in the card shop')}
+            </p>
+          </div>
+          <ul
+            aria-label={t('Card values')}
+            className='grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7'
+          >
+            {CARD_FACE_VALUES.map((value) => (
+              // The odd seventh card spans the row on two-column phones.
+              <li key={value} className='max-sm:last:col-span-2'>
+                <a
+                  href={shopUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label={t(
+                    'Buy a {{amount}} {{unit}} card for ¥{{price}}',
+                    {
+                      amount: format.integer(value),
+                      unit: format.unit,
+                      price: format.integer(value),
+                    }
+                  )}
+                  className='bg-card ring-foreground/10 hover:ring-gold focus-visible:ring-gold flex h-full flex-col gap-1 rounded-xl px-3.5 py-3 ring-1 transition-shadow outline-none hover:ring-2 focus-visible:ring-2 sm:px-4 sm:py-4'
+                >
+                  <span>
+                    <span className='num text-2xl leading-none font-light tracking-tight'>
+                      {format.integer(value)}
+                    </span>
+                    <small className='text-muted-foreground ms-1 text-xs'>
+                      {format.unit}
+                    </small>
+                  </span>
+                  <span className='text-gold-deep num text-sm'>
                     ¥{format.integer(value)}
-                  </li>
-                ))}
-              </ul>
-              <Button
-                className='mt-auto self-start'
-                render={
-                  <a href={shopUrl} target='_blank' rel='noopener noreferrer' />
-                }
-              >
-                {t('Go to the card shop')}
-                <ExternalLink data-icon='inline-end' />
-              </Button>
-            </StepCard>
-          </li>
-          <li>
-            <StepCard
-              step={2}
-              icon={<KeyRound />}
-              title={t('Get the card code')}
-              description={t(
-                'After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.'
-              )}
-            />
-          </li>
-          <li>
-            <StepCard
-              step={3}
-              icon={<Ticket />}
-              title={t('Redeem it')}
-              description={t(
-                'Paste the card code below and click Redeem; the credits arrive right away.'
-              )}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className='grid gap-4 lg:grid-cols-2'>
+          <Panel title={t('How it works')}>
+            <ol className='flex flex-col gap-4'>
+              {steps.map((step, index) => (
+                <li key={step.title} className='flex gap-3'>
+                  <span className='bg-gold-soft text-gold-deep num flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium'>
+                    {index + 1}
+                  </span>
+                  <div className='flex flex-col gap-0.5'>
+                    <h3 className='text-foreground text-sm font-medium'>
+                      {step.title}
+                    </h3>
+                    <p className='text-muted-foreground text-[13px] leading-relaxed'>
+                      {step.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+
+          <Panel
+            title={t('Redeem a card code')}
+            className='h-full'
+            bodyClassName='flex h-full flex-col gap-3'
+          >
+            <form
+              className='flex flex-col gap-2.5 sm:flex-row'
+              onSubmit={(event) => {
+                event.preventDefault()
+                void redeem()
+              }}
             >
-              <form
-                className='mt-auto flex gap-2'
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  void redeem()
-                }}
+              <Input
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                placeholder={t('Paste the card code')}
+                aria-label={t('Card code')}
+                autoComplete='off'
+                className='h-11 min-w-0 font-mono text-sm sm:flex-1'
+              />
+              <Button
+                type='submit'
+                size='xl'
+                className='sm:min-w-28'
+                disabled={redeeming || !code.trim()}
               >
-                <Input
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                  placeholder={t('Paste the card code')}
-                  aria-label={t('Card code')}
-                  autoComplete='off'
-                  className='h-9 min-w-0 flex-1 font-mono text-xs'
-                />
-                <Button type='submit' disabled={redeeming || !code.trim()}>
-                  {t('Redeem')}
-                </Button>
-              </form>
-              <p className='text-muted-foreground text-xs'>
+                {t('Redeem')}
+              </Button>
+            </form>
+            <p className='text-muted-foreground text-xs leading-relaxed'>
+              {t('Each card code can be redeemed only once.')}{' '}
+              {t('Having trouble?')} {supportLink}
+            </p>
+            <div className='text-muted-foreground mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-[13px]'>
+              <span>
                 {t('Current balance')}{' '}
                 {selfQuery.isPending ? (
                   '—'
@@ -219,14 +331,28 @@ export function ConsoleCardTopupPage() {
                   </span>
                 )}{' '}
                 {format.unit}
-              </p>
-            </StepCard>
-          </li>
-        </ol>
-        <p className='text-muted-foreground text-xs'>
-          {t('Each card code can be redeemed only once.')}{' '}
-          {t('Having trouble?')} {supportLink}
-        </p>
+              </span>
+              <Link to='/billing' className='text-gold-deep hover:underline'>
+                {t('Wallet & billing')} →
+              </Link>
+            </div>
+          </Panel>
+        </div>
+
+        <Panel title={t('FAQ')}>
+          <dl className='grid gap-x-10 gap-y-4 md:grid-cols-2'>
+            {faqs.map((faq) => (
+              <div key={faq.question} className='flex flex-col gap-1'>
+                <dt className='text-foreground text-sm font-medium'>
+                  {faq.question}
+                </dt>
+                <dd className='text-muted-foreground text-[13px] leading-relaxed'>
+                  {faq.answer}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
       </div>
     )
   }

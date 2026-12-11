@@ -21,9 +21,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import dayjs from 'dayjs'
-import { Gift, Loader2, Store } from 'lucide-react'
+import { Gift, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -37,7 +37,6 @@ import { SectionPageLayout } from '@/components/layout'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
 import { getUserBillingHistory } from '@/features/wallet/api'
 import { PaymentConfirmDialog } from '@/features/wallet/components/dialogs/payment-confirm-dialog'
 import { DEFAULT_DISCOUNT_RATE } from '@/features/wallet/constants'
@@ -60,11 +59,11 @@ import type {
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
-import { CONTACT_URL } from '@/lib/claude666'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
 import { consoleQueryKeys, getConsoleOverview } from './api'
+import { BalancePanel } from './components/balance-panel'
 import { Panel } from './components/panel'
 import { ReferralSection } from './components/referral-section'
 import { creditedOf, partnerTierBonus } from './lib/first-topup'
@@ -117,7 +116,10 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
   const canTopUp = Boolean(
     topupInfo?.enable_online_topup || topupInfo?.enable_stripe_topup
   )
-  const hasCardShop = Boolean(topupInfo?.topup_link?.trim())
+  // Without an online gateway the amount card is left out and the balance
+  // card's Top up button leads to the card top-up page instead. While the
+  // info loads the page assumes that case, which is the usual one.
+  const showAmounts = canTopUp
 
   const selfQuery = useQuery({
     queryKey: ['console', 'self'],
@@ -307,7 +309,7 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
 
   return (
     <SectionPageLayout contained>
-      <SectionPageLayout.Title>{t('Top-up & billing')}</SectionPageLayout.Title>
+      <SectionPageLayout.Title>{t('Wallet & billing')}</SectionPageLayout.Title>
       <SectionPageLayout.Description>
         {t('¥1 = 1 credit · pay as you go · the balance never expires')}
       </SectionPageLayout.Description>
@@ -337,47 +339,14 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
               </AlertDescription>
             </Alert>
           ) : null}
-          <div className='grid gap-4 lg:grid-cols-[2fr_1fr]'>
-            <Panel title={t('Choose an amount')}>
-              {topupLoading ? <Skeleton className='h-40 w-full' /> : null}
-              {!topupLoading && !canTopUp && hasCardShop ? (
-                <EmptyState
-                  icon={Store}
-                  title={t('Online top-up is not open yet')}
-                  description={t(
-                    'Buy a top-up card in the Yunmao shop and redeem it to top up.'
-                  )}
-                  action={
-                    <Button size='sm' render={<Link to='/card-topup' />}>
-                      {t('Go to Yunmao top-up')}
-                    </Button>
-                  }
-                />
-              ) : null}
-              {!topupLoading && !canTopUp && !hasCardShop ? (
-                <EmptyState
-                  title={t('Online top-up is not open yet')}
-                  description={t(
-                    'Contact support to top up; we credit your account right away.'
-                  )}
-                  action={
-                    <Button
-                      variant='outline'
-                      size='sm'
-                      render={
-                        <a
-                          href={CONTACT_URL}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                        />
-                      }
-                    >
-                      {t('Contact support')}
-                    </Button>
-                  }
-                />
-              ) : null}
-              {!topupLoading && canTopUp ? (
+          <div
+            className={cn(
+              'grid gap-4',
+              showAmounts && 'lg:grid-cols-[2fr_1fr]'
+            )}
+          >
+            {showAmounts ? (
+              <Panel title={t('Choose an amount')}>
                 <>
                   <div className='grid grid-cols-2 gap-2.5 sm:grid-cols-3'>
                     {tiers.map((value) => {
@@ -500,71 +469,28 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
                     </span>
                   </div>
                 </>
-              ) : null}
-            </Panel>
+              </Panel>
+            ) : null}
 
-            <Panel title={t('Current balance')}>
-              {selfQuery.isPending ? (
-                <Skeleton className='h-9 w-36' />
-              ) : (
-                <div className='num text-[28px] leading-tight font-light'>
-                  {format.amount(selfQuery.data?.quota ?? 0)}
-                  <small className='text-muted-foreground ms-1 text-[13px]'>
-                    {format.unit}
-                  </small>
-                </div>
-              )}
-              <p className='text-muted-foreground mt-3 text-xs'>
-                {t('Total paid')}{' '}
-                <span className='num'>
-                  {overviewQuery.data == null
-                    ? '—'
-                    : cny(overviewQuery.data.total_paid)}
-                </span>
-                {' · '}
-                {t('Total spent')}{' '}
-                <span className='num'>
-                  {format.amount(selfQuery.data?.used_quota ?? 0)}
-                </span>
-              </p>
-              <div className='text-muted-foreground mt-4 border-t pt-3.5 text-[13px]'>
-                {t('Need a bank transfer, an invoice or a contract?')}
-                <br />
-                <a
-                  href={CONTACT_URL}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='text-gold-deep hover:underline'
-                >
-                  {t('Contact support →')}
-                </a>
-              </div>
-              {topupInfo?.enable_redemption !== false ? (
-                <form
-                  className='mt-4 flex gap-2 border-t pt-3.5'
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    void redeem()
-                  }}
-                >
-                  <Input
-                    value={code}
-                    onChange={(event) => setCode(event.target.value)}
-                    placeholder={t('Redemption code')}
-                    aria-label={t('Redemption code')}
-                    className='h-8 min-w-0 flex-1'
-                  />
-                  <Button
-                    type='submit'
-                    size='sm'
-                    variant='outline'
-                    disabled={redeeming || !code}
-                  >
-                    {t('Redeem')}
-                  </Button>
-                </form>
-              ) : null}
-            </Panel>
+            <BalancePanel
+              wide={!showAmounts}
+              balance={
+                selfQuery.isPending ? null : (selfQuery.data?.quota ?? 0)
+              }
+              usedQuota={selfQuery.data?.used_quota ?? 0}
+              totalPaid={overviewQuery.data?.total_paid}
+              showTopUp={!topupLoading && !canTopUp}
+              redemption={
+                topupInfo?.enable_redemption !== false
+                  ? {
+                      code,
+                      onCodeChange: setCode,
+                      onRedeem: () => void redeem(),
+                      redeeming,
+                    }
+                  : undefined
+              }
+            />
           </div>
 
           <ReferralSection topupInfo={topupInfo} user={selfQuery.data} />
@@ -586,9 +512,11 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
                 emptyContent={
                   <EmptyState
                     title={t('No top-ups yet')}
-                    description={t(
-                      'Pick an amount above to make your first top-up.'
-                    )}
+                    description={
+                      canTopUp
+                        ? t('Pick an amount above to make your first top-up.')
+                        : undefined
+                    }
                   />
                 }
               />

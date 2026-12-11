@@ -194,7 +194,7 @@ Changes made in this fork (branch `claude666`):
   `sidebar` variant, the logo and favicons are the site's L mark
   (`public/favicon.svg`, `logo.png`, `favicon.ico`, `components/leo-mark.tsx`).
   Sidebar (`use-sidebar-data.ts`): 概览 `/dashboard/overview`, 对话
-  `/conversation`, API Key, 用量明细 `/usage`, 充值与账单 `/billing`, 模型与价格
+  `/conversation`, API Key, 用量明细 `/usage`, 钱包与账单 `/billing`, 模型与价格
   `/prices` (the model square inside the console, `Pricing embedded`); 合作 →
   推广中心 for partners; 帮助 → docs and support links (`DOCS_URL`,
   `CONTACT_URL`), account settings. Playground, chat presets, the admin
@@ -424,3 +424,18 @@ Changes made in this fork (branch `claude666`):
   `ReferralInviterBonus` is above 0, and also while the user still has
   rewards to transfer after the bonus was set to 0. Creem and Waffo, which
   only the wallet could run, no longer count as online top-up on 充值与账单.
+- 钱包与账单 (was 充值与账单; key `Wallet & billing`, route `/billing`
+  unchanged; sidebar, page title, profile menu, mobile drawer and admin
+  dashboard card): without an online gateway (`enable_online_topup` /
+  `enable_stripe_topup`) the amount card is left out entirely, and the
+  balance card (`components/balance-panel.tsx`) spans the page as one row:
+  balance with a gold 充值 button to `/card-topup`, totals, and on the right
+  the redemption code and bank transfer / invoice support. With a gateway the
+  amount card and the balance column come back, without that button. Referral
+  card and top-up records are unchanged.
+- 云猫充值 layout: a gold hero with the balance and a large 去充值卡商店购买
+  button, the card values (`CARD_FACE_VALUES`) as price cards that each open
+  the shop, the three steps beside an enlarged redeem box (balance and a link
+  to 钱包与账单 under it), and a four-question FAQ (where the code is, finding
+  it again via the shop's 订单查询, failed redemption, invoices → support).
+  `Button` gained a `brand` variant (ink text on gold) and an `xl` size.

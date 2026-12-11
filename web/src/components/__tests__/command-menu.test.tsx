@@ -107,7 +107,7 @@ test('regular users only find their own console pages in search', async () => {
       'Overview',
       'API Key',
       'Usage details',
-      'Top-up & billing',
+      'Wallet & billing',
       'Account settings',
     ])
   )
@@ -135,6 +135,6 @@ test('pages hidden in the sidebar settings stay out of search', async () => {
     JSON.stringify({ personal: { enabled: true, topup: false } })
   )
 
-  expect(entries).not.toContain('Top-up & billing')
+  expect(entries).not.toContain('Wallet & billing')
   expect(entries).toContain('Account settings')
 })

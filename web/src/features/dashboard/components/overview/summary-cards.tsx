@@ -367,7 +367,7 @@ export function SummaryCards() {
           </div>
 
           <Button className='justify-between' render={<Link to='/billing' />}>
-            <span>{t('Top-up & billing')}</span>
+            <span>{t('Wallet & billing')}</span>
             <ArrowRight data-icon='inline-end' />
           </Button>
         </div>
