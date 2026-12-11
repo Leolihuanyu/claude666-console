@@ -8106,6 +8106,12 @@
     "(plus {{amount}} {{unit}} from redemption codes)": "(плюс {{amount}} {{unit}} по кодам погашения)",
     "Buy a {{amount}} {{unit}} card": "Купить карту на {{amount}} {{unit}}",
     "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Пополнение на {{quota}} картой Yunmao, код {{code}}",
-    "Topped up {{quota}} with redemption code {{code}}": "Пополнение на {{quota}} кодом погашения {{code}}"
+    "Topped up {{quota}} with redemption code {{code}}": "Пополнение на {{quota}} кодом погашения {{code}}",
+    "Yunmao top-up card values (credits)": "Номиналы карт пополнения Yunmao (кредиты)",
+    "Comma separated, e.g. 50,100,200; leave empty to hide the card values": "Через запятую, например 50,100,200; оставьте пустым, чтобы скрыть карточки номиналов",
+    "Enter up to 12 positive whole numbers separated by commas": "Введите не более 12 целых положительных чисел через запятую",
+    "Card values must be a list of positive whole numbers": "Номиналы должны быть списком целых положительных чисел",
+    "At most {{count}} card values are allowed": "Допускается не более {{count}} номиналов",
+    "Card values must be in ascending order without duplicates": "Номиналы должны идти по возрастанию без повторов"
   }
 }

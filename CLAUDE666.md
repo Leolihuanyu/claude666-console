@@ -410,7 +410,7 @@ Changes made in this fork (branch `claude666`):
   code in the card shop that the `TopUpLink` setting points to and redeem it
   on the page (the existing `/api/user/topup` redemption; balance refreshes
   after). Three steps — buy, get the card code, redeem — with the shop's card
-  values (`CARD_FACE_VALUES` in `web/src/lib/claude666.ts`, ¥1 = 1 credit).
+  values (option `CardTopupFaceValues`, ¥1 = 1 credit).
   Without `TopUpLink`, or while redemption is off (`enable_redemption`), the
   page only says it is not open and links to support. When no online gateway
   is enabled, 充值与账单 points to this page instead of support (support
@@ -434,11 +434,22 @@ Changes made in this fork (branch `claude666`):
   amount card and the balance column come back, without that button. Referral
   card and top-up records are unchanged.
 - 云猫充值 layout: a gold hero with the balance and a large 去充值卡商店购买
-  button, the card values (`CARD_FACE_VALUES`) as price cards that each open
-  the shop, the three steps beside an enlarged redeem box (balance and a link
+  button, the card values (`CardTopupFaceValues`) as price cards that each
+  open the shop, the three steps beside an enlarged redeem box (balance and a link
   to 钱包与账单 under it), and a four-question FAQ (where the code is, finding
   it again via the shop's 订单查询, failed redemption, invoices → support).
   `Button` gained a `brand` variant (ink text on gold) and an `xl` size.
+- Card values on 云猫充值 are the option `CardTopupFaceValues` (JSON array
+  of credits, default `[50,100,200,500,1000,2000]`; the 20-credit card was
+  dropped on 2026-12-11), edited under 系统设置 → 计费 → 额度设置 next to the
+  top-up link as 云猫充值页面值（积分）: a comma list that the form sorts and
+  de-duplicates before saving it as JSON. The backend
+  (`setting/card_topup.go`, checked in `validateOptionValue`) only accepts
+  positive integers in strictly ascending order, at most 12; `[]` (or an
+  empty field) hides the card values block and keeps the shop button. It
+  reaches the page as `card_face_values` in `/api/user/topup/info`. Desktop
+  shows up to six cards in one row and 7–12 in two even rows; phones two
+  columns, an odd last card spanning both. Steps and FAQ name no values.
 - Redeemed codes in 钱包与账单 (branch `feature/redeem-records`): the top-up
   records come from `GET /api/user/console/topups` (`GetUserTopUpRecords`,
   `model/topup_records.go`, access-token scope `wallet:read`), which merges

@@ -8106,6 +8106,12 @@
     "(plus {{amount}} {{unit}} from redemption codes)": "（ほかに引き換えコード {{amount}} {{unit}}）",
     "Buy a {{amount}} {{unit}} card": "{{amount}} {{unit}} のカードを購入",
     "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Yunmao チャージカードで {{quota}} をチャージ、コード {{code}}",
-    "Topped up {{quota}} with redemption code {{code}}": "引き換えコード {{code}} で {{quota}} をチャージ"
+    "Topped up {{quota}} with redemption code {{code}}": "引き換えコード {{code}} で {{quota}} をチャージ",
+    "Yunmao top-up card values (credits)": "Yunmao チャージページの額面（クレジット）",
+    "Comma separated, e.g. 50,100,200; leave empty to hide the card values": "カンマ区切り（例: 50,100,200）。空欄にすると額面カードを表示しません",
+    "Enter up to 12 positive whole numbers separated by commas": "正の整数を最大 12 個までカンマ区切りで入力してください",
+    "Card values must be a list of positive whole numbers": "額面は正の整数のリストである必要があります",
+    "At most {{count}} card values are allowed": "額面は最大 {{count}} 個までです",
+    "Card values must be in ascending order without duplicates": "額面は昇順で、重複なしにしてください"
   }
 }

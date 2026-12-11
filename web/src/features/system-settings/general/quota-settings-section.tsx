@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { parseCardFaceValuesInput } from '@/lib/claude666'
 import { formatQuota } from '@/lib/format'
 
 import { FormDirtyIndicator } from '../components/form-dirty-indicator'
@@ -56,6 +57,12 @@ const quotaSchema = z.object({
   QuotaForInviter: z.coerce.number().min(0),
   QuotaForInvitee: z.coerce.number().min(0),
   TopUpLink: z.string(),
+  CardTopupFaceValues: z
+    .string()
+    .refine((value) => parseCardFaceValuesInput(value) !== null, {
+      error: () =>
+        i18next.t('Enter up to 12 positive whole numbers separated by commas'),
+    }),
   quota_setting: z.object({
     enable_free_model_pre_consume: z.boolean(),
     trust_quota_usd: z.preprocess(
@@ -107,9 +114,14 @@ export function QuotaSettingsSection({
       defaultValues,
       onSubmit: async (_data, changedFields) => {
         for (const [key, value] of Object.entries(changedFields)) {
+          // The option stores JSON; the schema has already accepted the text.
+          const stored =
+            key === 'CardTopupFaceValues'
+              ? JSON.stringify(parseCardFaceValuesInput(value as string))
+              : value
           await updateOption.mutateAsync({
             key,
-            value: value as string | number | boolean,
+            value: stored as string | number | boolean,
           })
         }
       },
@@ -319,6 +331,31 @@ export function QuotaSettingsSection({
                   </FormControl>
                   <FormDescription>
                     {t('External link for users to purchase quota')}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name='CardTopupFaceValues'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t('Yunmao top-up card values (credits)')}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder='50,100,200'
+                      inputMode='numeric'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Comma separated, e.g. 50,100,200; leave empty to hide the card values'
+                    )}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

@@ -45,6 +45,7 @@ function Fixture() {
             QuotaForInviter: 0,
             QuotaForInvitee: 0,
             TopUpLink: '',
+            CardTopupFaceValues: '50,100,200,500,1000,2000',
             quota_setting: {
               enable_free_model_pre_consume: true,
               trust_quota_usd: 10,
@@ -138,6 +139,53 @@ test.each(['', '-1'])(
     await renderSettings()
     const input = screen.getByRole('spinbutton', {
       name: 'Wallet pre-consume bypass threshold (USD)',
+    })
+    fireEvent.change(input, { target: { value } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'))
+    expect(api.put).not.toHaveBeenCalled()
+  }
+)
+
+test('card values are saved as a sorted JSON list', async () => {
+  const user = userEvent.setup()
+  await renderSettings()
+  const input = screen.getByRole('textbox', {
+    name: 'Yunmao top-up card values (credits)',
+  })
+  expect(input).toHaveValue('50,100,200,500,1000,2000')
+  await user.clear(input)
+  await user.type(input, '100, 30,100')
+  await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+  await waitFor(() =>
+    expect(api.put).toHaveBeenCalledWith('/api/option/', {
+      key: 'CardTopupFaceValues',
+      value: '[30,100]',
+    })
+  )
+})
+
+test('empty card values save as an empty list', async () => {
+  const user = userEvent.setup()
+  await renderSettings()
+  await user.clear(
+    screen.getByRole('textbox', { name: 'Yunmao top-up card values (credits)' })
+  )
+  await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+  await waitFor(() =>
+    expect(api.put).toHaveBeenCalledWith('/api/option/', {
+      key: 'CardTopupFaceValues',
+      value: '[]',
+    })
+  )
+})
+
+test.each(['50,abc', '0', '1,2,3,4,5,6,7,8,9,10,11,12,13'])(
+  'invalid card values "%s" prevent saving',
+  async (value) => {
+    await renderSettings()
+    const input = screen.getByRole('textbox', {
+      name: 'Yunmao top-up card values (credits)',
     })
     fireEvent.change(input, { target: { value } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))

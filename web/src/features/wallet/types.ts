@@ -148,6 +148,8 @@ export interface TopupInfo {
   discount: Record<number, number>
   /** Optional topup link for purchasing codes */
   topup_link?: string
+  /** Claude服务站: card values sold in the shop at topup_link, in credits */
+  card_face_values?: number[]
   /** Whether Creem topup is enabled */
   enable_creem_topup?: boolean
   /** Available Creem products */

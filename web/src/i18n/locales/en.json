@@ -8106,6 +8106,12 @@
     "(plus {{amount}} {{unit}} from redemption codes)": "(plus {{amount}} {{unit}} from redemption codes)",
     "Buy a {{amount}} {{unit}} card": "Buy a {{amount}} {{unit}} card",
     "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Topped up {{quota}} with a Yunmao top-up card, code {{code}}",
-    "Topped up {{quota}} with redemption code {{code}}": "Topped up {{quota}} with redemption code {{code}}"
+    "Topped up {{quota}} with redemption code {{code}}": "Topped up {{quota}} with redemption code {{code}}",
+    "Yunmao top-up card values (credits)": "Yunmao top-up card values (credits)",
+    "Comma separated, e.g. 50,100,200; leave empty to hide the card values": "Comma separated, e.g. 50,100,200; leave empty to hide the card values",
+    "Enter up to 12 positive whole numbers separated by commas": "Enter up to 12 positive whole numbers separated by commas",
+    "Card values must be a list of positive whole numbers": "Card values must be a list of positive whole numbers",
+    "At most {{count}} card values are allowed": "At most {{count}} card values are allowed",
+    "Card values must be in ascending order without duplicates": "Card values must be in ascending order without duplicates"
   }
 }

@@ -8,6 +8,7 @@ import {
   apiBaseUrl,
   claudeCodeSetup,
   enterpriseGroupsFirst,
+  parseCardFaceValuesInput,
 } from '../claude666'
 
 describe('apiBaseUrl', () => {
@@ -62,5 +63,29 @@ describe('enterpriseGroupsFirst', () => {
   it('returns the same list when there is no enterprise group', () => {
     const groups = ['default', 'gpt']
     expect(enterpriseGroupsFirst(groups, () => false)).toBe(groups)
+  })
+})
+
+describe('parseCardFaceValuesInput', () => {
+  it('sorts and de-duplicates comma-separated values', () => {
+    expect(parseCardFaceValuesInput('200, 50,100，50')).toEqual([50, 100, 200])
+  })
+
+  it('reads blank input as no card values', () => {
+    expect(parseCardFaceValuesInput('')).toEqual([])
+    expect(parseCardFaceValuesInput('  ')).toEqual([])
+  })
+
+  it.each(['0', '50,-1', '50.5', 'abc', '1,2,3,4,5,6,7,8,9,10,11,12,13'])(
+    'rejects %s',
+    (input) => {
+      expect(parseCardFaceValuesInput(input)).toBeNull()
+    }
+  )
+
+  it('accepts twelve values', () => {
+    expect(parseCardFaceValuesInput('1,2,3,4,5,6,7,8,9,10,11,12')).toHaveLength(
+      12
+    )
   })
 })

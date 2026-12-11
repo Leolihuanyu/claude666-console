@@ -103,8 +103,24 @@ export function enterpriseGroupOptionLabel(group: string, name: string) {
 }
 
 /**
- * Card values sold in the Yunmao (云猫) shop that `TopUpLink` points to, as
- * listed there on 2026-12-11: ¥1 buys a code worth 1 credit. Only shown on the
- * card top-up page; the codes themselves are ordinary redemption codes.
+ * Most card values the `CardTopupFaceValues` option accepts; the card top-up
+ * page lays them out in at most two rows of six on desktop. Same limit as
+ * `setting/card_topup.go`.
  */
-export const CARD_FACE_VALUES = [20, 50, 100, 200, 500, 1000, 2000]
+export const MAX_CARD_FACE_VALUES = 12
+
+/**
+ * Reads the admin's comma-separated card values ("50, 100,200") into the
+ * sorted, de-duplicated list `CardTopupFaceValues` stores. Blank input is
+ * `[]` (no card values on the page); anything other than positive whole
+ * numbers, or more than `MAX_CARD_FACE_VALUES` values, is `null`.
+ */
+export function parseCardFaceValuesInput(input: string): number[] | null {
+  const parts = input.split(/[,，\s]+/).filter((part) => part !== '')
+  if (!parts.every((part) => /^\d+$/.test(part))) return null
+  const values = [...new Set(parts.map(Number))].sort((a, b) => a - b)
+  if (values.some((value) => value <= 0 || !Number.isSafeInteger(value))) {
+    return null
+  }
+  return values.length > MAX_CARD_FACE_VALUES ? null : values
+}

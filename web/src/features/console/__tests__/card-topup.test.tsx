@@ -103,13 +103,17 @@ it('with a shop link the main button opens the configured shop in a new tab', ()
   expect(shop).toHaveAttribute('target', '_blank')
 })
 
-it('every card value is a link to the shop that shows the value without a price', () => {
-  setTopupInfo({ topup_link: SHOP })
+it('every configured card value is a link to the shop that shows the value without a price', () => {
+  setTopupInfo({
+    topup_link: SHOP,
+    card_face_values: [50, 100, 200, 500, 1000, 2000],
+  })
   renderPage()
 
   const values = within(screen.getByRole('list', { name: 'Card values' }))
   const links = values.getAllByRole('link')
-  expect(links).toHaveLength(7)
+  expect(links).toHaveLength(6)
+  expect(values.queryByRole('link', { name: /Buy a 20 / })).toBeNull()
   for (const link of links) {
     expect(link).toHaveAttribute('href', SHOP)
     expect(link).toHaveAttribute('target', '_blank')
@@ -117,6 +121,25 @@ it('every card value is a link to the shop that shows the value without a price'
   const largest = values.getByRole('link', { name: /Buy a 2,?000 .* card$/ })
   expect(largest).toBeVisible()
   expect(largest).not.toHaveTextContent('¥')
+})
+
+it('the card values follow the setting, and an empty list hides them', () => {
+  setTopupInfo({ topup_link: SHOP, card_face_values: [30, 300, 3000] })
+  renderPage()
+  const values = within(screen.getByRole('list', { name: 'Card values' }))
+  expect(values.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    expect.stringMatching(/^30\D/),
+    expect.stringMatching(/^300\D/),
+    expect.stringMatching(/^3,?000\D/),
+  ])
+  cleanup()
+
+  setTopupInfo({ topup_link: SHOP, card_face_values: [] })
+  renderPage()
+  expect(screen.queryByRole('list', { name: 'Card values' })).toBeNull()
+  expect(
+    screen.getByRole('button', { name: /Buy in the card shop/ })
+  ).toBeVisible()
 })
 
 it('the FAQ answers where to find a lost code and points invoices to support', () => {

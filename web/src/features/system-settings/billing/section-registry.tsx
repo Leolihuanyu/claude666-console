@@ -54,6 +54,21 @@ const getGroupDefaults = (settings: BillingSettings) => ({
     settings['group_ratio_setting.group_special_usable_group'],
 })
 
+/**
+ * The stored `CardTopupFaceValues` JSON ("[50,100]") as the comma list the
+ * admin edits ("50,100"). Text that is not a JSON array is shown as is so it
+ * can be corrected.
+ */
+function cardFaceValuesText(stored: string): string {
+  try {
+    const parsed: unknown = JSON.parse(stored)
+    if (Array.isArray(parsed)) return parsed.join(',')
+  } catch {
+    // Not JSON: fall through to the raw text.
+  }
+  return stored
+}
+
 const BILLING_SECTIONS = [
   {
     id: 'quota',
@@ -65,6 +80,7 @@ const BILLING_SECTIONS = [
           QuotaForInviter: settings.QuotaForInviter,
           QuotaForInvitee: settings.QuotaForInvitee,
           TopUpLink: settings.TopUpLink,
+          CardTopupFaceValues: cardFaceValuesText(settings.CardTopupFaceValues),
           quota_setting: {
             trust_quota_usd: settings['quota_setting.trust_quota_usd'],
             pre_consume_multiplier:

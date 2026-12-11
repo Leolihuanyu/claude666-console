@@ -8106,6 +8106,12 @@
     "(plus {{amount}} {{unit}} from redemption codes)": "(thêm {{amount}} {{unit}} từ mã đổi thưởng)",
     "Buy a {{amount}} {{unit}} card": "Mua thẻ {{amount}} {{unit}}",
     "Topped up {{quota}} with a Yunmao top-up card, code {{code}}": "Nạp {{quota}} bằng thẻ nạp Yunmao, mã {{code}}",
-    "Topped up {{quota}} with redemption code {{code}}": "Nạp {{quota}} bằng mã đổi thưởng {{code}}"
+    "Topped up {{quota}} with redemption code {{code}}": "Nạp {{quota}} bằng mã đổi thưởng {{code}}",
+    "Yunmao top-up card values (credits)": "Mệnh giá thẻ nạp Yunmao (tín dụng)",
+    "Comma separated, e.g. 50,100,200; leave empty to hide the card values": "Phân tách bằng dấu phẩy, ví dụ 50,100,200; để trống để ẩn thẻ mệnh giá",
+    "Enter up to 12 positive whole numbers separated by commas": "Nhập tối đa 12 số nguyên dương, phân tách bằng dấu phẩy",
+    "Card values must be a list of positive whole numbers": "Mệnh giá phải là danh sách số nguyên dương",
+    "At most {{count}} card values are allowed": "Tối đa {{count}} mệnh giá",
+    "Card values must be in ascending order without duplicates": "Mệnh giá phải theo thứ tự tăng dần và không trùng lặp"
   }
 }

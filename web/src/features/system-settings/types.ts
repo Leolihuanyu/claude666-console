@@ -278,6 +278,8 @@ export type BillingSettings = {
   QuotaForInviter: number
   QuotaForInvitee: number
   TopUpLink: string
+  /** JSON array of card values in credits, e.g. "[50,100]" */
+  CardTopupFaceValues: string
   'quota_setting.enable_free_model_pre_consume': boolean
   'quota_setting.trust_quota_usd': number
   'quota_setting.pre_consume_multiplier': number

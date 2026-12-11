@@ -29,18 +29,37 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRedemption, useTopupInfo } from '@/features/wallet/hooks'
 import { getSelf } from '@/lib/api'
-import { CARD_FACE_VALUES, CONTACT_URL } from '@/lib/claude666'
+import { CONTACT_URL } from '@/lib/claude666'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { consoleQueryKeys } from './api'
 import { Panel } from './components/panel'
 import { useConsoleFormat } from './lib/use-console-format'
 
+// Desktop columns by card count: one row up to six, then two even rows.
+// Spelled out so Tailwind sees every class.
+const DESKTOP_CARD_COLUMNS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-6',
+  7: 'lg:grid-cols-4',
+  8: 'lg:grid-cols-4',
+  9: 'lg:grid-cols-5',
+  10: 'lg:grid-cols-5',
+  11: 'lg:grid-cols-6',
+  12: 'lg:grid-cols-6',
+}
+
 /**
  * Claude服务站 card top-up (sidebar 云猫充值): customers buy a redemption code
  * in the shop at `TopUpLink` and redeem it here. The page leads with the shop
- * button and the card values (each opens the shop), then the steps beside
+ * button and the card values from the `CardTopupFaceValues` option (each
+ * opens the shop; none configured hides that block), then the steps beside
  * the redeem box, then a short FAQ. Without that link, or while redemption is
  * off, it only points to support.
  */
@@ -53,6 +72,7 @@ export function ConsoleCardTopupPage() {
   const [code, setCode] = useState('')
 
   const shopUrl = topupInfo?.topup_link?.trim() ?? ''
+  const faceValues = topupInfo?.card_face_values ?? []
   const open = shopUrl !== '' && topupInfo?.enable_redemption !== false
 
   const selfQuery = useQuery({
@@ -219,43 +239,57 @@ export function ConsoleCardTopupPage() {
           </Button>
         </Panel>
 
-        <section className='flex flex-col gap-2.5'>
-          <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
-            <h2 className='text-muted-foreground text-[13px] font-medium'>
-              {t('Card values')}
-            </h2>
-            <p className='text-muted-foreground text-xs'>
-              {t('Click a value to buy it in the card shop')}
-            </p>
-          </div>
-          <ul
-            aria-label={t('Card values')}
-            className='grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7'
-          >
-            {CARD_FACE_VALUES.map((value) => (
-              // The odd seventh card spans the row on two-column phones.
-              <li key={value} className='max-sm:last:col-span-2'>
-                <a
-                  href={shopUrl}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  aria-label={t('Buy a {{amount}} {{unit}} card', {
-                    amount: format.integer(value),
-                    unit: format.unit,
-                  })}
-                  className='bg-card ring-foreground/10 hover:ring-gold focus-visible:ring-gold flex h-full items-baseline justify-center rounded-xl px-3.5 py-5 ring-1 transition-shadow outline-none hover:ring-2 focus-visible:ring-2 sm:px-4 sm:py-6'
+        {faceValues.length > 0 && (
+          <section className='flex flex-col gap-2.5'>
+            <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
+              <h2 className='text-muted-foreground text-[13px] font-medium'>
+                {t('Card values')}
+              </h2>
+              <p className='text-muted-foreground text-xs'>
+                {t('Click a value to buy it in the card shop')}
+              </p>
+            </div>
+            <ul
+              aria-label={t('Card values')}
+              className={cn(
+                'grid grid-cols-2 gap-3',
+                // Three per row on tablets, four when that fills every row.
+                faceValues.length % 4 === 0
+                  ? 'sm:grid-cols-4'
+                  : 'sm:grid-cols-3',
+                DESKTOP_CARD_COLUMNS[faceValues.length]
+              )}
+            >
+              {faceValues.map((value) => (
+                // An odd last card spans the row on two-column phones.
+                <li
+                  key={value}
+                  className={cn(
+                    faceValues.length % 2 === 1 && 'max-sm:last:col-span-2'
+                  )}
                 >
-                  <span className='num text-[28px] leading-none font-light tracking-tight'>
-                    {format.integer(value)}
-                  </span>
-                  <small className='text-muted-foreground ms-1 text-xs'>
-                    {format.unit}
-                  </small>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+                  <a
+                    href={shopUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    aria-label={t('Buy a {{amount}} {{unit}} card', {
+                      amount: format.integer(value),
+                      unit: format.unit,
+                    })}
+                    className='bg-card ring-foreground/10 hover:ring-gold focus-visible:ring-gold flex h-full items-baseline justify-center rounded-xl px-3.5 py-5 ring-1 transition-shadow outline-none hover:ring-2 focus-visible:ring-2 sm:px-4 sm:py-6'
+                  >
+                    <span className='num text-[28px] leading-none font-light tracking-tight'>
+                      {format.integer(value)}
+                    </span>
+                    <small className='text-muted-foreground ms-1 text-xs'>
+                      {format.unit}
+                    </small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <div className='grid gap-4 lg:grid-cols-2'>
           <Panel title={t('How it works')}>

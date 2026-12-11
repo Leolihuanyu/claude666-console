@@ -156,6 +156,7 @@ func GetTopUpInfo(c *gin.Context) {
 		"referral_invitee_bonus":  setting.ReferralInviteeBonus,
 		"referral_min_topup":      setting.ReferralMinTopUp,
 		"topup_link":              common.TopUpLink,
+		"card_face_values":        setting.GetCardTopupFaceValues(),
 	}
 	// Claude服务站: a partner's invitee sees the tier bonus before their first
 	// top-up. Only direct Alipay pays it, so it is not promised without it.
