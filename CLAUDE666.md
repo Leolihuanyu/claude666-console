@@ -405,3 +405,22 @@ Changes made in this fork (branch `claude666`):
   the prompt once `response.created` arrived), Responses→Chat streams
   (`chat_via_responses.go`), Chat→Responses streams (`responses_via_chat.go`)
   and non-stream handlers are unchanged.
+- Card top-up (sidebar 云猫充值, `/card-topup`,
+  `web/src/features/console/card-topup.tsx`): customers buy a redemption
+  code in the card shop that the `TopUpLink` setting points to and redeem it
+  on the page (the existing `/api/user/topup` redemption; balance refreshes
+  after). Three steps — buy, get the card code, redeem — with the shop's card
+  values (`CARD_FACE_VALUES` in `web/src/lib/claude666.ts`, ¥1 = 1 credit).
+  Without `TopUpLink`, or while redemption is off (`enable_redemption`), the
+  page only says it is not open and links to support. When no online gateway
+  is enabled, 充值与账单 points to this page instead of support (support
+  remains when `TopUpLink` is empty).
+- The wallet is gone from the console: `/wallet` redirects to `/billing`
+  (keeping `?paid=` from the Alipay return), the admin sidebar entry is
+  removed and the profile menu, mobile drawer, admin dashboard card and the
+  legacy `/console/topup` link go to 充值与账单. The referral card (link,
+  pending / earned / invites, transfer to balance) moved to 充值与账单
+  (`components/referral-section.tsx`, anchor `#referral`); it is shown while
+  `ReferralInviterBonus` is above 0, and also while the user still has
+  rewards to transfer after the bonus was set to 0. Creem and Waffo, which
+  only the wallet could run, no longer count as online top-up on 充值与账单.

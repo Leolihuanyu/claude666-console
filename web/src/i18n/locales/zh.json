@@ -8072,6 +8072,26 @@
     "Granularity": "统计单位",
     "Spent ({{unit}})": "消耗（{{unit}}）",
     "The hourly view covers ranges of up to {{days}} days.": "按小时最多可查看 {{days}} 天的区间。",
-    "Invalid time zone offset": "时区偏移无效"
+    "Invalid time zone offset": "时区偏移无效",
+    "Yunmao top-up": "云猫充值",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "在云猫店铺购买充值卡，回到本页兑换 · 1 元 = 1 积分",
+    "Card top-up is not open yet": "暂未开放，请联系客服",
+    "Please contact support to top up.": "请联系客服充值。",
+    "Buy a top-up card": "购买充值卡",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "点「去充值卡商店」，选择面值下单付款（1 元 = 1 积分）。",
+    "Card values": "面值",
+    "Go to the card shop": "去充值卡商店",
+    "Get the card code": "获取卡密",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "付款后页面会自动显示卡密（兑换码），复制它。若页面关了，可在店铺「订单查询」里用付款时的联系方式/订单号找回。",
+    "Redeem it": "兑换到账",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "把卡密粘贴到下方输入框，点「兑换额度」，积分立即到账。",
+    "Paste the card code": "粘贴卡密",
+    "Card code": "卡密",
+    "Each card code can be redeemed only once.": "兑换码只能使用一次。",
+    "Having trouble?": "遇到问题？",
+    "Add our support WeChat →": "加客服微信 →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "可在云猫店铺购买充值卡，兑换后即可到账。",
+    "Go to Yunmao top-up": "前往云猫充值",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "推荐奖励已结束，已获得的奖励仍可转入余额。"
   }
 }

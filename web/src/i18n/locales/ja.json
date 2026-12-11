@@ -8072,6 +8072,26 @@
     "Granularity": "集計単位",
     "Spent ({{unit}})": "消費（{{unit}}）",
     "The hourly view covers ranges of up to {{days}} days.": "時間別表示は {{days}} 日以内の期間で利用できます。",
-    "Invalid time zone offset": "タイムゾーンのオフセットが無効です"
+    "Invalid time zone offset": "タイムゾーンのオフセットが無効です",
+    "Yunmao top-up": "Yunmao チャージ",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "Yunmao ショップでチャージカードを購入し、このページで引き換え · 1 元 = 1 クレジット",
+    "Card top-up is not open yet": "カードチャージは準備中です",
+    "Please contact support to top up.": "チャージはサポートにお問い合わせください。",
+    "Buy a top-up card": "チャージカードを購入",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "「カードショップへ」をクリックし、金額を選んで支払います（1 元 = 1 クレジット）。",
+    "Card values": "金額",
+    "Go to the card shop": "カードショップへ",
+    "Get the card code": "カードコードを取得",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "支払い後、ショップにカードコード（引き換えコード）が自動表示されるのでコピーします。ページを閉じた場合は、ショップの「注文照会」で支払時の連絡先または注文番号から確認できます。",
+    "Redeem it": "引き換え",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "カードコードを下に貼り付けて「引き換え」をクリックすると、すぐに反映されます。",
+    "Paste the card code": "カードコードを貼り付け",
+    "Card code": "カードコード",
+    "Each card code can be redeemed only once.": "カードコードは 1 回のみ使用できます。",
+    "Having trouble?": "お困りですか？",
+    "Add our support WeChat →": "サポートの WeChat を追加 →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "Yunmao ショップでチャージカードを購入し、引き換えてチャージできます。",
+    "Go to Yunmao top-up": "Yunmao チャージへ",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "紹介報酬は終了しました。獲得済みの報酬は残高に振り替えできます。"
   }
 }

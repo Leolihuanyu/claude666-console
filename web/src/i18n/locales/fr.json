@@ -8072,6 +8072,26 @@
     "Granularity": "Granularité",
     "Spent ({{unit}})": "Dépensé ({{unit}})",
     "The hourly view covers ranges of up to {{days}} days.": "La vue par heure couvre des périodes de {{days}} jours au plus.",
-    "Invalid time zone offset": "Décalage de fuseau horaire invalide"
+    "Invalid time zone offset": "Décalage de fuseau horaire invalide",
+    "Yunmao top-up": "Recharge Yunmao",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "Achetez une carte de recharge dans la boutique Yunmao et utilisez-la ici · 1 ¥ = 1 crédit",
+    "Card top-up is not open yet": "La recharge par carte n'est pas encore ouverte",
+    "Please contact support to top up.": "Contactez le support pour recharger.",
+    "Buy a top-up card": "Acheter une carte de recharge",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "Cliquez sur « Aller à la boutique », choisissez un montant et payez (1 ¥ = 1 crédit).",
+    "Card values": "Montants",
+    "Go to the card shop": "Aller à la boutique",
+    "Get the card code": "Récupérer le code",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "Après paiement, la boutique affiche automatiquement le code (code d'échange) ; copiez-le. Si vous avez fermé la page, retrouvez-le dans « Suivi de commande » avec le contact ou le numéro de commande utilisé.",
+    "Redeem it": "Échanger",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "Collez le code ci-dessous et cliquez sur Utiliser ; les crédits arrivent immédiatement.",
+    "Paste the card code": "Collez le code",
+    "Card code": "Code de la carte",
+    "Each card code can be redeemed only once.": "Chaque code ne peut être utilisé qu'une seule fois.",
+    "Having trouble?": "Un problème ?",
+    "Add our support WeChat →": "Ajoutez le WeChat du support →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "Achetez une carte dans la boutique Yunmao et échangez-la pour recharger.",
+    "Go to Yunmao top-up": "Aller à la recharge Yunmao",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "Les récompenses de parrainage sont terminées ; vous pouvez toujours transférer celles acquises vers votre solde."
   }
 }

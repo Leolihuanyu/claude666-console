@@ -36,6 +36,7 @@ import { Route as RankingsIndexRouteImport } from './routes/rankings/index'
 import { Route as SetupIndexRouteImport } from './routes/setup/index'
 import { Route as authUserResetRouteImport } from './routes/(auth)/user/reset'
 import { Route as AuthenticatedBillingIndexRouteImport } from './routes/_authenticated/billing/index'
+import { Route as AuthenticatedCardTopupIndexRouteImport } from './routes/_authenticated/card-topup/index'
 import { Route as AuthenticatedChannelsIndexRouteImport } from './routes/_authenticated/channels/index'
 import { Route as AuthenticatedChatChatIdRouteImport } from './routes/_authenticated/chat/$chatId'
 import { Route as AuthenticatedConversationIndexRouteImport } from './routes/_authenticated/conversation/index'
@@ -213,6 +214,12 @@ const AuthenticatedBillingIndexRoute =
   AuthenticatedBillingIndexRouteImport.update({
     id: '/billing/',
     path: '/billing/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCardTopupIndexRoute =
+  AuthenticatedCardTopupIndexRouteImport.update({
+    id: '/card-topup/',
+    path: '/card-topup/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedChannelsIndexRoute =
@@ -501,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/usage-logs/$section': typeof AuthenticatedUsageLogsSectionRoute
   '/usage-logs/audit': typeof AuthenticatedUsageLogsAuditRoute
   '/billing/': typeof AuthenticatedBillingIndexRoute
+  '/card-topup/': typeof AuthenticatedCardTopupIndexRoute
   '/channels/': typeof AuthenticatedChannelsIndexRoute
   '/conversation/': typeof AuthenticatedConversationIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -570,6 +578,7 @@ export interface FileRoutesByTo {
   '/usage-logs/$section': typeof AuthenticatedUsageLogsSectionRoute
   '/usage-logs/audit': typeof AuthenticatedUsageLogsAuditRoute
   '/billing': typeof AuthenticatedBillingIndexRoute
+  '/card-topup': typeof AuthenticatedCardTopupIndexRoute
   '/channels': typeof AuthenticatedChannelsIndexRoute
   '/conversation': typeof AuthenticatedConversationIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
@@ -643,6 +652,7 @@ export interface FileRoutesById {
   '/_authenticated/usage-logs/$section': typeof AuthenticatedUsageLogsSectionRoute
   '/_authenticated/usage-logs/audit': typeof AuthenticatedUsageLogsAuditRoute
   '/_authenticated/billing/': typeof AuthenticatedBillingIndexRoute
+  '/_authenticated/card-topup/': typeof AuthenticatedCardTopupIndexRoute
   '/_authenticated/channels/': typeof AuthenticatedChannelsIndexRoute
   '/_authenticated/conversation/': typeof AuthenticatedConversationIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
@@ -715,6 +725,7 @@ export interface FileRouteTypes {
     | '/usage-logs/$section'
     | '/usage-logs/audit'
     | '/billing/'
+    | '/card-topup/'
     | '/channels/'
     | '/conversation/'
     | '/dashboard/'
@@ -784,6 +795,7 @@ export interface FileRouteTypes {
     | '/usage-logs/$section'
     | '/usage-logs/audit'
     | '/billing'
+    | '/card-topup'
     | '/channels'
     | '/conversation'
     | '/dashboard'
@@ -856,6 +868,7 @@ export interface FileRouteTypes {
     | '/_authenticated/usage-logs/$section'
     | '/_authenticated/usage-logs/audit'
     | '/_authenticated/billing/'
+    | '/_authenticated/card-topup/'
     | '/_authenticated/channels/'
     | '/_authenticated/conversation/'
     | '/_authenticated/dashboard/'
@@ -1104,6 +1117,13 @@ declare module '@tanstack/react-router' {
       path: '/billing'
       fullPath: '/billing/'
       preLoaderRoute: typeof AuthenticatedBillingIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/card-topup/': {
+      id: '/_authenticated/card-topup/'
+      path: '/card-topup'
+      fullPath: '/card-topup/'
+      preLoaderRoute: typeof AuthenticatedCardTopupIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/channels/': {
@@ -1509,6 +1529,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsageLogsSectionRoute: typeof AuthenticatedUsageLogsSectionRoute
   AuthenticatedUsageLogsAuditRoute: typeof AuthenticatedUsageLogsAuditRoute
   AuthenticatedBillingIndexRoute: typeof AuthenticatedBillingIndexRoute
+  AuthenticatedCardTopupIndexRoute: typeof AuthenticatedCardTopupIndexRoute
   AuthenticatedChannelsIndexRoute: typeof AuthenticatedChannelsIndexRoute
   AuthenticatedConversationIndexRoute: typeof AuthenticatedConversationIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
@@ -1541,6 +1562,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsageLogsSectionRoute: AuthenticatedUsageLogsSectionRoute,
   AuthenticatedUsageLogsAuditRoute: AuthenticatedUsageLogsAuditRoute,
   AuthenticatedBillingIndexRoute: AuthenticatedBillingIndexRoute,
+  AuthenticatedCardTopupIndexRoute: AuthenticatedCardTopupIndexRoute,
   AuthenticatedChannelsIndexRoute: AuthenticatedChannelsIndexRoute,
   AuthenticatedConversationIndexRoute: AuthenticatedConversationIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,

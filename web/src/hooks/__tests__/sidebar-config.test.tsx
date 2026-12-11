@@ -123,18 +123,21 @@ function securityVisibleFor(
 }
 
 describe('security sidebar visibility', () => {
-  it('old configurations keep Wallet, Account settings and API Key', () => {
+  it('old configurations keep the top-up pages, Account settings and API Key', () => {
     const { result } = sidebarFor(
       { personal: { enabled: true, personal: true, topup: true } },
       { personal: { enabled: true, personal: true } }
     )
     // Partner Center stays at this layer; useSidebarView hides it from users
-    // who are not partners, and Wallet (in Tools) from customers.
+    // who are not partners.
     const titlesOf = (id: string) =>
       result.current
         .find((group) => group.id === id)
         ?.items.map((item) => item.title)
-    expect(titlesOf('tools')).toContain('Wallet')
+    expect(titlesOf('general')).toEqual(
+      expect.arrayContaining(['Top-up & billing', 'Yunmao top-up'])
+    )
+    expect(titlesOf('tools')).not.toContain('Wallet')
     expect(titlesOf('partner')).toEqual(['Partner Center'])
     expect(titlesOf('help')).toEqual([
       'Integration docs',

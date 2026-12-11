@@ -23,7 +23,7 @@ import {
 } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import dayjs from 'dayjs'
-import { Gift, Loader2 } from 'lucide-react'
+import { Gift, Loader2, Store } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -52,7 +52,11 @@ import {
   getPaymentIcon,
   getPriceTierDiscount,
 } from '@/features/wallet/lib'
-import type { PaymentMethod, TopupRecord } from '@/features/wallet/types'
+import type {
+  PaymentMethod,
+  TopupRecord,
+  UserWalletData,
+} from '@/features/wallet/types'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
@@ -62,6 +66,7 @@ import { cn } from '@/lib/utils'
 
 import { consoleQueryKeys, getConsoleOverview } from './api'
 import { Panel } from './components/panel'
+import { ReferralSection } from './components/referral-section'
 import { creditedOf, partnerTierBonus } from './lib/first-topup'
 import { useConsoleFormat } from './lib/use-console-format'
 import { usePaymentReturn } from './lib/use-payment-return'
@@ -107,28 +112,17 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
   const priceRatio = (status?.price as number) || 1
   const minTopup = getMinTopupAmount(topupInfo)
   const methods = useMemo(() => topupInfo?.pay_methods ?? [], [topupInfo])
-  // Same test as the wallet's top-up card: any configured way to pay. Methods
-  // this page cannot run itself (Creem, Waffo) are offered through the wallet.
+  // Gateways this page runs itself. The wallet that offered Creem and Waffo
+  // now redirects here, so those count as no online top-up.
   const canTopUp = Boolean(
-    topupInfo?.enable_online_topup ||
-    topupInfo?.enable_stripe_topup ||
-    topupInfo?.enable_waffo_topup ||
-    topupInfo?.enable_waffo_pancake_topup ||
-    topupInfo?.enable_creem_topup
+    topupInfo?.enable_online_topup || topupInfo?.enable_stripe_topup
   )
-  const walletOnly = Boolean(
-    topupInfo?.enable_waffo_topup ||
-    topupInfo?.enable_waffo_pancake_topup ||
-    topupInfo?.enable_creem_topup
-  )
+  const hasCardShop = Boolean(topupInfo?.topup_link?.trim())
 
   const selfQuery = useQuery({
     queryKey: ['console', 'self'],
     queryFn: async () =>
-      requireServerSuccess(await getSelf()).data as {
-        quota: number
-        used_quota: number
-      },
+      requireServerSuccess(await getSelf()).data as UserWalletData,
   })
   const recordsQuery = useQuery({
     queryKey: ['console', 'topups', page],
@@ -346,7 +340,21 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
           <div className='grid gap-4 lg:grid-cols-[2fr_1fr]'>
             <Panel title={t('Choose an amount')}>
               {topupLoading ? <Skeleton className='h-40 w-full' /> : null}
-              {!topupLoading && !canTopUp ? (
+              {!topupLoading && !canTopUp && hasCardShop ? (
+                <EmptyState
+                  icon={Store}
+                  title={t('Online top-up is not open yet')}
+                  description={t(
+                    'Buy a top-up card in the Yunmao shop and redeem it to top up.'
+                  )}
+                  action={
+                    <Button size='sm' render={<Link to='/card-topup' />}>
+                      {t('Go to Yunmao top-up')}
+                    </Button>
+                  }
+                />
+              ) : null}
+              {!topupLoading && !canTopUp && !hasCardShop ? (
                 <EmptyState
                   title={t('Online top-up is not open yet')}
                   description={t(
@@ -489,14 +497,6 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
                           })}
                         </Button>
                       ))}
-                      {walletOnly ? (
-                        <Button
-                          variant='outline'
-                          render={<Link to='/wallet' />}
-                        >
-                          {t('Other payment methods')}
-                        </Button>
-                      ) : null}
                     </span>
                   </div>
                 </>
@@ -566,6 +566,8 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
               ) : null}
             </Panel>
           </div>
+
+          <ReferralSection topupInfo={topupInfo} user={selfQuery.data} />
 
           <section className='flex flex-col gap-2'>
             <h2 className='text-muted-foreground text-[13px] font-medium'>

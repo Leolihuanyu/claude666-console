@@ -92,7 +92,13 @@ export function AffiliateRewardsCard({
   loading,
 }: AffiliateRewardsCardProps) {
   const { t } = useTranslation()
-  const rule = getReferralRule(t, inviterBonus, inviteeBonus, minTopup)
+  // Shown without a bonus only so earned rewards can still be transferred.
+  const rule =
+    inviterBonus > 0
+      ? getReferralRule(t, inviterBonus, inviteeBonus, minTopup)
+      : t(
+          'Referral rewards have ended; you can still transfer what you earned to your balance.'
+        )
   if (loading) {
     return (
       <Card data-card-hover='false' className='bg-muted/20 py-0'>

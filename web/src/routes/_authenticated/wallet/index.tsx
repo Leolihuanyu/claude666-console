@@ -19,26 +19,21 @@ For commercial licensing, please contact support@quantumnous.com
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { Wallet } from '@/features/wallet'
-
 const walletSearchSchema = z.object({
   show_history: z.boolean().optional(),
   paid: z.string().max(255).optional(),
 })
 
+// Claude服务站: upstream's wallet is replaced by the customer top-up page
+// (充值与账单), which also holds the referral program. Old links, including
+// /api/alipay/return's ?paid=<trade_no>, land there.
 export const Route = createFileRoute('/_authenticated/wallet/')({
-  component: RouteComponent,
   validateSearch: walletSearchSchema,
-  // Claude服务站: /api/alipay/return lands here with ?paid=<trade_no>; the
-  // payment notice lives on the customer top-up page.
   beforeLoad: ({ search }) => {
-    if (search.paid) {
-      throw redirect({ to: '/billing', search: { paid: search.paid } })
-    }
+    throw redirect({
+      to: '/billing',
+      search: search.paid ? { paid: search.paid } : {},
+      replace: true,
+    })
   },
 })
-
-function RouteComponent() {
-  const { show_history } = Route.useSearch()
-  return <Wallet initialShowHistory={show_history} />
-}

@@ -101,3 +101,10 @@ export function enterpriseGroupsFirst<T>(
 export function enterpriseGroupOptionLabel(group: string, name: string) {
   return name ? `${group} · ${name}` : group
 }
+
+/**
+ * Card values sold in the Yunmao (云猫) shop that `TopUpLink` points to, as
+ * listed there on 2026-12-11: ¥1 buys a code worth 1 credit. Only shown on the
+ * card top-up page; the codes themselves are ordinary redemption codes.
+ */
+export const CARD_FACE_VALUES = [20, 50, 100, 200, 500, 1000, 2000]

@@ -8072,6 +8072,26 @@
     "Granularity": "統計單位",
     "Spent ({{unit}})": "消耗（{{unit}}）",
     "The hourly view covers ranges of up to {{days}} days.": "按小時最多可查看 {{days}} 天的區間。",
-    "Invalid time zone offset": "時區偏移無效"
+    "Invalid time zone offset": "時區偏移無效",
+    "Yunmao top-up": "雲貓儲值",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "在雲貓商店購買儲值卡，回到本頁兌換 · 1 元 = 1 積分",
+    "Card top-up is not open yet": "暫未開放，請聯絡客服",
+    "Please contact support to top up.": "請聯絡客服儲值。",
+    "Buy a top-up card": "購買儲值卡",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "點「前往儲值卡商店」，選擇面額下單付款（1 元 = 1 積分）。",
+    "Card values": "面額",
+    "Go to the card shop": "前往儲值卡商店",
+    "Get the card code": "取得卡密",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "付款後頁面會自動顯示卡密（兌換碼），複製它。若頁面已關閉，可在商店「訂單查詢」中以付款時的聯絡方式／訂單號找回。",
+    "Redeem it": "兌換入帳",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "把卡密貼到下方輸入框，點「兌換額度」，積分立即入帳。",
+    "Paste the card code": "貼上卡密",
+    "Card code": "卡密",
+    "Each card code can be redeemed only once.": "兌換碼只能使用一次。",
+    "Having trouble?": "遇到問題？",
+    "Add our support WeChat →": "加客服微信 →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "可在雲貓商店購買儲值卡，兌換後即可入帳。",
+    "Go to Yunmao top-up": "前往雲貓儲值",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "推薦獎勵已結束，已獲得的獎勵仍可轉入餘額。"
   }
 }

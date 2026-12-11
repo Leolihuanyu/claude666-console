@@ -8072,6 +8072,26 @@
     "Granularity": "Đơn vị thống kê",
     "Spent ({{unit}})": "Đã chi ({{unit}})",
     "The hourly view covers ranges of up to {{days}} days.": "Chế độ theo giờ áp dụng cho khoảng tối đa {{days}} ngày.",
-    "Invalid time zone offset": "Độ lệch múi giờ không hợp lệ"
+    "Invalid time zone offset": "Độ lệch múi giờ không hợp lệ",
+    "Yunmao top-up": "Nạp Yunmao",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "Mua thẻ nạp tại cửa hàng Yunmao và đổi tại đây · 1 ¥ = 1 tín dụng",
+    "Card top-up is not open yet": "Nạp bằng thẻ chưa mở",
+    "Please contact support to top up.": "Vui lòng liên hệ hỗ trợ để nạp tiền.",
+    "Buy a top-up card": "Mua thẻ nạp",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "Nhấn “Đến cửa hàng thẻ”, chọn mệnh giá và thanh toán (1 ¥ = 1 tín dụng).",
+    "Card values": "Mệnh giá",
+    "Go to the card shop": "Đến cửa hàng thẻ",
+    "Get the card code": "Lấy mã thẻ",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "Sau khi thanh toán, cửa hàng tự hiển thị mã thẻ (mã đổi); hãy sao chép. Nếu đã đóng trang, tìm lại trong “Tra cứu đơn hàng” bằng thông tin liên hệ hoặc mã đơn khi thanh toán.",
+    "Redeem it": "Đổi mã",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "Dán mã thẻ vào ô bên dưới và nhấn Đổi; tín dụng được cộng ngay.",
+    "Paste the card code": "Dán mã thẻ",
+    "Card code": "Mã thẻ",
+    "Each card code can be redeemed only once.": "Mỗi mã chỉ dùng được một lần.",
+    "Having trouble?": "Gặp sự cố?",
+    "Add our support WeChat →": "Thêm WeChat hỗ trợ →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "Mua thẻ tại cửa hàng Yunmao và đổi mã để nạp tiền.",
+    "Go to Yunmao top-up": "Đến trang nạp Yunmao",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "Thưởng giới thiệu đã kết thúc; bạn vẫn có thể chuyển phần đã nhận vào số dư."
   }
 }

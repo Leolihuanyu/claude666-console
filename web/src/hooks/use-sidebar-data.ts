@@ -38,10 +38,10 @@ import {
   Radio,
   ServerCog,
   Settings,
+  Store,
   Ticket,
   User,
   Users,
-  Wallet,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -88,6 +88,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Top-up & billing'),
             url: '/billing',
             icon: CreditCard,
+          },
+          {
+            title: t('Yunmao top-up'),
+            url: '/card-topup',
+            icon: Store,
           },
           {
             title: t('Models & pricing'),
@@ -138,12 +143,6 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             activeUrls: ['/usage-logs/drawing'],
             configUrls: ['/usage-logs/drawing', '/usage-logs/task'],
             icon: ListTodo,
-            requiredRole: ROLE.ADMIN,
-          },
-          {
-            title: t('Wallet'),
-            url: '/wallet',
-            icon: Wallet,
             requiredRole: ROLE.ADMIN,
           },
         ],

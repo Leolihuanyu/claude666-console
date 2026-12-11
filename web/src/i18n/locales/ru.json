@@ -8072,6 +8072,26 @@
     "Granularity": "Шаг",
     "Spent ({{unit}})": "Потрачено ({{unit}})",
     "The hourly view covers ranges of up to {{days}} days.": "Почасовой вид доступен для периодов до {{days}} дн.",
-    "Invalid time zone offset": "Недопустимое смещение часового пояса"
+    "Invalid time zone offset": "Недопустимое смещение часового пояса",
+    "Yunmao top-up": "Пополнение Yunmao",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "Купите карту пополнения в магазине Yunmao и активируйте её здесь · 1 ¥ = 1 кредит",
+    "Card top-up is not open yet": "Пополнение картой пока недоступно",
+    "Please contact support to top up.": "Для пополнения свяжитесь с поддержкой.",
+    "Buy a top-up card": "Купите карту пополнения",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "Нажмите «Перейти в магазин», выберите номинал и оплатите (1 ¥ = 1 кредит).",
+    "Card values": "Номиналы",
+    "Go to the card shop": "Перейти в магазин",
+    "Get the card code": "Получите код карты",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "После оплаты магазин автоматически покажет код карты (код активации) — скопируйте его. Если страница закрыта, найдите код в разделе «Поиск заказа» по контакту или номеру заказа.",
+    "Redeem it": "Активируйте",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "Вставьте код ниже и нажмите «Обменять квоту» — кредиты поступят сразу.",
+    "Paste the card code": "Вставьте код карты",
+    "Card code": "Код карты",
+    "Each card code can be redeemed only once.": "Каждый код можно активировать только один раз.",
+    "Having trouble?": "Возникли проблемы?",
+    "Add our support WeChat →": "Добавьте WeChat поддержки →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "Купите карту в магазине Yunmao и активируйте её для пополнения.",
+    "Go to Yunmao top-up": "Перейти к пополнению Yunmao",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "Реферальные награды завершены; заработанное по-прежнему можно перевести на баланс."
   }
 }

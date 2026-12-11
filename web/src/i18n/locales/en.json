@@ -8072,6 +8072,26 @@
     "Granularity": "Granularity",
     "Spent ({{unit}})": "Spent ({{unit}})",
     "The hourly view covers ranges of up to {{days}} days.": "The hourly view covers ranges of up to {{days}} days.",
-    "Invalid time zone offset": "Invalid time zone offset"
+    "Invalid time zone offset": "Invalid time zone offset",
+    "Yunmao top-up": "Yunmao top-up",
+    "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit": "Buy a top-up card in the Yunmao shop and redeem it here · ¥1 = 1 credit",
+    "Card top-up is not open yet": "Card top-up is not open yet",
+    "Please contact support to top up.": "Please contact support to top up.",
+    "Buy a top-up card": "Buy a top-up card",
+    "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).": "Click “Go to the card shop”, pick a value and pay (¥1 = 1 credit).",
+    "Card values": "Card values",
+    "Go to the card shop": "Go to the card shop",
+    "Get the card code": "Get the card code",
+    "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.": "After payment the shop shows the card code (redemption code) automatically; copy it. If you closed the page, find it under “Order lookup” in the shop with the contact or order number you paid with.",
+    "Redeem it": "Redeem it",
+    "Paste the card code below and click Redeem; the credits arrive right away.": "Paste the card code below and click Redeem; the credits arrive right away.",
+    "Paste the card code": "Paste the card code",
+    "Card code": "Card code",
+    "Each card code can be redeemed only once.": "Each card code can be redeemed only once.",
+    "Having trouble?": "Having trouble?",
+    "Add our support WeChat →": "Add our support WeChat →",
+    "Buy a top-up card in the Yunmao shop and redeem it to top up.": "Buy a top-up card in the Yunmao shop and redeem it to top up.",
+    "Go to Yunmao top-up": "Go to Yunmao top-up",
+    "Referral rewards have ended; you can still transfer what you earned to your balance.": "Referral rewards have ended; you can still transfer what you earned to your balance."
   }
 }
