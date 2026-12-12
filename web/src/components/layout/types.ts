@@ -36,6 +36,8 @@ type BaseNavItem = {
   requiredRole?: number
   /** Claude服务站: shown only to active partners (`is_partner`). */
   partnersOnly?: boolean
+  /** Claude服务站: shown only while USDT top-up is on (`usdt_topup_enabled`). */
+  usdtTopupOnly?: boolean
 }
 
 /**

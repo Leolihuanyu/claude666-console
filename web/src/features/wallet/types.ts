@@ -150,6 +150,14 @@ export interface TopupInfo {
   topup_link?: string
   /** Claude服务站: card values sold in the shop at topup_link, in credits */
   card_face_values?: number[]
+  /** Claude服务站: whether USDT top-up (epusdt) is open */
+  enable_usdt_topup?: boolean
+  /** Smallest USDT top-up in credits */
+  usdt_min_topup?: number
+  /** epusdt networks customers can pay on, e.g. tron, binance */
+  usdt_networks?: string[]
+  /** CNY per USDT shown on the page; epusdt fixes the amount to pay */
+  usdt_cny_rate?: number
   /** Whether Creem topup is enabled */
   enable_creem_topup?: boolean
   /** Available Creem products */

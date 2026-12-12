@@ -338,6 +338,13 @@ export type BillingSettings = {
   AlipayPublicKey: string
   AlipaySandboxEnabled: boolean
   AlipayFirstTopUpBonus: number
+  UsdtEnabled: boolean
+  UsdtGatewayAddress: string
+  UsdtPid: string
+  UsdtSecret: string
+  UsdtMinTopUp: number
+  UsdtCnyRate: number
+  UsdtNetworks: string
   ReferralInviterBonus: number
   ReferralInviteeBonus: number
   ReferralMinTopUp: number

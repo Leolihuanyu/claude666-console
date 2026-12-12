@@ -63,6 +63,7 @@ import { Panel } from './components/panel'
 import { ReferralSection } from './components/referral-section'
 import { creditedOf, partnerTierBonus } from './lib/first-topup'
 import { useConsoleFormat } from './lib/use-console-format'
+import { usdtNetworkLabel, usdtNetworkOfMethod } from './lib/usdt'
 import { usePaymentReturn } from './lib/use-payment-return'
 import type { ConsoleTopUpRecord } from './types'
 
@@ -254,6 +255,8 @@ export function ConsoleBillingPage(props: { paidOrder?: string }) {
         if (r.payment_method === 'alipay') return t('Alipay')
         if (r.payment_method === 'card') return t('Yunmao top-up card')
         if (r.payment_method === 'redemption') return t('Redemption code')
+        const usdtNetwork = usdtNetworkOfMethod(r.payment_method)
+        if (usdtNetwork) return `USDT（${usdtNetworkLabel(usdtNetwork)}）`
         return r.payment_method
       },
     },

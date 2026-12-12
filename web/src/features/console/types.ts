@@ -77,6 +77,29 @@ export interface ConsoleTopUpRecord {
   complete_time: number
 }
 
+/** One of the caller's USDT top-ups as `/api/user/usdt/orders` returns it. */
+export interface UsdtOrder {
+  trade_no: string
+  /** `expired`: the cashier closed unpaid; a verified late payment can still complete it. */
+  status: 'pending' | 'success' | 'expired' | 'failed'
+  /** Credits ordered, without the bonus. */
+  amount: number
+  /** CNY charged. */
+  money: number
+  /** Bonus credited with the order, in quota. */
+  bonus_quota: number
+  /** epusdt network paid on (or chosen, while unpaid). */
+  network: string
+  /** Exact USDT to transfer, as epusdt fixed it. */
+  actual_amount: string
+  /** Cashier link, only while the order can still be paid. */
+  payment_url?: string
+  block_transaction_id?: string
+  expiration_time: number
+  create_time: number
+  complete_time: number
+}
+
 export type ServiceState = 'ok' | 'degraded' | 'unknown'
 
 export interface ServiceFamily {

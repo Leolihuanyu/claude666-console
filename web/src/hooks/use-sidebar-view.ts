@@ -28,6 +28,7 @@ import type {
   SidebarBadges,
 } from '@/components/layout/types'
 import { useModelPricingIssueBadge } from '@/features/system-settings/models/pricing-issues'
+import { useStatus } from '@/hooks/use-status'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -36,14 +37,17 @@ import { useSidebarData } from './use-sidebar-data'
 
 /**
  * Whether a root navigation item is shown to a user with this role and
- * partner status. Route guards still enforce access on their own.
+ * partner status, while USDT top-up is on or off. Route guards still enforce
+ * access on their own.
  */
 export function isNavItemVisible(
-  item: Pick<NavItem, 'requiredRole' | 'partnersOnly'>,
+  item: Pick<NavItem, 'requiredRole' | 'partnersOnly' | 'usdtTopupOnly'>,
   role: number,
-  isPartner: boolean
+  isPartner: boolean,
+  usdtTopupEnabled = false
 ): boolean {
   if (item.requiredRole !== undefined && role < item.requiredRole) return false
+  if (item.usdtTopupOnly && !usdtTopupEnabled) return false
   return !item.partnersOnly || isPartner
 }
 
@@ -68,6 +72,8 @@ export function useSidebarView(): ResolvedSidebarView {
   const pathname = useLocation({ select: (l) => l.pathname })
   const userRole = useAuthStore((s) => s.auth.user?.role)
   const isPartner = useAuthStore((s) => s.auth.user?.is_partner === true)
+  const { status } = useStatus()
+  const usdtTopupEnabled = status?.usdt_topup_enabled === true
   const modelPricingBadge = useModelPricingIssueBadge()
   const badges: SidebarBadges = { modelPricing: modelPricingBadge }
   const rootSidebarData = useSidebarData(badges)
@@ -80,12 +86,12 @@ export function useSidebarView(): ResolvedSidebarView {
       .filter((group) => (group.id === 'admin' ? isAdmin : true))
       .map((group) => {
         const items = group.items.filter((item) =>
-          isNavItemVisible(item, role, isPartner)
+          isNavItemVisible(item, role, isPartner, usdtTopupEnabled)
         )
         return items.length === group.items.length ? group : { ...group, items }
       })
       .filter((group) => group.items.length > 0)
-  }, [configFilteredRoot, userRole, isPartner])
+  }, [configFilteredRoot, userRole, isPartner, usdtTopupEnabled])
 
   const view = resolveSidebarView(pathname)
 

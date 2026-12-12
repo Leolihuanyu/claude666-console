@@ -22,6 +22,7 @@ import { CheckinSettingsSection } from '../general/checkin-settings-section'
 import { PricingSection } from '../general/pricing-section'
 import { QuotaSettingsSection } from '../general/quota-settings-section'
 import { PaymentSettingsSection } from '../integrations/payment-settings-section'
+import { UsdtSettingsSection } from '../integrations/usdt-settings-section'
 import { RatioSettingsCard } from '../models/ratio-settings-card'
 import type { BillingSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
@@ -210,6 +211,22 @@ const BILLING_SECTIONS = [
             settings['payment_setting.compliance_terms_version'] ?? '',
           confirmedAt: settings['payment_setting.compliance_confirmed_at'] ?? 0,
           confirmedBy: settings['payment_setting.compliance_confirmed_by'] ?? 0,
+        }}
+      />
+    ),
+  },
+  {
+    id: 'usdt',
+    titleKey: 'USDT top-up',
+    build: (settings: BillingSettings) => (
+      <UsdtSettingsSection
+        defaults={{
+          UsdtEnabled: settings.UsdtEnabled ?? false,
+          UsdtGatewayAddress: settings.UsdtGatewayAddress ?? '',
+          UsdtPid: settings.UsdtPid ?? '',
+          UsdtMinTopUp: settings.UsdtMinTopUp ?? 50,
+          UsdtCnyRate: settings.UsdtCnyRate ?? 7,
+          UsdtNetworks: settings.UsdtNetworks ?? 'tron,binance,polygon,plasma',
         }}
       />
     ),

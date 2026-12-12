@@ -102,6 +102,7 @@ const URL_TO_CONFIG_MAP: Record<string, { section: string; module: string }> = {
   '/usage': { section: 'console', module: 'log' },
   '/billing': { section: 'personal', module: 'topup' },
   '/card-topup': { section: 'personal', module: 'topup' },
+  '/crypto-topup': { section: 'personal', module: 'topup' },
   '/dashboard': { section: 'console', module: 'detail' },
   '/dashboard/overview': { section: 'console', module: 'detail' },
   '/dashboard/models': { section: 'console', module: 'detail' },

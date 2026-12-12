@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
+  Bitcoin,
   BookOpen,
   Box,
   ChartNoAxesColumn,
@@ -93,6 +94,12 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Yunmao top-up'),
             url: '/card-topup',
             icon: Store,
+          },
+          {
+            title: t('Crypto top-up'),
+            url: '/crypto-topup',
+            icon: Bitcoin,
+            usdtTopupOnly: true,
           },
           {
             title: t('Models & pricing'),

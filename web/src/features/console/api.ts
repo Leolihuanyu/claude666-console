@@ -17,7 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { api } from '@/lib/api'
-import { requireServerSuccess } from '@/lib/server-error-message'
+import {
+  createServerError,
+  requireServerSuccess,
+} from '@/lib/server-error-message'
 
 import type { TopUpResult } from './lib/first-topup'
 import type {
@@ -26,6 +29,7 @@ import type {
   ServiceStatus,
   UsageHour,
   UsageSummary,
+  UsdtOrder,
 } from './types'
 
 type ApiResponse<T> = {
@@ -41,6 +45,67 @@ export const consoleQueryKeys = {
     ['console', 'usage-summary', params] as const,
   usageHours: (params: Record<string, unknown>) =>
     ['console', 'usage-hours', params] as const,
+  usdtOrders: (page: number) => ['console', 'usdt-orders', page] as const,
+  usdtOrder: (tradeNo: string) => ['console', 'usdt-order', tradeNo] as const,
+}
+
+/**
+ * Payment endpoints answer `{message: "success", data}` or, on failure,
+ * `{message: "error", data, message_key, message_params}`.
+ */
+type PaymentResponse<T> = {
+  success?: boolean
+  message?: string
+  data?: T | string
+}
+
+function requirePaymentSuccess<T>(body: PaymentResponse<T>): T {
+  if (body.success === true || body.message === 'success') return body.data as T
+  throw createServerError(body)
+}
+
+/** CNY to pay for `amount` credits and the USDT estimate at the shown rate. */
+export async function getUsdtQuote(
+  amount: number
+): Promise<{ money: string; usdt: string }> {
+  const res = await api.post<PaymentResponse<{ money: string; usdt: string }>>(
+    '/api/user/usdt/amount',
+    { amount },
+    { skipBusinessError: true } as Record<string, unknown>
+  )
+  return requirePaymentSuccess(res.data)
+}
+
+/** Create a USDT order in epusdt; the result carries the cashier link. */
+export async function createUsdtOrder(
+  amount: number,
+  network: string
+): Promise<UsdtOrder> {
+  const res = await api.post<PaymentResponse<UsdtOrder>>(
+    '/api/user/usdt/pay',
+    { amount, network },
+    { skipBusinessError: true } as Record<string, unknown>
+  )
+  return requirePaymentSuccess(res.data)
+}
+
+export async function getUsdtOrders(
+  page: number,
+  pageSize: number
+): Promise<{ items: UsdtOrder[]; total: number }> {
+  const res = await api.get<
+    ApiResponse<{ items: UsdtOrder[] | null; total: number }>
+  >('/api/user/usdt/orders', { params: { p: page, page_size: pageSize } })
+  const data = requireServerSuccess(res.data).data
+  return { items: data?.items ?? [], total: data?.total ?? 0 }
+}
+
+/** One USDT order; asking about a pending one also checks epusdt. */
+export async function getUsdtOrder(tradeNo: string): Promise<UsdtOrder> {
+  const res = await api.get<ApiResponse<UsdtOrder>>(
+    `/api/user/usdt/orders/${encodeURIComponent(tradeNo)}`
+  )
+  return requireServerSuccess(res.data).data as UsdtOrder
 }
 
 export async function getConsoleOverview(): Promise<ConsoleOverview> {

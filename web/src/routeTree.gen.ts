@@ -40,6 +40,7 @@ import { Route as AuthenticatedCardTopupIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedChannelsIndexRouteImport } from './routes/_authenticated/channels/index'
 import { Route as AuthenticatedChatChatIdRouteImport } from './routes/_authenticated/chat/$chatId'
 import { Route as AuthenticatedConversationIndexRouteImport } from './routes/_authenticated/conversation/index'
+import { Route as AuthenticatedCryptoTopupIndexRouteImport } from './routes/_authenticated/crypto-topup/index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardSectionRouteImport } from './routes/_authenticated/dashboard/$section'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
@@ -237,6 +238,12 @@ const AuthenticatedConversationIndexRoute =
   AuthenticatedConversationIndexRouteImport.update({
     id: '/conversation/',
     path: '/conversation/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCryptoTopupIndexRoute =
+  AuthenticatedCryptoTopupIndexRouteImport.update({
+    id: '/crypto-topup/',
+    path: '/crypto-topup/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardIndexRoute =
@@ -511,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/card-topup/': typeof AuthenticatedCardTopupIndexRoute
   '/channels/': typeof AuthenticatedChannelsIndexRoute
   '/conversation/': typeof AuthenticatedConversationIndexRoute
+  '/crypto-topup/': typeof AuthenticatedCryptoTopupIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/keys/': typeof AuthenticatedKeysIndexRoute
   '/models/': typeof AuthenticatedModelsIndexRoute
@@ -581,6 +589,7 @@ export interface FileRoutesByTo {
   '/card-topup': typeof AuthenticatedCardTopupIndexRoute
   '/channels': typeof AuthenticatedChannelsIndexRoute
   '/conversation': typeof AuthenticatedConversationIndexRoute
+  '/crypto-topup': typeof AuthenticatedCryptoTopupIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/keys': typeof AuthenticatedKeysIndexRoute
   '/models': typeof AuthenticatedModelsIndexRoute
@@ -655,6 +664,7 @@ export interface FileRoutesById {
   '/_authenticated/card-topup/': typeof AuthenticatedCardTopupIndexRoute
   '/_authenticated/channels/': typeof AuthenticatedChannelsIndexRoute
   '/_authenticated/conversation/': typeof AuthenticatedConversationIndexRoute
+  '/_authenticated/crypto-topup/': typeof AuthenticatedCryptoTopupIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/keys/': typeof AuthenticatedKeysIndexRoute
   '/_authenticated/models/': typeof AuthenticatedModelsIndexRoute
@@ -728,6 +738,7 @@ export interface FileRouteTypes {
     | '/card-topup/'
     | '/channels/'
     | '/conversation/'
+    | '/crypto-topup/'
     | '/dashboard/'
     | '/keys/'
     | '/models/'
@@ -798,6 +809,7 @@ export interface FileRouteTypes {
     | '/card-topup'
     | '/channels'
     | '/conversation'
+    | '/crypto-topup'
     | '/dashboard'
     | '/keys'
     | '/models'
@@ -871,6 +883,7 @@ export interface FileRouteTypes {
     | '/_authenticated/card-topup/'
     | '/_authenticated/channels/'
     | '/_authenticated/conversation/'
+    | '/_authenticated/crypto-topup/'
     | '/_authenticated/dashboard/'
     | '/_authenticated/keys/'
     | '/_authenticated/models/'
@@ -1145,6 +1158,13 @@ declare module '@tanstack/react-router' {
       path: '/conversation'
       fullPath: '/conversation/'
       preLoaderRoute: typeof AuthenticatedConversationIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crypto-topup/': {
+      id: '/_authenticated/crypto-topup/'
+      path: '/crypto-topup'
+      fullPath: '/crypto-topup/'
+      preLoaderRoute: typeof AuthenticatedCryptoTopupIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/': {
@@ -1532,6 +1552,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCardTopupIndexRoute: typeof AuthenticatedCardTopupIndexRoute
   AuthenticatedChannelsIndexRoute: typeof AuthenticatedChannelsIndexRoute
   AuthenticatedConversationIndexRoute: typeof AuthenticatedConversationIndexRoute
+  AuthenticatedCryptoTopupIndexRoute: typeof AuthenticatedCryptoTopupIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedKeysIndexRoute: typeof AuthenticatedKeysIndexRoute
   AuthenticatedModelsIndexRoute: typeof AuthenticatedModelsIndexRoute
@@ -1565,6 +1586,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCardTopupIndexRoute: AuthenticatedCardTopupIndexRoute,
   AuthenticatedChannelsIndexRoute: AuthenticatedChannelsIndexRoute,
   AuthenticatedConversationIndexRoute: AuthenticatedConversationIndexRoute,
+  AuthenticatedCryptoTopupIndexRoute: AuthenticatedCryptoTopupIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedKeysIndexRoute: AuthenticatedKeysIndexRoute,
   AuthenticatedModelsIndexRoute: AuthenticatedModelsIndexRoute,
