@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -41,14 +42,21 @@ func setupUsdtTest(t *testing.T, gateway string) {
 	setting.UsdtNetworks = "tron,binance,polygon,plasma"
 	setting.AlipayFirstTopUpBonus = 4
 
-	// The full startup migration on a fresh SQLite file, so the pay request
-	// can read the user's group like in production.
+	// The full startup migration, so the pay request can read the user's
+	// group like in production: a fresh SQLite file, or the MySQL /
+	// PostgreSQL database in USDT_TEST_SQL_DSN (emptied first).
 	previousDB, previousLogDB, previousRedis, previousQuotaPerUnit, previousPath, previousMaster := model.DB, model.LOG_DB, common.RedisEnabled, common.QuotaPerUnit, common.SQLitePath, common.IsMasterNode
-	t.Setenv("SQL_DSN", "")
+	dsn := os.Getenv("USDT_TEST_SQL_DSN")
+	t.Setenv("SQL_DSN", dsn)
 	common.SQLitePath = filepath.Join(t.TempDir(), "usdt.db")
 	common.IsMasterNode = true
 	require.NoError(t, model.InitDB())
 	common.IsMasterNode = previousMaster
+	if dsn != "" {
+		for _, table := range []string{"usdt_orders", "top_ups", "logs", "users"} {
+			require.NoError(t, model.DB.Exec("DELETE FROM "+table).Error)
+		}
+	}
 	model.LOG_DB, common.RedisEnabled, common.QuotaPerUnit = model.DB, false, 500000
 	t.Cleanup(func() {
 		if sqlDB, err := model.DB.DB(); err == nil {
