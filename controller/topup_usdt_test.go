@@ -2,8 +2,8 @@ package controller
 
 import (
 	"net/http"
-	"path/filepath"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -155,6 +155,10 @@ func TestUsdtNotifyRejectsForgedMismatchedOrStaleCallbacks(t *testing.T) {
 	otherTrade["trade_id"] = "EP-SOMETHING-ELSE"
 	assert.Equal(t, "fail", postUsdtNotify(signedUsdtNotification(t, usdtTestSecret, otherTrade)), "signed but for another epusdt trade")
 
+	otherToken := paidUsdtNotification("USR1NOUSDTBAD", 50)
+	otherToken["token"] = "USDC"
+	assert.Equal(t, "fail", postUsdtNotify(signedUsdtNotification(t, usdtTestSecret, otherToken)), "paid in another token after switching in the cashier")
+
 	otherPid := paidUsdtNotification("USR1NOUSDTBAD", 50)
 	otherPid["pid"] = "2000"
 	assert.Equal(t, "fail", postUsdtNotify(signedUsdtNotification(t, usdtTestSecret, otherPid)))
@@ -275,7 +279,7 @@ func TestGetUsdtOrderSettlesFromStatusQueryWhenCallbackIsLost(t *testing.T) {
 			status = 2
 		}
 		body, _ := common.Marshal(map[string]any{"status_code": 200, "data": map[string]any{
-			"trade_id": "EP-USR1NOUSDTLOST", "amount": 50, "actual_amount": 7.14, "network": "tron", "status": status,
+			"trade_id": "EP-USR1NOUSDTLOST", "amount": 50, "actual_amount": 7.14, "network": "tron", "token": "USDT", "status": status,
 		}})
 		_, _ = w.Write(body)
 	}))

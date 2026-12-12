@@ -131,7 +131,15 @@ type epusdtCheckout struct {
 	Amount       float64 `json:"amount"`
 	ActualAmount float64 `json:"actual_amount"`
 	Network      string  `json:"network"`
+	Token        string  `json:"token"`
 	Status       int     `json:"status"`
+}
+
+// isUsdtToken guards against the cashier's "change network or asset": an
+// order paid in another token (USDC, TRX) is left for an admin, since only
+// USDT has the fixed rate the order was priced at.
+func isUsdtToken(token string) bool {
+	return strings.EqualFold(strings.TrimSpace(token), "usdt")
 }
 
 func usdtGatewayURL(path string) string {
@@ -354,6 +362,7 @@ type usdtNotification struct {
 	Amount             float64 `json:"amount"`
 	ActualAmount       float64 `json:"actual_amount"`
 	Network            string  `json:"network"`
+	Token              string  `json:"token"`
 	BlockTransactionId string  `json:"block_transaction_id"`
 	Status             int     `json:"status"`
 	Signature          string  `json:"signature"`
@@ -417,6 +426,11 @@ func UsdtNotify(c *gin.Context) {
 		c.String(http.StatusOK, "fail")
 		return
 	}
+	if !isUsdtToken(notice.Token) {
+		logger.LogError(ctx, common.LogText("USDT notify rejected reason=token order_id=%s token=%s tx=%s", notice.OrderId, notice.Token, notice.BlockTransactionId))
+		c.String(http.StatusOK, "fail")
+		return
+	}
 	if notice.Status != epusdtStatusPaid {
 		// epusdt only calls back for paid orders; anything else is ignored.
 		c.String(http.StatusOK, "ok")
@@ -463,7 +477,7 @@ func queryUsdtOrder(ctx context.Context, tradeNo string) {
 		logger.LogWarn(ctx, common.LogText("USDT status query failed trade_no=%s error=%q", tradeNo, err.Error()))
 		return
 	}
-	if checkout.Status != epusdtStatusPaid || checkout.TradeId != order.EpusdtTradeId {
+	if checkout.Status != epusdtStatusPaid || checkout.TradeId != order.EpusdtTradeId || !isUsdtToken(checkout.Token) {
 		return
 	}
 	settleUsdtPayment(ctx, model.UsdtPayment{
