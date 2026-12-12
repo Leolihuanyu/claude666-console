@@ -165,7 +165,7 @@ Changes made in this fork (branch `claude666`):
   partner and month `YYYY-MM`: `adjustment` CNY added to that month's base,
   `remark`, `status` unpaid/paid, `paid_at`, and `paid_base` /
   `paid_commission` frozen when paid), `model/partner.go`. Commission is
-  computed from `top_ups` on read: successful `alipay`/`epay` orders (CNY
+  computed from `top_ups` on read: successful `alipay`/`epay`/`usdt` orders (CNY
   `money`) of users whose `inviter_id` is the partner, completed within
   `commission_months` of the invitee's `created_at`; each payment's share is
   rounded to the fen, a month adds the rounded share of its adjustment; months
@@ -181,12 +181,12 @@ Changes made in this fork (branch `claude666`):
   `PartnerFirstTopUpTiers` (JSON in 积分, default
   `[{"min_amount":100,"bonus":30},{"min_amount":1000,"bonus":300}]`; the
   highest reached tier is added to a partner invitee's first paid top-up in
-  `RechargeAlipay`'s transaction, never counted in the commission base),
+  `settlePaidTopUp`'s transaction, never counted in the commission base),
   `PartnerReferralBonusEnabled` and `PartnerAlipayFirstTopUpBonusEnabled`
   (both off: a partner invitee gets neither the `Referral*` rewards nor
   `AlipayFirstTopUpBonus`, and the partner gets no `ReferralInviterBonus`).
-  Like the other bonuses, the tier bonus is paid by the direct Alipay path
-  only.
+  Like the other bonuses, the tier bonus is paid by the direct Alipay and
+  USDT paths only.
 - Customer console redesign (狮子API, branch `feature/console-redesign`, design
   `狮子API-控制台设计稿.html`): tokens in `web/src/styles/theme.css` follow
   leoapi.ai `site.css` (porcelain / ink / gold, night blue in dark mode), cards
@@ -484,3 +484,50 @@ Changes made in this fork (branch `claude666`):
   `SystemUpdateAction presentation='version'` was removed from the app and
   public headers and `SystemBrand` lost its version line. Admins check for
   updates in the maintenance settings.
+- USDT top-up through a self-hosted epusdt (branch `feature/usdt-epusdt`,
+  epusdt v2.1.10, GMPay API v1; research in leoapi-ops
+  `docs/epusdt-research.md`). Options `UsdtEnabled`, `UsdtGatewayAddress`
+  (where the console reaches epusdt, `http://127.0.0.1:8000` on the same
+  host), `UsdtPid`, `UsdtSecret` (suffix Secret: never echoed),
+  `UsdtMinTopUp` (积分, default 50), `UsdtCnyRate` (CNY per USDT, display
+  only, default 7) and `UsdtNetworks` (comma list of epusdt names, default
+  `tron,binance,polygon,plasma`), edited in System settings → Billing → USDT
+  top-up (`setting/payment_usdt.go`). Off, or any of address / pid / secret /
+  networks missing, hides everything (`isUsdtTopUpEnabled`, also gated by
+  payment compliance). `POST /api/user/usdt/pay {amount, network}` prices the
+  credits with `getPayMoney` (tiers, group ratio), creates the order in epusdt
+  (`currency=cny`, `token=usdt`, `callback_version=2`, `order_id` = our
+  `USR…NO…` trade number, notify `<callback address>/api/usdt/notify`,
+  redirect `/crypto-topup?order=…`), signed like epusdt's `sign.go` (JSON
+  round trip, empty values and `signature` dropped, sorted `k=v&…`,
+  HMAC-SHA256 hex). epusdt converts CNY to USDT with its own fixed rate.
+  `/api/usdt/notify` checks the signature (`hmac.Equal`), `pid`, `token`
+  USDT (the cashier lets customers switch asset), `status=2`, the stored
+  epusdt `trade_id` and the CNY amount to the fen, and answers `ok` only
+  once the order is credited, so repeats are harmless. A lost callback is
+  recovered by asking `GET /pay/checkout-counter-resp/{trade_id}` when the
+  page polls `GET /api/user/usdt/orders/:trade_no` and from a master-node
+  sweep every 2 minutes over pending orders of the last 24 h (at most every
+  20 s per order, 10 min once the cashier expired); that answer is unsigned,
+  so it settles only when `UsdtGatewayAddress` is loopback or https. Pending
+  orders are never marked expired, so a late transfer an admin verifies in
+  epusdt still credits through the callback; the page shows them as 已过期.
+  Settlement is `settlePaidTopUp` in `model/topup_alipay.go`, shared with
+  Alipay (`AlipayBonus` is now `TopUpBonus`): same first top-up, referral and
+  partner bonuses, and one first top-up across both. Partner commission
+  counts `usdt` orders. New table `usdt_orders` (one row per trade number:
+  epusdt trade id, chosen and paid network, USDT amount as text, receiving
+  address, cashier link, expiry, tx hash, last query time); `top_ups` gets no
+  columns, its `payment_method` is `usdt_<network>` (paid network once
+  credited) and provider `usdt`. Rolling back to a version without USDT
+  leaves the table unused; pending USDT orders then stay pending.
+  Sidebar 加密货币充值 (`/crypto-topup`, under 云猫充值, only while
+  `/api/status` says `usdt_topup_enabled`): amount presets
+  (`amount_options` at or above the minimum, else 50–2000), network cards
+  with a rough fee note, CNY price and USDT estimate, a notice (exact amount
+  and network, no direct exchange withdrawal, 15 minutes, hash to support),
+  the cashier in a new tab without opener, the followed order (polled every
+  5 s while pending) and the USDT order list. Top-up records show
+  「USDT（TRON）」 etc. Tests: `controller/topup_usdt_test.go`
+  (`USDT_TEST_SQL_DSN` runs them on MySQL / PostgreSQL),
+  `web/src/features/console/__tests__/crypto-topup.test.tsx`.
