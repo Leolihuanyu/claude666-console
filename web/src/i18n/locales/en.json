@@ -8124,7 +8124,8 @@
     "Crypto top-up is not open yet": "Crypto top-up is not open yet",
     "Current order": "Current order",
     "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.": "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.",
-    "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.": "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.",
+    "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.": "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.": "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.",
     "Each network must also be enabled in epusdt with a receiving wallet.": "Each network must also be enabled in epusdt with a receiving wallet.",
     "Enable USDT top-up": "Enable USDT top-up",
     "If the order expired or you paid on the wrong network, contact support with the transaction hash.": "If the order expired or you paid on the wrong network, contact support with the transaction hash.",
@@ -8160,6 +8161,7 @@
     "Very low network fee": "Very low network fee",
     "Waiting for the transfer. This page updates by itself once it is confirmed on chain.": "Waiting for the transfer. This page updates by itself once it is confirmed on chain.",
     "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.": "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.",
-    "epusdt address": "epusdt address"
+    "epusdt address": "epusdt address",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.": "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network."
   }
 }

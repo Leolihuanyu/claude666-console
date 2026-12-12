@@ -52,11 +52,18 @@ import {
   UsdtOrderStatusBadge,
   UsdtCurrentOrder,
 } from './components/usdt-current-order'
-import { useConsoleFormat } from './lib/use-console-format'
 import { USDT_NETWORKS, usdtNetworkLabel, usdtPresets } from './lib/usdt'
+import { useConsoleFormat } from './lib/use-console-format'
 import type { UsdtOrder } from './types'
 
 const ORDERS_PAGE_SIZE = 10
+
+/**
+ * Exchanges mostly set a 10 USDT minimum for TRON withdrawals; at the default
+ * rate of 7 that is 70 credits, so below 75 credits a TRON order usually cannot
+ * be paid straight from an exchange (seen on 2026-12-12).
+ */
+const TRON_EXCHANGE_HINT_BELOW = 75
 
 /**
  * Claude服务站 crypto top-up (sidebar 加密货币充值): the customer picks
@@ -85,6 +92,10 @@ export function ConsoleCryptoTopupPage(props: {
   const presets = usdtPresets(topupInfo?.amount_options, minTopup)
   const selectedNetwork = networks.includes(network) ? network : networks[0]
   const validAmount = amount >= minTopup
+  const tronExchangeTooSmall =
+    selectedNetwork === 'tron' &&
+    validAmount &&
+    amount < TRON_EXCHANGE_HINT_BELOW
 
   useEffect(() => {
     if (amount === 0 && presets.length > 0) setAmount(presets[0])
@@ -204,7 +215,10 @@ export function ConsoleCryptoTopupPage(props: {
       'Send exactly the amount shown in the cashier, on the network you chose. A different amount or network cannot be matched automatically.'
     ),
     t(
-      'Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.'
+      'When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.'
+    ),
+    t(
+      'Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.'
     ),
     t('Complete the transfer within 15 minutes of placing the order.'),
     t(
@@ -378,6 +392,17 @@ export function ConsoleCryptoTopupPage(props: {
                 { rate: cny(rate) }
               )}
             </span>
+            {tronExchangeTooSmall ? (
+              <span
+                role='note'
+                className='text-gold-deep flex items-start gap-1 text-xs font-medium'
+              >
+                <TriangleAlert className='mt-px size-3.5 shrink-0' />
+                {t(
+                  'Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.'
+                )}
+              </span>
+            ) : null}
           </div>
           <Button
             variant='brand'
@@ -407,7 +432,9 @@ export function ConsoleCryptoTopupPage(props: {
               columns={columns}
               data={orders?.items ?? []}
               getRowKey={(o) => o.trade_no}
-              empty={!ordersQuery.isPending && (orders?.items.length ?? 0) === 0}
+              empty={
+                !ordersQuery.isPending && (orders?.items.length ?? 0) === 0
+              }
               emptyContent={<EmptyState title={t('No USDT orders yet')} />}
             />
           </Panel>
@@ -443,7 +470,9 @@ export function ConsoleCryptoTopupPage(props: {
     <SectionPageLayout contained>
       <SectionPageLayout.Title>{t('Crypto top-up')}</SectionPageLayout.Title>
       <SectionPageLayout.Description>
-        {t('Pay with USDT · ¥1 = 1 credit · credited automatically after payment')}
+        {t(
+          'Pay with USDT · ¥1 = 1 credit · credited automatically after payment'
+        )}
       </SectionPageLayout.Description>
       <SectionPageLayout.Content>{content}</SectionPageLayout.Content>
     </SectionPageLayout>

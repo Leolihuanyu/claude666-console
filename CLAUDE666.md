@@ -525,7 +525,12 @@ Changes made in this fork (branch `claude666`):
   `/api/status` says `usdt_topup_enabled`): amount presets
   (`amount_options` at or above the minimum, else 50–2000), network cards
   with a rough fee note, CNY price and USDT estimate, a notice (exact amount
-  and network, no direct exchange withdrawal, 15 minutes, hash to support),
+  and network; from an exchange the amount received must equal the cashier
+  amount, fee on top; exchanges mostly withdraw at least 10 USDT on TRON, so
+  TRON from an exchange needs 100 积分 or more; 15 minutes; hash to support),
+  a line by the amount to pay while TRON is chosen below 75 积分 (10 USDT at
+  rate 7 plus a margin; 2026-12-12 an OKX withdrawal on Plasma was credited
+  within a minute, so exchange withdrawals are fine),
   the cashier in a new tab without opener, the followed order (polled every
   5 s while pending) and the USDT order list. Top-up records show
   「USDT（TRON）」 etc. Tests: `controller/topup_usdt_test.go`

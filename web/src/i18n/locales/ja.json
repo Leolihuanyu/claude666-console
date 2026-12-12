@@ -8124,7 +8124,8 @@
     "Crypto top-up is not open yet": "暗号資産チャージはまだ利用できません",
     "Current order": "現在の注文",
     "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.": "顧客は epusdt のレジで USDT を支払い、epusdt は {{notify}} にコールバックします。入金時は Alipay と同じ初回・紹介・パートナー特典が付与されます。",
-    "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.": "取引所から直接出金して支払わないでください。審査に時間がかかり期限切れになりやすいため、先に USDT を自分のウォレットへ移してください。",
+    "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.": "取引所から出金して支払う場合は、「着金数量」がレジの金額とちょうど同じになるようにしてください（取引所の手数料は別途で、金額から差し引かないでください）。",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.": "取引所の TRON 出金は通常 10 USDT 以上が必要です。TRON で取引所から支払う場合は 100 クレジット以上をチャージしてください。BSC・Polygon・Plasma は手数料がより安くなります。",
     "Each network must also be enabled in epusdt with a receiving wallet.": "各ネットワークは epusdt 側でも有効化し、受取ウォレットを設定する必要があります。",
     "Enable USDT top-up": "USDT チャージを有効化",
     "If the order expired or you paid on the wrong network, contact support with the transaction hash.": "注文の期限切れやネットワークの誤りがあった場合は、トランザクションハッシュを添えてサポートへご連絡ください。",
@@ -8160,6 +8161,7 @@
     "Very low network fee": "手数料がとても安い",
     "Waiting for the transfer. This page updates by itself once it is confirmed on chain.": "送金を待っています。オンチェーンで確認されるとこのページは自動で更新されます。",
     "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.": "コンソールが epusdt に接続するアドレスです。ループバックか https を使ってください。これらの場合のみ状態照会で入金を確定します。",
-    "epusdt address": "epusdt アドレス"
+    "epusdt address": "epusdt アドレス",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.": "取引所の TRON 出金は通常 10 USDT 以上が必要です。取引所から支払う場合は 100 クレジット以上をチャージするか、別のネットワークを選んでください。"
   }
 }

@@ -8124,7 +8124,8 @@
     "Crypto top-up is not open yet": "Пополнение криптовалютой пока недоступно",
     "Current order": "Текущий заказ",
     "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.": "Клиенты платят USDT в кассе epusdt. epusdt вызывает {{notify}}; при зачислении действуют те же бонусы (первое пополнение, рефералы, партнёры), что и для Alipay.",
-    "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.": "Не оплачивайте выводом напрямую с биржи: вывод может занять больше времени, чем действует заказ. Сначала переведите USDT на свой кошелёк.",
+    "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.": "При оплате выводом с биржи убедитесь, что сумма к зачислению точно равна сумме в кассе. Комиссия биржи оплачивается сверху — не вычитайте её из суммы.",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.": "Биржи обычно требуют минимум 10 USDT для вывода в сети TRON, поэтому при оплате с биржи через TRON пополняйте от 100 кредитов. У BSC, Polygon и Plasma комиссия ниже.",
     "Each network must also be enabled in epusdt with a receiving wallet.": "Каждая сеть также должна быть включена в epusdt с кошельком для приёма.",
     "Enable USDT top-up": "Включить пополнение USDT",
     "If the order expired or you paid on the wrong network, contact support with the transaction hash.": "Если заказ истёк или вы оплатили не в той сети, напишите в поддержку и укажите хеш транзакции.",
@@ -8160,6 +8161,7 @@
     "Very low network fee": "Очень низкая комиссия сети",
     "Waiting for the transfer. This page updates by itself once it is confirmed on chain.": "Ожидаем перевод. Страница обновится сама после подтверждения в сети.",
     "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.": "Адрес, по которому консоль обращается к epusdt. Используйте loopback или https: только через них оплата подтверждается запросом статуса.",
-    "epusdt address": "Адрес epusdt"
+    "epusdt address": "Адрес epusdt",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.": "Биржи обычно требуют минимум 10 USDT для вывода в сети TRON. Для оплаты с биржи пополните от 100 кредитов или выберите другую сеть."
   }
 }

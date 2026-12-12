@@ -8124,7 +8124,8 @@
     "Crypto top-up is not open yet": "La recharge en cryptomonnaie n'est pas encore ouverte",
     "Current order": "Commande en cours",
     "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.": "Les clients paient en USDT dans la caisse epusdt. epusdt rappelle {{notify}} ; la commande reçoit les mêmes bonus (première recharge, parrainage, partenaire) qu'Alipay.",
-    "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.": "Ne payez pas par un retrait direct depuis une plateforme d'échange : les retraits peuvent dépasser le délai de la commande. Transférez d'abord les USDT vers votre propre portefeuille.",
+    "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.": "Si vous payez par un retrait depuis une plateforme d'échange, vérifiez que le montant reçu est exactement celui de la caisse. Les frais de la plateforme s'ajoutent ; ne les déduisez pas du montant.",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.": "Les plateformes d'échange exigent souvent au moins 10 USDT pour un retrait sur TRON : rechargez 100 crédits ou plus pour payer depuis une plateforme sur TRON. BSC, Polygon et Plasma ont des frais plus bas.",
     "Each network must also be enabled in epusdt with a receiving wallet.": "Chaque réseau doit aussi être activé dans epusdt avec un portefeuille de réception.",
     "Enable USDT top-up": "Activer la recharge USDT",
     "If the order expired or you paid on the wrong network, contact support with the transaction hash.": "Si la commande a expiré ou si vous avez payé sur le mauvais réseau, contactez le support avec le hash de transaction.",
@@ -8160,6 +8161,7 @@
     "Very low network fee": "Frais réseau très faibles",
     "Waiting for the transfer. This page updates by itself once it is confirmed on chain.": "En attente du virement. Cette page se met à jour d'elle-même une fois la transaction confirmée.",
     "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.": "Adresse à laquelle la console joint epusdt. Utilisez le loopback ou https : seuls ceux-ci permettent de confirmer un paiement par requête d'état.",
-    "epusdt address": "Adresse epusdt"
+    "epusdt address": "Adresse epusdt",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.": "Les plateformes d'échange exigent souvent au moins 10 USDT pour un retrait sur TRON. Pour payer depuis une plateforme, rechargez 100 crédits ou plus, ou choisissez un autre réseau."
   }
 }

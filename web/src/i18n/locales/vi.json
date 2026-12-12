@@ -8124,7 +8124,8 @@
     "Crypto top-up is not open yet": "Nạp bằng tiền mã hóa chưa mở",
     "Current order": "Đơn hiện tại",
     "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.": "Khách thanh toán USDT tại quầy epusdt. epusdt gọi lại {{notify}}; đơn được cộng các ưu đãi nạp lần đầu, giới thiệu và đối tác giống như Alipay.",
-    "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.": "Không thanh toán bằng cách rút trực tiếp từ sàn: lệnh rút có thể chậm hơn thời hạn đơn. Hãy chuyển USDT về ví của bạn trước.",
+    "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.": "Khi thanh toán bằng cách rút từ sàn, hãy đảm bảo số tiền nhận được đúng bằng số tiền tại quầy. Phí của sàn tính thêm, không trừ vào số tiền.",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.": "Sàn thường yêu cầu rút tối thiểu 10 USDT trên TRON, nên khi trả từ sàn qua TRON hãy nạp từ 100 tín dụng trở lên. BSC, Polygon và Plasma có phí thấp hơn.",
     "Each network must also be enabled in epusdt with a receiving wallet.": "Mỗi mạng cũng cần được bật trong epusdt kèm ví nhận tiền.",
     "Enable USDT top-up": "Bật nạp USDT",
     "If the order expired or you paid on the wrong network, contact support with the transaction hash.": "Nếu đơn đã hết hạn hoặc bạn trả nhầm mạng, hãy liên hệ hỗ trợ kèm mã hash giao dịch.",
@@ -8160,6 +8161,7 @@
     "Very low network fee": "Phí mạng rất thấp",
     "Waiting for the transfer. This page updates by itself once it is confirmed on chain.": "Đang chờ chuyển khoản. Trang sẽ tự cập nhật khi giao dịch được xác nhận trên chuỗi.",
     "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.": "Địa chỉ console dùng để kết nối epusdt. Hãy dùng loopback hoặc https: chỉ khi đó thanh toán mới được xác nhận bằng truy vấn trạng thái.",
-    "epusdt address": "Địa chỉ epusdt"
+    "epusdt address": "Địa chỉ epusdt",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.": "Sàn thường yêu cầu rút tối thiểu 10 USDT trên TRON. Để trả từ sàn, hãy nạp từ 100 tín dụng trở lên hoặc chọn mạng khác."
   }
 }

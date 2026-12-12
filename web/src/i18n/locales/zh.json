@@ -8124,7 +8124,8 @@
     "Crypto top-up is not open yet": "加密货币充值暂未开放",
     "Current order": "当前订单",
     "Customers pay USDT in the epusdt cashier. epusdt calls back {{notify}}; the order is credited with the same first top-up, referral and partner bonuses as Alipay.": "客户在 epusdt 收银台用 USDT 付款，epusdt 回调 {{notify}}；入账时与支付宝享受相同的首充、邀请和合作方赠送。",
-    "Do not pay by withdrawing straight from an exchange: withdrawals can take longer than the order allows. Move the USDT to your own wallet first.": "不要从交易所直接提币付款：交易所审核慢，容易超时。请先把 USDT 转到自己的钱包，再从钱包付款。",
+    "When paying by withdrawing from an exchange, make sure the amount received equals the cashier amount exactly. The exchange fee is charged on top; do not deduct it from the amount.": "从交易所提币付款时，请确认「到账数量」正好等于收银台金额（交易所手续费另计，不要从金额里扣）。",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON, so top up 100 credits or more when paying from an exchange on TRON. BSC, Polygon and Plasma have lower fees.": "交易所往 TRON 提币通常最低 10 USDT，用 TRON 从交易所付款请充值 100 积分以上；BSC、Polygon、Plasma 手续费更低。",
     "Each network must also be enabled in epusdt with a receiving wallet.": "每个网络还需在 epusdt 中启用并配置收款钱包。",
     "Enable USDT top-up": "启用 USDT 充值",
     "If the order expired or you paid on the wrong network, contact support with the transaction hash.": "订单超时或付错网络，请联系客服并提供交易哈希。",
@@ -8160,6 +8161,7 @@
     "Very low network fee": "手续费很低",
     "Waiting for the transfer. This page updates by itself once it is confirmed on chain.": "等待转账。链上确认后本页会自动更新。",
     "Where the console reaches epusdt. Use loopback or https: payments are confirmed by status query only over these.": "控制台访问 epusdt 的地址。请使用本机回环或 https：只有这两种地址才会用主动查单确认到账。",
-    "epusdt address": "epusdt 地址"
+    "epusdt address": "epusdt 地址",
+    "Exchanges usually require at least 10 USDT to withdraw on TRON. To pay from an exchange, top up 100 credits or more, or choose another network.": "交易所往 TRON 提币通常最低 10 USDT。从交易所付款请充值 100 积分以上，或换用其他网络。"
   }
 }

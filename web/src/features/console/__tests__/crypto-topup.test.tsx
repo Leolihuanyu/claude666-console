@@ -124,6 +124,22 @@ describe('crypto top-up page', () => {
     expect(await screen.findByText('≈ 7.14 USDT')).toBeVisible()
   })
 
+  it('warns about the exchange TRON minimum only for small TRON orders', async () => {
+    setTopupInfo({})
+    renderPage()
+    const hint =
+      /Exchanges usually require at least 10 USDT to withdraw on TRON\. To pay/
+
+    expect(await screen.findByText(hint)).toBeVisible()
+
+    await userEvent.click(screen.getByRole('radio', { name: /Plasma/ }))
+    expect(screen.queryByText(hint)).toBeNull()
+
+    await userEvent.click(screen.getByRole('radio', { name: /TRON/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^100/ }))
+    expect(screen.queryByText(hint)).toBeNull()
+  })
+
   it('blocks a custom amount below the minimum', async () => {
     setTopupInfo({})
     renderPage()
