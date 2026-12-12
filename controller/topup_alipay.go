@@ -137,8 +137,8 @@ func withoutAlipayCertSN(values url.Values) url.Values {
 	return cleaned
 }
 
-func alipayBonusFromSettings() model.AlipayBonus {
-	return model.AlipayBonus{
+func topUpBonusFromSettings() model.TopUpBonus {
+	return model.TopUpBonus{
 		FirstTopUp:       setting.AlipayFirstTopUpBonus,
 		ReferralInviter:  setting.ReferralInviterBonus,
 		ReferralInvitee:  setting.ReferralInviteeBonus,
@@ -157,7 +157,7 @@ func settleAlipayTrade(ctx context.Context, tradeNo string, status alipay.TradeS
 	}
 	LockOrder(tradeNo)
 	defer UnlockOrder(tradeNo)
-	alreadyDone, err := model.RechargeAlipay(tradeNo, totalAmount, alipayBonusFromSettings(), callerIp)
+	alreadyDone, err := model.RechargeAlipay(tradeNo, totalAmount, topUpBonusFromSettings(), callerIp)
 	switch {
 	case err == nil && alreadyDone:
 		logger.LogInfo(ctx, common.LogText("Alipay duplicate settlement ignored trade_no=%s", tradeNo))

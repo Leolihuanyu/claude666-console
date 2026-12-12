@@ -34,7 +34,7 @@ var PartnerZone = time.FixedZone("UTC+8", 8*3600)
 // partnerCommissionProviders are the providers whose top_ups.money is the CNY
 // the user actually paid. Balance-paid orders move no money, and Stripe-like
 // providers record other currencies, so they never earn a commission.
-var partnerCommissionProviders = []string{PaymentProviderAlipay, PaymentProviderEpay}
+var partnerCommissionProviders = []string{PaymentProviderAlipay, PaymentProviderEpay, PaymentProviderUsdt}
 
 // Partner is keyed by the partner's user id. CommissionRate is a percentage of
 // the CNY paid; CommissionMonths counts from each invitee's registration.

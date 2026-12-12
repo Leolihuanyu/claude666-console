@@ -114,6 +114,13 @@ func InitOptionMap() {
 	common.OptionMap["PartnerReferralBonusEnabled"] = strconv.FormatBool(setting.PartnerReferralBonusEnabled)
 	common.OptionMap["PartnerAlipayFirstTopUpBonusEnabled"] = strconv.FormatBool(setting.PartnerAlipayFirstTopUpBonusEnabled)
 	common.OptionMap["TopBanner"] = setting.TopBanner
+	common.OptionMap["UsdtEnabled"] = strconv.FormatBool(setting.UsdtEnabled)
+	common.OptionMap["UsdtGatewayAddress"] = setting.UsdtGatewayAddress
+	common.OptionMap["UsdtPid"] = setting.UsdtPid
+	common.OptionMap["UsdtSecret"] = setting.UsdtSecret
+	common.OptionMap["UsdtMinTopUp"] = strconv.Itoa(setting.UsdtMinTopUp)
+	common.OptionMap["UsdtCnyRate"] = strconv.FormatFloat(setting.UsdtCnyRate, 'f', -1, 64)
+	common.OptionMap["UsdtNetworks"] = setting.UsdtNetworks
 	common.OptionMap["CreemApiKey"] = setting.CreemApiKey
 	common.OptionMap["CreemProducts"] = setting.CreemProducts
 	common.OptionMap["CreemTestMode"] = strconv.FormatBool(setting.CreemTestMode)
@@ -291,6 +298,9 @@ func validateOptionValue(key string, value string) error {
 	}
 	if key == setting.CardTopupFaceValuesOptionKey {
 		_, err := setting.ParseCardTopupFaceValues(value)
+		return err
+	}
+	if err := setting.ValidateUsdtOption(key, value); err != nil {
 		return err
 	}
 	if key == "TopUpPriceTiers" {
@@ -608,6 +618,20 @@ func updateOptionMap(key string, value string) (err error) {
 		setting.PartnerAlipayFirstTopUpBonusEnabled = value == "true"
 	case "TopBanner":
 		err = setting.UpdateTopBanner(value)
+	case "UsdtEnabled":
+		setting.UsdtEnabled = value == "true"
+	case "UsdtGatewayAddress":
+		setting.UsdtGatewayAddress = strings.TrimSpace(value)
+	case "UsdtPid":
+		setting.UsdtPid = strings.TrimSpace(value)
+	case "UsdtSecret":
+		setting.UsdtSecret = strings.TrimSpace(value)
+	case "UsdtMinTopUp":
+		setting.UsdtMinTopUp, _ = strconv.Atoi(strings.TrimSpace(value))
+	case "UsdtCnyRate":
+		setting.UsdtCnyRate, _ = strconv.ParseFloat(strings.TrimSpace(value), 64)
+	case "UsdtNetworks":
+		setting.UsdtNetworks = value
 	case "CreemApiKey":
 		setting.CreemApiKey = value
 	case "CreemProducts":

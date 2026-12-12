@@ -200,7 +200,7 @@ func TestMaskInviteeName(t *testing.T) {
 	assert.Equal(t, "***", MaskInviteeName(""))
 }
 
-var partnerTestBonus = AlipayBonus{
+var partnerTestBonus = TopUpBonus{
 	FirstTopUp:       10,
 	ReferralInviter:  20,
 	ReferralInvitee:  10,
@@ -403,7 +403,7 @@ func TestGetSelfTopUpResultOnlyOwnOrders(t *testing.T) {
 	createAlipayTestOrder(t, invitee.Id, "RESULT-PENDING", 50, 50, PaymentProviderAlipay, common.TopUpStatusPending)
 	createAlipayTestOrder(t, invitee.Id, "RESULT-EXPIRED", 50, 50, PaymentProviderAlipay, common.TopUpStatusExpired)
 	plain := createAlipayTestOrder(t, stranger.Id, "RESULT-PLAIN", 100, 100, PaymentProviderAlipay, common.TopUpStatusPending)
-	_, err = RechargeAlipay(plain.TradeNo, "100.00", AlipayBonus{}, "127.0.0.1")
+	_, err = RechargeAlipay(plain.TradeNo, "100.00", TopUpBonus{}, "127.0.0.1")
 	require.NoError(t, err)
 
 	result, err := GetSelfTopUpResult(invitee.Id, "RESULT-PAID")

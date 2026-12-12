@@ -157,10 +157,17 @@ func GetTopUpInfo(c *gin.Context) {
 		"referral_min_topup":      setting.ReferralMinTopUp,
 		"topup_link":              common.TopUpLink,
 		"card_face_values":        setting.GetCardTopupFaceValues(),
+		"enable_usdt_topup":       isUsdtTopUpEnabled(),
+	}
+	if isUsdtTopUpEnabled() {
+		data["usdt_min_topup"] = setting.UsdtMinTopUp
+		data["usdt_networks"] = setting.GetUsdtNetworks()
+		data["usdt_cny_rate"] = setting.UsdtCnyRate
 	}
 	// Claude服务站: a partner's invitee sees the tier bonus before their first
-	// top-up. Only direct Alipay pays it, so it is not promised without it.
-	if isAlipayTopUpEnabled() {
+	// top-up. Only direct Alipay and USDT pay it, so it is not promised
+	// without one of them.
+	if isAlipayTopUpEnabled() || isUsdtTopUpEnabled() {
 		offer, err := model.GetPartnerFirstTopUpOffer(c.GetInt("id"), setting.GetPartnerFirstTopUpTiers())
 		if err != nil {
 			common.ApiErrorT(c, "Failed to load top-up information")

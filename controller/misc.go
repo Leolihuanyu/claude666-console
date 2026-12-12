@@ -131,6 +131,8 @@ func GetStatus(c *gin.Context) {
 		// Claude服务站: UserUsableGroups display names ("default" → "Claude满血"),
 		// already public through /api/pricing; the console names groups with them.
 		"group_names": setting.GetUserUsableGroupsCopy(),
+		// Claude服务站: the sidebar shows 加密货币充值 only while USDT is on.
+		"usdt_topup_enabled": isUsdtTopUpEnabled(),
 	}
 
 	// 根据启用状态注入可选内容

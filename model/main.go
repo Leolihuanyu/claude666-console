@@ -378,6 +378,7 @@ func migrateDB() error {
 		&UserAccessToken{},
 		&Partner{},
 		&PartnerSettlement{},
+		&UsdtOrder{},
 	)
 	if err != nil {
 		return err
